@@ -42,6 +42,7 @@ lib/
    - Use `StatefulShellRoute.indexedStack` for the 4 persistent tabs (`/today`, `/plants`, `/propagate`, `/recipes`) plus top-level detail/modal routes such as `/plants/:id`.
 4. **Design Tokens (`lib/app/theme.dart`):**
    - Always use `LeafiaColors`, `LeafiaTypography`, `LeafiaSpacing`, `LeafiaRadii`, `LeafiaShadows`, and `LeafiaMotion`.
+   - Import `package:material_ui/material_ui.dart` instead of deprecated `package:flutter/material.dart` (Flutter 3.50+).
    - Never hardcode ad-hoc hex colors in feature widgets.
    - Apply `LeafiaTypography.tabular(...)` (`FontFeature.tabularFigures()`) to dates, temperatures, task counts, day counters, and pot sizes.
 5. **Play Store & Offline Constraints:**

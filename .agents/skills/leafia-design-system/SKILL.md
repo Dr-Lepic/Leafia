@@ -8,7 +8,7 @@ description: >-
 
 # Leafwise Botanical Design System
 
-All design tokens live in `lib/app/theme.dart` and originate from `Stitch UI/DESIGN.md` and `Stitch UI/*/code.html`. Never hardcode raw hex colors or ad-hoc text styles inside feature widgets.
+All design tokens live in `lib/app/theme.dart` and originate from `Stitch UI/DESIGN.md` and `Stitch UI/*/code.html`. Never hardcode raw hex colors or ad-hoc text styles inside feature widgets. Import `package:material_ui/material_ui.dart` (not `package:flutter/material.dart`) on Flutter 3.50+.
 
 ## Color Tokens (`LeafiaColors`)
 - **Primary Botanical Green:** `forestGreen` `#2D5A43`, `onForestGreen` `#FFFFFF`, 3D lip `forestGreenLip` `#1D3C2C`
