@@ -10,7 +10,7 @@ description: >-
 ## Drift Database Rules
 1. All tables reside in `lib/data/db/tables/`, enums in `lib/data/db/enums.dart`, and DAOs in `lib/data/db/daos/`.
 2. Always enable foreign keys in `AppDatabase.migration.beforeOpen` via `await customStatement('PRAGMA foreign_keys = ON');`.
-3. Use `.clientDefault(() => EnumValue.defaultVal)` for `textEnum` defaults instead of `withDefault(Constant(...))`.
+3. Use `.clientDefault(() => EnumValue.defaultVal.name)` for `textEnum` defaults instead of `withDefault(Constant(...))`.
 4. After editing any table, DAO, or `app_database.dart`, regenerate code with:
    `dart run build_runner build --delete-conflicting-outputs`
 5. Keep `*.g.dart` files committed.
