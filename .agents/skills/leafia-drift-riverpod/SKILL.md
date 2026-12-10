@@ -30,4 +30,5 @@ description: >-
 
 ## Riverpod & Testing
 - Use `Notifier`, `AsyncNotifier`, `StreamProvider`, and `Provider` with plain `Ref`. Never use `StateProvider`.
-- In tests, instantiate `AppDatabase(NativeDatabase.memory())` and always close it in `tearDown` / `addTearDown`.
+- In unit tests, instantiate `AppDatabase(NativeDatabase.memory())` and always close it in `tearDown` / `addTearDown`.
+- In Flutter widget tests (`testWidgets`), pass `DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true)` to `AppDatabase`, unmount `ProviderScope`, and call `await db.close()` so Drift does not leave pending `Timer.run` handles in `FakeAsync`.
