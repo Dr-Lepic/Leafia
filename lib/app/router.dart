@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:leafia/app/shell_scaffold.dart';
+import 'package:leafia/features/plant_passport/ghost_overlay_camera_screen.dart';
 import 'package:leafia/features/plant_passport/plant_passport_screen.dart';
 import 'package:leafia/features/plants/my_plants_screen.dart';
 import 'package:leafia/features/propagate/propagate_screen.dart';
@@ -43,6 +44,19 @@ final routerProvider = Provider<GoRouter>((ref) {
                       final id = int.tryParse(state.pathParameters['id'] ?? '');
                       return PlantPassportScreen(plantId: id ?? 0);
                     },
+                    routes: [
+                      GoRoute(
+                        path: 'ghost-camera',
+                        name: 'ghostOverlayCamera',
+                        parentNavigatorKey: rootNavigatorKey,
+                        builder: (context, state) {
+                          final id = int.tryParse(
+                            state.pathParameters['id'] ?? '',
+                          );
+                          return GhostOverlayCameraScreen(plantId: id ?? 0);
+                        },
+                      ),
+                    ],
                   ),
                 ],
               ),
