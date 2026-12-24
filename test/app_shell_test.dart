@@ -21,7 +21,12 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [appDatabaseProvider.overrideWithValue(db)],
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          todayClockProvider.overrideWithValue(
+            () => DateTime(2026, 12, 10, 9, 0),
+          ),
+        ],
         child: const LeafiaApp(),
       ),
     );
