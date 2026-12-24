@@ -1,27 +1,87 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:leafia/app/theme.dart';
+import 'package:leafia/core/widgets/tactile_button.dart';
+import 'package:leafia/data/db/app_database.dart';
 import 'package:leafia/data/db/enums.dart';
 import 'package:leafia/data/providers/database_providers.dart';
 import 'package:leafia/data/seed/demo_seed.dart';
+import 'package:leafia/features/plants/widgets/add_edit_plant_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Quick action bottom sheet opened from the Today Dashboard `+` button.
-class QuickActionSheet extends ConsumerWidget {
+class QuickActionSheet extends ConsumerStatefulWidget {
   const QuickActionSheet({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<QuickActionSheet> createState() => _QuickActionSheetState();
+}
+
+class _QuickActionSheetState extends ConsumerState<QuickActionSheet> {
+  bool _showAdHocPicker = false;
+  int? _selectedPlantId;
+  CareTaskType _selectedTaskType = CareTaskType.water;
+  bool _loggingAdHoc = false;
+
+  Future<void> _submitAdHocCare(List<Plant> plants) async {
+    if (_loggingAdHoc || plants.isEmpty) return;
+    final selectedPlant = plants.firstWhere(
+      (p) => p.id == _selectedPlantId,
+      orElse: () => plants.first,
+    );
+
+    setState(() => _loggingAdHoc = true);
+    try {
+      final now = ref.read(todayClockProvider)();
+      final careDao = ref.read(careDaoProvider);
+      final logId = await careDao.logAdHocCare(
+        plantId: selectedPlant.id,
+        taskType: _selectedTaskType,
+        now: now,
+        notes: 'Ad-hoc ${_selectedTaskType.displayName.toLowerCase()}',
+      );
+      if (!mounted) return;
+      final messenger = ScaffoldMessenger.maybeOf(context);
+      Navigator.of(context).pop();
+      messenger
+        ?..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              'Logged ${_selectedTaskType.displayName} for ${selectedPlant.nickname}',
+            ),
+            action: SnackBarAction(
+              label: 'Undo',
+              textColor: LeafiaColors.sageTint,
+              onPressed: () {
+                careDao.undoCompletedLogById(logId, now: now);
+              },
+            ),
+          ),
+        );
+    } finally {
+      if (mounted) {
+        setState(() => _loggingAdHoc = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final plants = ref.watch(plantsStreamProvider).asData?.value ?? const [];
+    final activePlantId =
+        _selectedPlantId != null && plants.any((p) => p.id == _selectedPlantId)
+            ? _selectedPlantId
+            : (plants.isNotEmpty ? plants.first.id : null);
 
     return SafeArea(
       top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
+      child: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(
           LeafiaSpacing.pageMargin,
           LeafiaSpacing.gutterSm,
           LeafiaSpacing.pageMargin,
-          LeafiaSpacing.section,
+          LeafiaSpacing.section + MediaQuery.viewInsetsOf(context).bottom,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -45,10 +105,11 @@ class QuickActionSheet extends ConsumerWidget {
               iconBg: LeafiaColors.sageTint,
               iconColor: LeafiaColors.forestGreen,
               title: 'Add Plant',
-              subtitle: 'Open My Plants collection',
+              subtitle: 'Add a new houseplant to your collection',
               onTap: () {
+                final hostContext = Navigator.of(context).context;
                 Navigator.of(context).pop();
-                context.go('/plants');
+                showAddEditPlantSheet(hostContext);
               },
             ),
             const SizedBox(height: LeafiaSpacing.gutterSm),
@@ -70,20 +131,99 @@ class QuickActionSheet extends ConsumerWidget {
                 iconBg: LeafiaColors.terracottaTint,
                 iconColor: LeafiaColors.onTerracottaTint,
                 title: 'Log Ad-hoc Care',
-                subtitle: 'Quickly log care for ${plants.first.nickname}',
-                onTap: () async {
-                  final now = ref.read(todayClockProvider)();
-                  await ref.read(careDaoProvider).logAdHocCare(
-                        plantId: plants.first.id,
-                        taskType: CareTaskType.water,
-                        now: now,
-                        notes: 'Ad-hoc watering',
-                      );
-                  if (context.mounted) {
-                    Navigator.of(context).pop();
-                  }
+                subtitle: 'Choose a plant and care task to log',
+                trailingIcon: _showAdHocPicker
+                    ? Icons.expand_less_rounded
+                    : Icons.chevron_right_rounded,
+                onTap: () {
+                  setState(() {
+                    _showAdHocPicker = !_showAdHocPicker;
+                    _selectedPlantId ??= plants.first.id;
+                  });
                 },
               ),
+              if (_showAdHocPicker && activePlantId != null) ...[
+                const SizedBox(height: LeafiaSpacing.gutterSm),
+                Container(
+                  key: const ValueKey('adhoc-care-picker'),
+                  padding: const EdgeInsets.all(LeafiaSpacing.gutterMd),
+                  decoration: BoxDecoration(
+                    color: LeafiaColors.surfaceCard,
+                    borderRadius: LeafiaRadii.borderLg,
+                    border: Border.all(color: LeafiaColors.sageBorder),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('Plant', style: LeafiaTypography.labelSm),
+                      const SizedBox(height: LeafiaSpacing.gutterXs),
+                      DropdownButtonFormField<int>(
+                        key: const ValueKey('adhoc-plant-dropdown'),
+                        initialValue: activePlantId,
+                        items: plants
+                            .map(
+                              (plant) => DropdownMenuItem<int>(
+                                value: plant.id,
+                                child: Text(
+                                  plant.nickname,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            )
+                            .toList(),
+                        onChanged: (value) {
+                          if (value != null) {
+                            setState(() => _selectedPlantId = value);
+                          }
+                        },
+                      ),
+                      const SizedBox(height: LeafiaSpacing.gutterMd),
+                      const Text('Care Task', style: LeafiaTypography.labelSm),
+                      const SizedBox(height: LeafiaSpacing.gutterXs),
+                      Wrap(
+                        spacing: LeafiaSpacing.gutterSm,
+                        runSpacing: LeafiaSpacing.gutterXs,
+                        children: CareTaskType.values.map((type) {
+                          final selected = type == _selectedTaskType;
+                          return ChoiceChip(
+                            label: Text(type.displayName),
+                            selected: selected,
+                            selectedColor: LeafiaColors.sageTint,
+                            backgroundColor: LeafiaColors.surfaceSubtle,
+                            side: BorderSide(
+                              color: selected
+                                  ? LeafiaColors.forestGreen
+                                  : LeafiaColors.outlineSubtle,
+                            ),
+                            labelStyle: LeafiaTypography.labelSm.copyWith(
+                              color: selected
+                                  ? LeafiaColors.onSageTint
+                                  : LeafiaColors.onSurfaceSubtle,
+                            ),
+                            showCheckmark: false,
+                            onSelected: (_) {
+                              setState(() => _selectedTaskType = type);
+                            },
+                          );
+                        }).toList(),
+                      ),
+                      const SizedBox(height: LeafiaSpacing.gutterMd),
+                      TactileButton(
+                        key: const ValueKey('adhoc-care-submit'),
+                        label: 'Log ${_selectedTaskType.displayName}',
+                        icon: Icons.check_rounded,
+                        backgroundColor: LeafiaColors.forestGreen,
+                        foregroundColor: LeafiaColors.onForestGreen,
+                        lipColor: LeafiaColors.forestGreenLip,
+                        expand: true,
+                        onPressed:
+                            _loggingAdHoc ? null : () => _submitAdHocCare(plants),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ] else ...[
               const SizedBox(height: LeafiaSpacing.gutterSm),
               _QuickSheetTile(
@@ -117,6 +257,7 @@ class _QuickSheetTile extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.onTap,
+    this.trailingIcon = Icons.chevron_right_rounded,
   });
 
   final IconData icon;
@@ -125,6 +266,7 @@ class _QuickSheetTile extends StatelessWidget {
   final String title;
   final String subtitle;
   final VoidCallback onTap;
+  final IconData trailingIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -161,8 +303,8 @@ class _QuickSheetTile extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(
-                Icons.chevron_right_rounded,
+              Icon(
+                trailingIcon,
                 color: LeafiaColors.textMuted,
               ),
             ],
