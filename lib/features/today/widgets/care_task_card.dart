@@ -1,11 +1,10 @@
-import 'dart:io';
-
 import 'package:leafia/app/theme.dart';
 import 'package:leafia/core/widgets/hold_to_act_button.dart';
 import 'package:leafia/core/widgets/plant_mood_avatar.dart';
 import 'package:leafia/core/widgets/tactile_button.dart';
 import 'package:leafia/data/db/daos/care_dao.dart';
 import 'package:leafia/data/db/enums.dart';
+import 'package:leafia/features/plant_passport/widgets/plant_photo_box.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Priority care task card matching Stitch `today_dashboard/code.html`.
@@ -89,7 +88,24 @@ class CareTaskCard extends StatelessWidget {
                   child: Stack(
                     clipBehavior: Clip.none,
                     children: [
-                      _PlantThumbnail(photoPath: plant.coverPhotoPath),
+                      Container(
+                        width: 64,
+                        height: 64,
+                        decoration: BoxDecoration(
+                          borderRadius: LeafiaRadii.borderMd,
+                          border: Border.all(color: LeafiaColors.outlineSubtle),
+                        ),
+                        child: ClipRRect(
+                          borderRadius: LeafiaRadii.borderMd,
+                          child: PlantPhotoBox(
+                            photoPath: plant.coverPhotoPath,
+                            fallbackIconSize: 30,
+                            cacheWidth:
+                                (64 * MediaQuery.devicePixelRatioOf(context))
+                                    .round(),
+                          ),
+                        ),
+                      ),
                       Positioned(
                         right: 0,
                         bottom: 0,
@@ -244,46 +260,6 @@ class CareTaskCard extends StatelessWidget {
         const SizedBox(width: LeafiaSpacing.gutterSm),
         secondaryButton,
       ],
-    );
-  }
-}
-
-class _PlantThumbnail extends StatelessWidget {
-  const _PlantThumbnail({this.photoPath});
-
-  final String? photoPath;
-
-  @override
-  Widget build(BuildContext context) {
-    final path = photoPath;
-    if (path != null && path.isNotEmpty) {
-      final file = File(path);
-      if (file.existsSync()) {
-        return ClipRRect(
-          borderRadius: LeafiaRadii.borderMd,
-          child: Image.file(
-            file,
-            width: 64,
-            height: 64,
-            fit: BoxFit.cover,
-          ),
-        );
-      }
-    }
-
-    return Container(
-      width: 64,
-      height: 64,
-      decoration: BoxDecoration(
-        color: LeafiaColors.sageTint,
-        borderRadius: LeafiaRadii.borderMd,
-        border: Border.all(color: LeafiaColors.outlineSubtle),
-      ),
-      child: const Icon(
-        Icons.local_florist_rounded,
-        size: 30,
-        color: LeafiaColors.forestGreen,
-      ),
     );
   }
 }
