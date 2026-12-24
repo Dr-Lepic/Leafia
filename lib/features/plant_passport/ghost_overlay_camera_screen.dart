@@ -249,260 +249,279 @@ class _GhostOverlayCameraScreenState
     final hasLiveCamera =
         _cameraController != null && _cameraController!.value.isInitialized;
 
-    return Scaffold(
-      backgroundColor: LeafiaColors.creamCanvas,
-      body: SafeArea(
-        child: Column(
+    final topBar = Padding(
+      padding: const EdgeInsets.fromLTRB(
+        LeafiaSpacing.gutterSm,
+        LeafiaSpacing.gutterSm,
+        LeafiaSpacing.pageMargin,
+        LeafiaSpacing.gutterSm,
+      ),
+      child: Row(
+        children: [
+          IconButton(
+            onPressed: () {
+              if (context.canPop()) {
+                context.pop();
+              } else {
+                context.go('/plants/${widget.plantId}');
+              }
+            },
+            icon: const Icon(
+              Icons.arrow_back_rounded,
+              color: LeafiaColors.forestGreen,
+            ),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Ghost-Overlay Camera',
+                  style: LeafiaTypography.titleMd,
+                ),
+                Text(
+                  plantName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: LeafiaTypography.bodySm,
+                ),
+              ],
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: LeafiaSpacing.gutterMd,
+              vertical: LeafiaSpacing.gutterXs,
+            ),
+            decoration: BoxDecoration(
+              color: LeafiaColors.sageTint,
+              borderRadius: LeafiaRadii.borderFull,
+            ),
+            child: Text(
+              '$opacityPercent%',
+              style: LeafiaTypography.tabular(
+                LeafiaTypography.labelSm,
+              ).copyWith(color: LeafiaColors.onSageTint),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    final viewfinder = Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: LeafiaSpacing.pageMargin,
+      ),
+      child: ClipRRect(
+        borderRadius: LeafiaRadii.borderXl,
+        child: Stack(
+          fit: StackFit.expand,
           children: [
-            // Top bar
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                LeafiaSpacing.gutterSm,
-                LeafiaSpacing.gutterSm,
-                LeafiaSpacing.pageMargin,
-                LeafiaSpacing.gutterSm,
+            if (hasLiveCamera)
+              CameraPreview(_cameraController!)
+            else
+              _CameraFallbackViewfinder(
+                isInitializing: _initializingCamera,
+                isUnavailable: _cameraUnavailable,
               ),
-              child: Row(
-                children: [
-                  IconButton(
-                    onPressed: () {
-                      if (context.canPop()) {
-                        context.pop();
-                      } else {
-                        context.go('/plants/${widget.plantId}');
-                      }
-                    },
-                    icon: const Icon(
-                      Icons.arrow_back_rounded,
-                      color: LeafiaColors.forestGreen,
-                    ),
+            // Ghost overlay of previous growth photo
+            if (_ghostOpacity > 0)
+              IgnorePointer(
+                child: Opacity(
+                  opacity: _ghostOpacity,
+                  child: PlantPhotoBox(
+                    photoPath: ghostPath,
+                    fallbackColor: LeafiaColors.sageTint,
+                    fallbackIconColor: LeafiaColors.forestGreen,
+                    fallbackIconSize: 72,
+                    fallbackLabel: latestGrowthPhoto != null
+                        ? 'Align with ${formatShortMonthDay(latestGrowthPhoto.takenAt)}'
+                        : 'Framing guide',
                   ),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Ghost-Overlay Camera',
-                          style: LeafiaTypography.titleMd,
-                        ),
-                        Text(
-                          plantName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: LeafiaTypography.bodySm,
-                        ),
-                      ],
-                    ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: LeafiaSpacing.gutterMd,
-                      vertical: LeafiaSpacing.gutterXs,
-                    ),
-                    decoration: BoxDecoration(
-                      color: LeafiaColors.sageTint,
-                      borderRadius: LeafiaRadii.borderFull,
-                    ),
-                    child: Text(
-                      '$opacityPercent%',
-                      style: LeafiaTypography.tabular(
-                        LeafiaTypography.labelSm,
-                      ).copyWith(color: LeafiaColors.onSageTint),
-                    ),
-                  ),
-                ],
+                ),
               ),
+            // Subtle alignment corners
+            const IgnorePointer(
+              child: CustomPaint(painter: _AlignmentGuidePainter()),
             ),
-
-            // Viewfinder + Ghost overlay stack
-            Expanded(
-              child: Padding(
+            Positioned(
+              left: LeafiaSpacing.gutterMd,
+              bottom: LeafiaSpacing.gutterMd,
+              child: Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: LeafiaSpacing.pageMargin,
+                  horizontal: LeafiaSpacing.gutterMd,
+                  vertical: LeafiaSpacing.gutterXs,
                 ),
-                child: ClipRRect(
-                  borderRadius: LeafiaRadii.borderXl,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      if (hasLiveCamera)
-                        CameraPreview(_cameraController!)
-                      else
-                        _CameraFallbackViewfinder(
-                          isInitializing: _initializingCamera,
-                          isUnavailable: _cameraUnavailable,
-                        ),
-                      // Ghost overlay of previous growth photo
-                      if (_ghostOpacity > 0)
-                        IgnorePointer(
-                          child: Opacity(
-                            opacity: _ghostOpacity,
-                            child: PlantPhotoBox(
-                              photoPath: ghostPath,
-                              fallbackColor: LeafiaColors.sageTint,
-                              fallbackIconColor: LeafiaColors.forestGreen,
-                              fallbackIconSize: 72,
-                              fallbackLabel: latestGrowthPhoto != null
-                                  ? 'Align with ${formatShortMonthDay(latestGrowthPhoto.takenAt)}'
-                                  : 'Framing guide',
-                            ),
-                          ),
-                        ),
-                      // Subtle alignment corners
-                      const IgnorePointer(
-                        child: CustomPaint(painter: _AlignmentGuidePainter()),
-                      ),
-                      Positioned(
-                        left: LeafiaSpacing.gutterMd,
-                        bottom: LeafiaSpacing.gutterMd,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: LeafiaSpacing.gutterMd,
-                            vertical: LeafiaSpacing.gutterXs,
-                          ),
-                          decoration: BoxDecoration(
-                            color: LeafiaColors.onCreamCanvas
-                                .withValues(alpha: 0.72),
-                            borderRadius: LeafiaRadii.borderFull,
-                          ),
-                          child: Text(
-                            latestGrowthPhoto != null
-                                ? 'Ghost: ${formatShortMonthDay(latestGrowthPhoto.takenAt)}'
-                                : 'First growth snapshot',
-                            style: LeafiaTypography.tabular(
-                              LeafiaTypography.labelSm,
-                            ).copyWith(color: LeafiaColors.surfaceCard),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                decoration: BoxDecoration(
+                  color: LeafiaColors.onCreamCanvas.withValues(alpha: 0.72),
+                  borderRadius: LeafiaRadii.borderFull,
                 ),
-              ),
-            ),
-
-            // Controls panel
-            Container(
-              margin: const EdgeInsets.all(LeafiaSpacing.pageMargin),
-              padding: const EdgeInsets.all(LeafiaSpacing.gutterLg),
-              decoration: BoxDecoration(
-                color: LeafiaColors.surfaceCard,
-                borderRadius: LeafiaRadii.borderXl,
-                boxShadow: LeafiaShadows.card,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.opacity_rounded,
-                        size: 18,
-                        color: LeafiaColors.forestGreen,
-                      ),
-                      const SizedBox(width: LeafiaSpacing.gutterSm),
-                      const Expanded(
-                        child: Text(
-                          'Ghost Overlay Opacity',
-                          style: LeafiaTypography.labelLg,
-                        ),
-                      ),
-                      Text(
-                        '$opacityPercent%',
-                        style: LeafiaTypography.tabular(
-                          LeafiaTypography.labelLg,
-                        ).copyWith(color: LeafiaColors.forestGreen),
-                      ),
-                    ],
-                  ),
-                  Row(
-                    children: [
-                      Text(
-                        '0%',
-                        style: LeafiaTypography.tabular(
-                          LeafiaTypography.labelSm,
-                        ),
-                      ),
-                      Expanded(
-                        child: Slider(
-                          key: const Key('ghost-opacity-slider'),
-                          value: _ghostOpacity,
-                          min: _minOpacity,
-                          max: _maxOpacity,
-                          activeColor: LeafiaColors.forestGreen,
-                          inactiveColor: LeafiaColors.outlineSubtle,
-                          onChanged: (value) {
-                            setState(() => _ghostOpacity = value);
-                          },
-                        ),
-                      ),
-                      Text(
-                        '70%',
-                        style: LeafiaTypography.tabular(
-                          LeafiaTypography.labelSm,
-                        ),
-                      ),
-                    ],
-                  ),
-                  TextField(
-                    controller: _noteController,
-                    textCapitalization: TextCapitalization.sentences,
-                    decoration: const InputDecoration(
-                      hintText: 'Optional note (e.g., New unfurling leaf)',
-                      isDense: true,
-                    ),
-                  ),
-                  const SizedBox(height: LeafiaSpacing.gutterMd),
-                  if (hasLiveCamera) ...[
-                    TactileButton(
-                      label: _capturing ? 'Saving...' : 'Snap Growth Photo',
-                      icon: Icons.camera_alt_rounded,
-                      backgroundColor: LeafiaColors.forestGreen,
-                      foregroundColor: LeafiaColors.onForestGreen,
-                      lipColor: LeafiaColors.forestGreenLip,
-                      expand: true,
-                      onPressed: _capturing ? null : _captureFromCamera,
-                    ),
-                    const SizedBox(height: LeafiaSpacing.gutterSm),
-                    TactileButton.subtle(
-                      label: 'Pick from Gallery',
-                      icon: Icons.photo_library_rounded,
-                      expand: true,
-                      onPressed: _capturing ? null : _pickFromGallery,
-                    ),
-                  ] else ...[
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TactileButton.subtle(
-                            label: 'Pick from Gallery',
-                            icon: Icons.photo_library_rounded,
-                            expand: true,
-                            onPressed: _capturing ? null : _pickFromGallery,
-                          ),
-                        ),
-                        const SizedBox(width: LeafiaSpacing.gutterSm),
-                        Expanded(
-                          child: TactileButton(
-                            label: _capturing
-                                ? 'Saving...'
-                                : 'Capture Placeholder',
-                            icon: Icons.add_a_photo_rounded,
-                            backgroundColor: LeafiaColors.forestGreen,
-                            foregroundColor: LeafiaColors.onForestGreen,
-                            lipColor: LeafiaColors.forestGreenLip,
-                            expand: true,
-                            onPressed: _capturing ? null : _capturePlaceholder,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ],
+                child: Text(
+                  latestGrowthPhoto != null
+                      ? 'Ghost: ${formatShortMonthDay(latestGrowthPhoto.takenAt)}'
+                      : 'First growth snapshot',
+                  style: LeafiaTypography.tabular(
+                    LeafiaTypography.labelSm,
+                  ).copyWith(color: LeafiaColors.surfaceCard),
+                ),
               ),
             ),
           ],
+        ),
+      ),
+    );
+
+    final controlsPanel = Container(
+      margin: const EdgeInsets.all(LeafiaSpacing.pageMargin),
+      padding: const EdgeInsets.all(LeafiaSpacing.gutterLg),
+      decoration: BoxDecoration(
+        color: LeafiaColors.surfaceCard,
+        borderRadius: LeafiaRadii.borderXl,
+        boxShadow: LeafiaShadows.card,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.opacity_rounded,
+                size: 18,
+                color: LeafiaColors.forestGreen,
+              ),
+              const SizedBox(width: LeafiaSpacing.gutterSm),
+              const Expanded(
+                child: Text(
+                  'Ghost Overlay Opacity',
+                  style: LeafiaTypography.labelLg,
+                ),
+              ),
+              Text(
+                '$opacityPercent%',
+                style: LeafiaTypography.tabular(
+                  LeafiaTypography.labelLg,
+                ).copyWith(color: LeafiaColors.forestGreen),
+              ),
+            ],
+          ),
+          Row(
+            children: [
+              Text(
+                '0%',
+                style: LeafiaTypography.tabular(
+                  LeafiaTypography.labelSm,
+                ),
+              ),
+              Expanded(
+                child: Slider(
+                  key: const Key('ghost-opacity-slider'),
+                  value: _ghostOpacity,
+                  min: _minOpacity,
+                  max: _maxOpacity,
+                  activeColor: LeafiaColors.forestGreen,
+                  inactiveColor: LeafiaColors.outlineSubtle,
+                  onChanged: (value) {
+                    setState(() => _ghostOpacity = value);
+                  },
+                ),
+              ),
+              Text(
+                '70%',
+                style: LeafiaTypography.tabular(
+                  LeafiaTypography.labelSm,
+                ),
+              ),
+            ],
+          ),
+          TextField(
+            controller: _noteController,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: const InputDecoration(
+              hintText: 'Optional note (e.g., New unfurling leaf)',
+              isDense: true,
+            ),
+          ),
+          const SizedBox(height: LeafiaSpacing.gutterMd),
+          if (hasLiveCamera) ...[
+            TactileButton(
+              label: _capturing ? 'Saving...' : 'Snap Growth Photo',
+              icon: Icons.camera_alt_rounded,
+              backgroundColor: LeafiaColors.forestGreen,
+              foregroundColor: LeafiaColors.onForestGreen,
+              lipColor: LeafiaColors.forestGreenLip,
+              expand: true,
+              onPressed: _capturing ? null : _captureFromCamera,
+            ),
+            const SizedBox(height: LeafiaSpacing.gutterSm),
+            TactileButton.subtle(
+              label: 'Pick from Gallery',
+              icon: Icons.photo_library_rounded,
+              expand: true,
+              onPressed: _capturing ? null : _pickFromGallery,
+            ),
+          ] else ...[
+            Row(
+              children: [
+                Expanded(
+                  child: TactileButton.subtle(
+                    label: 'Pick from Gallery',
+                    icon: Icons.photo_library_rounded,
+                    expand: true,
+                    onPressed: _capturing ? null : _pickFromGallery,
+                  ),
+                ),
+                const SizedBox(width: LeafiaSpacing.gutterSm),
+                Expanded(
+                  child: TactileButton(
+                    label: _capturing ? 'Saving...' : 'Capture Placeholder',
+                    icon: Icons.add_a_photo_rounded,
+                    backgroundColor: LeafiaColors.forestGreen,
+                    foregroundColor: LeafiaColors.onForestGreen,
+                    lipColor: LeafiaColors.forestGreenLip,
+                    expand: true,
+                    onPressed: _capturing ? null : _capturePlaceholder,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+
+    return Scaffold(
+      backgroundColor: LeafiaColors.creamCanvas,
+      resizeToAvoidBottomInset: true,
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final isKeyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+            if (!isKeyboardOpen && constraints.maxHeight >= 520) {
+              return Column(
+                children: [
+                  topBar,
+                  Expanded(child: viewfinder),
+                  controlsPanel,
+                ],
+              );
+            }
+
+            return SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  topBar,
+                  SizedBox(
+                    height: (constraints.maxHeight * 0.42).clamp(160.0, 300.0),
+                    child: viewfinder,
+                  ),
+                  controlsPanel,
+                ],
+              ),
+            );
+          },
         ),
       ),
     );
