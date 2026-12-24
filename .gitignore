@@ -40,3 +40,5 @@ ios/Flutter/Flutter.framework
 ios/Flutter/Flutter.podspec
 macos/Pods/
 macos/Flutter/ephemeral/
+# Widget Preview related
+.widget_preview/
