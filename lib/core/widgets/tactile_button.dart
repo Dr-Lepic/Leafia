@@ -71,6 +71,7 @@ class _TactileButtonState extends State<TactileButton> {
   @override
   Widget build(BuildContext context) {
     final hasLip = widget.lipColor != null;
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
     final verticalPadding = widget.compact
         ? LeafiaSpacing.gutterSm
         : LeafiaSpacing.gutterMd;
@@ -82,7 +83,9 @@ class _TactileButtonState extends State<TactileButton> {
             .copyWith(color: widget.foregroundColor);
 
     final content = AnimatedContainer(
-      duration: LeafiaMotion.tapPressDuration,
+      duration: disableAnimations
+          ? Duration.zero
+          : LeafiaMotion.tapPressDuration,
       curve: LeafiaMotion.tapPressCurve,
       transform: Matrix4.translationValues(
         0,
@@ -93,7 +96,10 @@ class _TactileButtonState extends State<TactileButton> {
         horizontal: horizontalPadding,
         vertical: verticalPadding,
       ),
-      constraints: BoxConstraints(minHeight: widget.compact ? 36 : 44),
+      constraints: BoxConstraints(
+        minWidth: 48,
+        minHeight: widget.compact ? 36 : 48,
+      ),
       decoration: BoxDecoration(
         color: _enabled
             ? widget.backgroundColor
@@ -137,6 +143,13 @@ class _TactileButtonState extends State<TactileButton> {
       ),
     );
 
+    final paddedContent = Padding(
+      padding: EdgeInsets.only(bottom: hasLip ? _lipHeight : 0),
+      child: widget.expand
+          ? SizedBox(width: double.infinity, child: content)
+          : content,
+    );
+
     return Semantics(
       button: true,
       enabled: _enabled,
@@ -147,11 +160,13 @@ class _TactileButtonState extends State<TactileButton> {
         onTapUp: _handleTapUp,
         onTapCancel: _handleTapCancel,
         onTap: widget.onPressed,
-        child: Padding(
-          padding: EdgeInsets.only(bottom: hasLip ? _lipHeight : 0),
-          child: widget.expand
-              ? SizedBox(width: double.infinity, child: content)
-              : content,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          child: Center(
+            widthFactor: widget.expand ? null : 1.0,
+            heightFactor: 1.0,
+            child: paddedContent,
+          ),
         ),
       ),
     );

@@ -55,6 +55,56 @@ class LeafiaShellScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final currentIndex = navigationShell.currentIndex;
+    final isWide = MediaQuery.sizeOf(context).width >= 600;
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+
+    if (isWide) {
+      return Scaffold(
+        backgroundColor: LeafiaColors.creamCanvas,
+        body: SafeArea(
+          bottom: false,
+          child: Row(
+            children: [
+              NavigationRail(
+                backgroundColor: LeafiaColors.surfaceCard,
+                selectedIndex: currentIndex,
+                onDestinationSelected: _onTapTab,
+                labelType: NavigationRailLabelType.all,
+                indicatorColor: LeafiaColors.sageTint,
+                selectedIconTheme: const IconThemeData(
+                  color: LeafiaColors.forestGreen,
+                  size: 22,
+                ),
+                unselectedIconTheme: const IconThemeData(
+                  color: LeafiaColors.textMuted,
+                  size: 22,
+                ),
+                selectedLabelTextStyle: LeafiaTypography.labelSm.copyWith(
+                  color: LeafiaColors.forestGreen,
+                ),
+                unselectedLabelTextStyle: LeafiaTypography.labelSm.copyWith(
+                  color: LeafiaColors.textMuted,
+                ),
+                destinations: [
+                  for (final tab in _tabs)
+                    NavigationRailDestination(
+                      icon: Icon(tab.icon),
+                      selectedIcon: Icon(tab.activeIcon),
+                      label: Text(tab.label),
+                    ),
+                ],
+              ),
+              const VerticalDivider(
+                width: 1,
+                thickness: 1,
+                color: LeafiaColors.outlineSubtle,
+              ),
+              Expanded(child: navigationShell),
+            ],
+          ),
+        ),
+      );
+    }
 
     return Scaffold(
       backgroundColor: LeafiaColors.creamCanvas,
@@ -90,8 +140,14 @@ class LeafiaShellScaffold extends StatelessWidget {
                         borderRadius: LeafiaRadii.borderLg,
                         onTap: () => _onTapTab(index),
                         child: AnimatedContainer(
-                          duration: LeafiaMotion.tapPressDuration,
+                          duration: disableAnimations
+                              ? Duration.zero
+                              : LeafiaMotion.tapPressDuration,
                           curve: LeafiaMotion.tapPressCurve,
+                          constraints: const BoxConstraints(
+                            minWidth: 48,
+                            minHeight: 48,
+                          ),
                           padding: const EdgeInsets.symmetric(
                             vertical: LeafiaSpacing.gutterXs,
                           ),
@@ -103,6 +159,7 @@ class LeafiaShellScaffold extends StatelessWidget {
                           ),
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
+                            mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Icon(
                                 isActive ? tab.activeIcon : tab.icon,

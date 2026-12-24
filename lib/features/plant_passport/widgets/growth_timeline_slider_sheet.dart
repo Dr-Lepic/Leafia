@@ -302,24 +302,30 @@ class _ComparisonView extends StatelessWidget {
           ),
         ),
         const SizedBox(height: LeafiaSpacing.gutterMd),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              'Before ($beforeDate)',
-              style: LeafiaTypography.tabular(LeafiaTypography.labelSm),
-            ),
-            Text(
-              '${(splitPosition * 100).round()}%',
-              style: LeafiaTypography.tabular(
-                LeafiaTypography.labelSm,
-              ).copyWith(color: LeafiaColors.forestGreen),
-            ),
-            Text(
-              'After ($afterDate)',
-              style: LeafiaTypography.tabular(LeafiaTypography.labelSm),
-            ),
-          ],
+        SizedBox(
+          width: double.infinity,
+          child: Wrap(
+            spacing: LeafiaSpacing.gutterSm,
+            runSpacing: LeafiaSpacing.gutterXs,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                'Before ($beforeDate)',
+                style: LeafiaTypography.tabular(LeafiaTypography.labelSm),
+              ),
+              Text(
+                '${(splitPosition * 100).round()}%',
+                style: LeafiaTypography.tabular(
+                  LeafiaTypography.labelSm,
+                ).copyWith(color: LeafiaColors.forestGreen),
+              ),
+              Text(
+                'After ($afterDate)',
+                style: LeafiaTypography.tabular(LeafiaTypography.labelSm),
+              ),
+            ],
+          ),
         ),
         Slider(
           key: const Key('growth-timeline-slider'),
@@ -395,8 +401,14 @@ class _SnapshotPickerRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textScale = (MediaQuery.textScalerOf(context).scale(12) / 12).clamp(
+      1.0,
+      2.5,
+    );
+    final rowHeight = (24.0 + 18.0 * textScale).clamp(40.0, 72.0);
+
     return SizedBox(
-      height: 36,
+      height: rowHeight,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: photos.length,

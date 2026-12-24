@@ -25,36 +25,52 @@ class GrowthJournalStrip extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            const Text('Growth Journal', style: LeafiaTypography.headlineMd),
-            const SizedBox(width: LeafiaSpacing.gutterSm),
-            Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: LeafiaSpacing.gutterSm,
-                vertical: 2,
+        SizedBox(
+          width: double.infinity,
+          child: Wrap(
+            spacing: LeafiaSpacing.gutterSm,
+            runSpacing: LeafiaSpacing.gutterSm,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Flexible(
+                    child: Text(
+                      'Growth Journal',
+                      style: LeafiaTypography.headlineMd,
+                    ),
+                  ),
+                  const SizedBox(width: LeafiaSpacing.gutterSm),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: LeafiaSpacing.gutterSm,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: LeafiaColors.surfaceSubtle,
+                      borderRadius: LeafiaRadii.borderFull,
+                    ),
+                    child: Text(
+                      '${photos.length}',
+                      style: LeafiaTypography.tabular(LeafiaTypography.labelSm),
+                    ),
+                  ),
+                ],
               ),
-              decoration: BoxDecoration(
-                color: LeafiaColors.surfaceSubtle,
-                borderRadius: LeafiaRadii.borderFull,
-              ),
-              child: Text(
-                '${photos.length}',
-                style: LeafiaTypography.tabular(LeafiaTypography.labelSm),
-              ),
-            ),
-            const Spacer(),
-            if (photos.length >= 2 && onComparePressed != null)
-              TactileButton(
-                label: 'Compare',
-                icon: Icons.compare_rounded,
-                compact: true,
-                backgroundColor: LeafiaColors.surfaceCard,
-                foregroundColor: LeafiaColors.forestGreen,
-                borderColor: LeafiaColors.outlineSubtle,
-                onPressed: onComparePressed,
-              ),
-          ],
+              if (photos.length >= 2 && onComparePressed != null)
+                TactileButton(
+                  label: 'Compare',
+                  icon: Icons.compare_rounded,
+                  compact: true,
+                  backgroundColor: LeafiaColors.surfaceCard,
+                  foregroundColor: LeafiaColors.forestGreen,
+                  borderColor: LeafiaColors.outlineSubtle,
+                  onPressed: onComparePressed,
+                ),
+            ],
+          ),
         ),
         const SizedBox(height: LeafiaSpacing.gutterMd),
         if (photos.isEmpty)
@@ -93,7 +109,13 @@ class GrowthJournalStrip extends StatelessWidget {
           )
         else
           SizedBox(
-            height: 148,
+            height:
+                108.0 +
+                40.0 *
+                    (MediaQuery.textScalerOf(context).scale(12) / 12).clamp(
+                      1.0,
+                      2.5,
+                    ),
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: photos.length,

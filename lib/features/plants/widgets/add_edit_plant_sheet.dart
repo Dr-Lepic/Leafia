@@ -448,7 +448,13 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
             )
           else
             SizedBox(
-              height: 86,
+              height:
+                  30.0 +
+                  56.0 *
+                      (MediaQuery.textScalerOf(context).scale(14) / 14).clamp(
+                        1.0,
+                        2.5,
+                      ),
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: templates.length,

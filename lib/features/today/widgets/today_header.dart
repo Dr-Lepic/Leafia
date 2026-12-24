@@ -67,87 +67,135 @@ class TodayHeader extends StatelessWidget {
     final progress = totalCount <= 0
         ? 0.0
         : (completedCount / totalCount).clamp(0.0, 1.0);
+    final textScale = (MediaQuery.textScalerOf(context).scale(14) / 14).clamp(
+      1.0,
+      3.0,
+    );
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Row 1: Date + weather summary on left, floating DaylightArcWidget on right
-        Row(
+    final quickAddButton = Semantics(
+      button: true,
+      label: 'Quick add',
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onQuickAddPressed,
+          customBorder: const CircleBorder(),
+          child: SizedBox(
+            width: 48,
+            height: 48,
+            child: Center(
+              child: Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: LeafiaColors.surfaceCard,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: LeafiaColors.outlineSubtle),
+                  boxShadow: LeafiaShadows.pill,
+                ),
+                child: const Icon(
+                  Icons.add,
+                  color: LeafiaColors.forestGreen,
+                  size: 22,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final progressPill = _ProgressPill(
+      progress: progress,
+      completedCount: completedCount,
+      totalCount: totalCount,
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isCompactHeader =
+            constraints.maxWidth < 380 || textScale > 1.15;
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
+            // Row 1: Date + weather summary on left, floating DaylightArcWidget on right
+            SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                spacing: LeafiaSpacing.gutterSm,
+                runSpacing: LeafiaSpacing.gutterXs,
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  const Icon(
-                    Icons.wb_sunny_rounded,
-                    size: 15,
-                    color: LeafiaColors.sunAmber,
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.wb_sunny_rounded,
+                        size: 15,
+                        color: LeafiaColors.sunAmber,
+                      ),
+                      const SizedBox(width: LeafiaSpacing.gutterXs),
+                      Flexible(
+                        child: Text(
+                          formatTodayMetaLine(now, weather),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: LeafiaTypography.tabular(
+                            LeafiaTypography.labelSm,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: LeafiaSpacing.gutterXs),
-                  Flexible(
-                    child: Text(
-                      formatTodayMetaLine(now, weather),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: LeafiaTypography.tabular(LeafiaTypography.labelSm),
-                    ),
+                  DaylightArcWidget(
+                    now: now,
+                    sunrise: weather.sunrise,
+                    sunset: weather.sunset,
                   ),
                 ],
               ),
             ),
-            const SizedBox(width: LeafiaSpacing.gutterXs),
-            DaylightArcWidget(
-              now: now,
-              sunrise: weather.sunrise,
-              sunset: weather.sunset,
-            ),
-          ],
-        ),
-        const SizedBox(height: LeafiaSpacing.gutterSm),
-        // Row 2: Greeting + Circular Progress Pill + Quick-Add "+"
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                greetingForHour(now.hour),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: LeafiaTypography.headlineLgMobile,
-              ),
-            ),
-            const SizedBox(width: LeafiaSpacing.gutterSm),
-            _ProgressPill(
-              progress: progress,
-              completedCount: completedCount,
-              totalCount: totalCount,
-            ),
-            const SizedBox(width: LeafiaSpacing.gutterSm),
-            Semantics(
-              button: true,
-              label: 'Quick add',
-              child: InkWell(
-                onTap: onQuickAddPressed,
-                borderRadius: LeafiaRadii.borderFull,
-                child: Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: LeafiaColors.surfaceCard,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: LeafiaColors.outlineSubtle),
-                    boxShadow: LeafiaShadows.pill,
+            const SizedBox(height: LeafiaSpacing.gutterSm),
+            // Row 2: Greeting + Circular Progress Pill + Quick-Add "+"
+            if (isCompactHeader) ...[
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      greetingForHour(now.hour),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: LeafiaTypography.headlineLgMobile,
+                    ),
                   ),
-                  child: const Icon(
-                    Icons.add,
-                    color: LeafiaColors.forestGreen,
-                    size: 22,
-                  ),
-                ),
+                  const SizedBox(width: LeafiaSpacing.gutterXs),
+                  quickAddButton,
+                ],
               ),
-            ),
+              const SizedBox(height: LeafiaSpacing.gutterXs),
+              progressPill,
+            ] else
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      greetingForHour(now.hour),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: LeafiaTypography.headlineLgMobile,
+                    ),
+                  ),
+                  const SizedBox(width: LeafiaSpacing.gutterSm),
+                  progressPill,
+                  const SizedBox(width: LeafiaSpacing.gutterXs),
+                  quickAddButton,
+                ],
+              ),
           ],
-        ),
-      ],
+        );
+      },
     );
   }
 }
@@ -181,7 +229,9 @@ class _ProgressPill extends StatelessWidget {
         children: [
           TweenAnimationBuilder<double>(
             tween: Tween<double>(end: progress),
-            duration: LeafiaMotion.waterFillDuration,
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : LeafiaMotion.waterFillDuration,
             curve: LeafiaMotion.waterFillCurve,
             builder: (context, animatedValue, _) {
               return CustomPaint(

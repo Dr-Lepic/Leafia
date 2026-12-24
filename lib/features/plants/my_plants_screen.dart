@@ -238,11 +238,19 @@ class _MyPlantsScreenState extends ConsumerState<MyPlantsScreen> {
                 LeafiaSpacing.section,
               ),
               sliver: SliverGrid(
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: switch (MediaQuery.sizeOf(context).width) {
+                    >= 900 => 4,
+                    >= 600 => 3,
+                    _ => 2,
+                  },
                   crossAxisSpacing: LeafiaSpacing.gutterMd,
                   mainAxisSpacing: LeafiaSpacing.gutterMd,
-                  mainAxisExtent: 262,
+                  mainAxisExtent:
+                      186.0 +
+                      76.0 *
+                          (MediaQuery.textScalerOf(context).scale(14) / 14)
+                              .clamp(1.0, 2.5),
                 ),
                 delegate: SliverChildBuilderDelegate(
                   (context, index) {
@@ -278,40 +286,41 @@ class _MyPlantsHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final titleGroup = Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Expanded(
-          child: Row(
-            children: [
-              const Flexible(
-                child: Text(
-                  'My Plants',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: LeafiaTypography.headlineLgMobile,
-                ),
-              ),
-              const SizedBox(width: LeafiaSpacing.gutterSm),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: LeafiaSpacing.gutterSm,
-                  vertical: LeafiaSpacing.gutterXs,
-                ),
-                decoration: BoxDecoration(
-                  color: LeafiaColors.sageTint,
-                  borderRadius: LeafiaRadii.borderFull,
-                ),
-                child: Text(
-                  '$totalCount Potted',
-                  style: LeafiaTypography.tabular(
-                    LeafiaTypography.labelSm,
-                  ).copyWith(color: LeafiaColors.onSageTint),
-                ),
-              ),
-            ],
+        const Flexible(
+          child: Text(
+            'My Plants',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: LeafiaTypography.headlineLgMobile,
           ),
         ),
         const SizedBox(width: LeafiaSpacing.gutterSm),
+        Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: LeafiaSpacing.gutterSm,
+            vertical: LeafiaSpacing.gutterXs,
+          ),
+          decoration: BoxDecoration(
+            color: LeafiaColors.sageTint,
+            borderRadius: LeafiaRadii.borderFull,
+          ),
+          child: Text(
+            '$totalCount Potted',
+            style: LeafiaTypography.tabular(
+              LeafiaTypography.labelSm,
+            ).copyWith(color: LeafiaColors.onSageTint),
+          ),
+        ),
+      ],
+    );
+
+    final actionsGroup = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
         Semantics(
           button: true,
           label: 'Search plants',
@@ -320,33 +329,43 @@ class _MyPlantsHeader extends StatelessWidget {
             child: InkWell(
               customBorder: const CircleBorder(),
               onTap: onToggleSearch,
-              child: AnimatedContainer(
-                duration: LeafiaMotion.tapPressDuration,
-                curve: LeafiaMotion.tapPressCurve,
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: isSearchActive
-                      ? LeafiaColors.sageTint
-                      : LeafiaColors.surfaceCard,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: isSearchActive
-                        ? LeafiaColors.forestGreen
-                        : LeafiaColors.outlineSubtle,
+              child: SizedBox(
+                width: 48,
+                height: 48,
+                child: Center(
+                  child: AnimatedContainer(
+                    duration: disableAnimations
+                        ? Duration.zero
+                        : LeafiaMotion.tapPressDuration,
+                    curve: LeafiaMotion.tapPressCurve,
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: isSearchActive
+                          ? LeafiaColors.sageTint
+                          : LeafiaColors.surfaceCard,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: isSearchActive
+                            ? LeafiaColors.forestGreen
+                            : LeafiaColors.outlineSubtle,
+                      ),
+                      boxShadow: LeafiaShadows.pill,
+                    ),
+                    child: Icon(
+                      isSearchActive
+                          ? Icons.close_rounded
+                          : Icons.search_rounded,
+                      size: 20,
+                      color: LeafiaColors.forestGreen,
+                    ),
                   ),
-                  boxShadow: LeafiaShadows.pill,
-                ),
-                child: Icon(
-                  isSearchActive ? Icons.close_rounded : Icons.search_rounded,
-                  size: 20,
-                  color: LeafiaColors.forestGreen,
                 ),
               ),
             ),
           ),
         ),
-        const SizedBox(width: LeafiaSpacing.gutterSm),
+        const SizedBox(width: LeafiaSpacing.gutterXs),
         TactileButton(
           label: 'Add Plant',
           icon: Icons.add_rounded,
@@ -357,6 +376,17 @@ class _MyPlantsHeader extends StatelessWidget {
           onPressed: onAddPlant,
         ),
       ],
+    );
+
+    return SizedBox(
+      width: double.infinity,
+      child: Wrap(
+        spacing: LeafiaSpacing.gutterSm,
+        runSpacing: LeafiaSpacing.gutterSm,
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [titleGroup, actionsGroup],
+      ),
     );
   }
 }
