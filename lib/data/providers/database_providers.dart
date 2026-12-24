@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:leafia/core/services/photo_storage_service.dart';
 import 'package:leafia/data/db/app_database.dart';
 import 'package:leafia/data/db/daos/care_dao.dart';
 import 'package:leafia/data/db/daos/plants_dao.dart';
@@ -11,6 +12,10 @@ final appDatabaseProvider = Provider<AppDatabase>((ref) {
   final db = AppDatabase();
   ref.onDispose(db.close);
   return db;
+});
+
+final photoStorageServiceProvider = Provider<PhotoStorageService>((ref) {
+  return PhotoStorageService();
 });
 
 final spacesDaoProvider = Provider<SpacesDao>((ref) {
@@ -61,7 +66,7 @@ final todayWeatherProvider = Provider<TodayWeatherContext>((ref) {
   );
 });
 
-/// Selected space filter (`null` = All Spaces) for Today & My Plants.
+/// Selected space filter (`null` = All Spaces) for Today Dashboard.
 class SelectedSpaceFilterNotifier extends Notifier<int?> {
   @override
   int? build() => null;
@@ -74,6 +79,44 @@ class SelectedSpaceFilterNotifier extends Notifier<int?> {
 final selectedSpaceFilterProvider =
     NotifierProvider<SelectedSpaceFilterNotifier, int?>(
       SelectedSpaceFilterNotifier.new,
+    );
+
+/// Selected space filter (`null` = All Spaces) for My Plants grid.
+class MyPlantsSpaceFilterNotifier extends Notifier<int?> {
+  @override
+  int? build() => null;
+
+  void toggleSpace(int spaceId) {
+    state = state == spaceId ? null : spaceId;
+  }
+
+  void clear() {
+    state = null;
+  }
+}
+
+final myPlantsSpaceFilterProvider =
+    NotifierProvider<MyPlantsSpaceFilterNotifier, int?>(
+      MyPlantsSpaceFilterNotifier.new,
+    );
+
+/// Live search query for My Plants grid.
+class MyPlantsSearchQueryNotifier extends Notifier<String> {
+  @override
+  String build() => '';
+
+  void setQuery(String query) {
+    state = query;
+  }
+
+  void clear() {
+    state = '';
+  }
+}
+
+final myPlantsSearchQueryProvider =
+    NotifierProvider<MyPlantsSearchQueryNotifier, String>(
+      MyPlantsSearchQueryNotifier.new,
     );
 
 /// In-memory map of `logId -> CareUndoSnapshot` for lossless undo from Today UI.
@@ -111,9 +154,23 @@ final spacesStreamProvider = StreamProvider<List<Space>>((ref) {
   return ref.watch(spacesDaoProvider).watchAllSpaces();
 });
 
+final spacesWithCountsStreamProvider =
+    StreamProvider<List<SpaceWithPlantCount>>((ref) {
+      return ref.watch(spacesDaoProvider).watchSpacesWithCounts();
+    });
+
 final plantsStreamProvider = StreamProvider<List<Plant>>((ref) {
   return ref.watch(plantsDaoProvider).watchAllPlants();
 });
+
+final plantSummariesStreamProvider = StreamProvider<List<PlantSummary>>((ref) {
+  return ref.watch(plantsDaoProvider).watchPlantSummaries();
+});
+
+final plantPassportStreamProvider =
+    StreamProvider.family<PlantPassportData?, int>((ref, plantId) {
+      return ref.watch(plantsDaoProvider).watchPlantPassport(plantId);
+    });
 
 /// All active due care schedules across every space (drives progress ring & batch banner).
 final allDueSchedulesStreamProvider = StreamProvider<List<DueCareTask>>((ref) {
