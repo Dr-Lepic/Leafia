@@ -156,6 +156,36 @@ class _CareCycleEditorSheetState extends ConsumerState<CareCycleEditorSheet> {
   Future<void> _delete() async {
     final existing = widget.existingSchedule;
     if (existing == null || _saving) return;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: LeafiaColors.surfaceCard,
+        title: const Text(
+          'Delete Care Cycle?',
+          style: LeafiaTypography.headlineMd,
+        ),
+        content: Text(
+          'Remove the ${existing.taskType.displayName} schedule for this plant? Past care logs will be kept.',
+          style: LeafiaTypography.bodyMd,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            style: TextButton.styleFrom(
+              foregroundColor: LeafiaColors.terracottaDeep,
+            ),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
     setState(() => _saving = true);
     try {
       await ref.read(careDaoProvider).deleteSchedule(existing.id);
@@ -467,21 +497,27 @@ class _IntervalStepButton extends StatelessWidget {
       message: tooltip,
       child: InkWell(
         onTap: onTap,
-        borderRadius: LeafiaRadii.borderFull,
-        child: Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(
-            color: LeafiaColors.surfaceCard,
-            shape: BoxShape.circle,
-            border: Border.all(color: LeafiaColors.outlineSubtle),
-          ),
-          child: Icon(
-            icon,
-            size: 18,
-            color: onTap != null
-                ? LeafiaColors.forestGreen
-                : LeafiaColors.outlineSubtle,
+        customBorder: const CircleBorder(),
+        child: SizedBox(
+          width: 48,
+          height: 48,
+          child: Center(
+            child: Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: LeafiaColors.surfaceCard,
+                shape: BoxShape.circle,
+                border: Border.all(color: LeafiaColors.outlineSubtle),
+              ),
+              child: Icon(
+                icon,
+                size: 18,
+                color: onTap != null
+                    ? LeafiaColors.forestGreen
+                    : LeafiaColors.outlineSubtle,
+              ),
+            ),
           ),
         ),
       ),

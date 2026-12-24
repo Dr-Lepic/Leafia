@@ -123,6 +123,50 @@ class _SpacesManagerSheetState extends ConsumerState<SpacesManagerSheet> {
   }
 
   Future<void> _deleteSpace(SpaceWithPlantCount item) async {
+    if (item.plantCount > 0) {
+      final count = item.plantCount;
+      final plantsLabel = count == 1 ? '1 plant is' : '$count plants are';
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              'Cannot delete "${item.space.name}" while $plantsLabel assigned. Move plants first.',
+            ),
+          ),
+        );
+      return;
+    }
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: LeafiaColors.surfaceCard,
+        title: const Text(
+          'Delete Space?',
+          style: LeafiaTypography.headlineMd,
+        ),
+        content: Text(
+          'Delete "${item.space.name}" from your spaces?',
+          style: LeafiaTypography.bodyMd,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            style: TextButton.styleFrom(
+              foregroundColor: LeafiaColors.terracottaDeep,
+            ),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
     final deleted = await ref
         .read(spacesDaoProvider)
         .deleteSpaceIfEmpty(item.space.id);

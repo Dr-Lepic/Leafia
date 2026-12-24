@@ -85,6 +85,28 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
 
     ref.read(todayUndoStoreProvider.notifier).record(receipt.undoSnapshot);
 
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            'Logged ${task.schedule.taskType.displayName} for ${task.plant.nickname}',
+          ),
+          action: SnackBarAction(
+            label: 'Undo',
+            textColor: LeafiaColors.sageTint,
+            onPressed: () {
+              final snapshot = ref
+                  .read(todayUndoStoreProvider.notifier)
+                  .take(receipt.undoSnapshot.logId);
+              if (snapshot != null) {
+                ref.read(careDaoProvider).undoCompletedTasks([snapshot]);
+              }
+            },
+          ),
+        ),
+      );
+
     if (receipt.completion.shouldSuggestIntervalExtension &&
         receipt.completion.suggestedIntervalDays != null) {
       setState(() {
