@@ -43,6 +43,7 @@ class _HoldToActButtonState extends State<HoldToActButton>
   late final AnimationController _controller;
   bool _isHolding = false;
   bool _isCompleted = false;
+  bool _isFocused = false;
   int _lastHapticStep = 0;
 
   bool get _canInteract => widget.enabled && widget.onCompleted != null;
@@ -89,8 +90,23 @@ class _HoldToActButtonState extends State<HoldToActButton>
     }
   }
 
+  void _completeImmediately() {
+    if (!_canInteract || _isCompleted) return;
+    HapticFeedback.mediumImpact();
+    setState(() {
+      _isCompleted = true;
+      _isHolding = false;
+    });
+    _controller.value = 1.0;
+    widget.onCompleted?.call();
+  }
+
   void _startHold() {
     if (!_canInteract || _isCompleted) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _completeImmediately();
+      return;
+    }
     HapticFeedback.lightImpact();
     _lastHapticStep = 0;
     setState(() => _isHolding = true);
@@ -100,6 +116,10 @@ class _HoldToActButtonState extends State<HoldToActButton>
   void _cancelHold() {
     if (!_isHolding || _isCompleted) return;
     setState(() => _isHolding = false);
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.value = 0;
+      return;
+    }
     _controller.animateBack(
       0,
       duration: const Duration(milliseconds: 220),
@@ -110,96 +130,138 @@ class _HoldToActButtonState extends State<HoldToActButton>
   @override
   Widget build(BuildContext context) {
     final activeLabel = _isCompleted ? widget.completedLabel : widget.label;
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final isInteractive = _canInteract && !_isCompleted;
 
     return Semantics(
       button: true,
-      enabled: _canInteract && !_isCompleted,
+      enabled: isInteractive,
+      excludeSemantics: true,
       label: activeLabel,
-      hint: _isCompleted ? null : 'Press and hold to complete',
-      child: Listener(
-        onPointerDown: (_) => _startHold(),
-        onPointerUp: (_) => _cancelHold(),
-        onPointerCancel: (_) => _cancelHold(),
-        child: Padding(
-          padding: const EdgeInsets.only(bottom: _lipHeight),
-          child: AnimatedContainer(
-            duration: LeafiaMotion.tapPressDuration,
-            curve: LeafiaMotion.tapPressCurve,
-            transform: Matrix4.translationValues(
-              0,
-              _isHolding ? _lipHeight : 0,
-              0,
-            ),
-            constraints: const BoxConstraints(minHeight: 44),
-            decoration: BoxDecoration(
-              color: _canInteract
-                  ? widget.backgroundColor
-                  : widget.backgroundColor.withValues(alpha: 0.55),
-              borderRadius: LeafiaRadii.borderFull,
-              boxShadow: !_isHolding && _canInteract && !_isCompleted
-                  ? [
-                      BoxShadow(
-                        color: widget.lipColor,
-                        offset: const Offset(0, _lipHeight),
-                        blurRadius: 0,
-                        spreadRadius: 0,
+      hint: _isCompleted
+          ? null
+          : 'Press and hold, or double-tap to complete',
+      onTap: isInteractive ? _completeImmediately : null,
+      onLongPress: isInteractive ? _completeImmediately : null,
+      child: FocusableActionDetector(
+        enabled: isInteractive,
+        shortcuts: const <ShortcutActivator, Intent>{
+          SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
+          SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),
+        },
+        actions: <Type, Action<Intent>>{
+          ActivateIntent: CallbackAction<ActivateIntent>(
+            onInvoke: (_) {
+              _completeImmediately();
+              return null;
+            },
+          ),
+        },
+        onShowFocusHighlight: (focused) {
+          if (_isFocused != focused) {
+            setState(() => _isFocused = focused);
+          }
+        },
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () {},
+          child: Listener(
+            onPointerDown: (_) => _startHold(),
+            onPointerUp: (_) => _cancelHold(),
+            onPointerCancel: (_) => _cancelHold(),
+            child: Padding(
+            padding: const EdgeInsets.only(bottom: _lipHeight),
+            child: AnimatedContainer(
+              duration: disableAnimations
+                  ? Duration.zero
+                  : LeafiaMotion.tapPressDuration,
+              curve: LeafiaMotion.tapPressCurve,
+              transform: Matrix4.translationValues(
+                0,
+                _isHolding ? _lipHeight : 0,
+                0,
+              ),
+              constraints: const BoxConstraints(minHeight: 48),
+              decoration: BoxDecoration(
+                color: _canInteract
+                    ? widget.backgroundColor
+                    : widget.backgroundColor.withValues(alpha: 0.55),
+                borderRadius: LeafiaRadii.borderFull,
+                border: _isFocused
+                    ? Border.all(
+                        color: LeafiaColors.onCreamCanvas,
+                        width: 2,
+                      )
+                    : null,
+                boxShadow: !_isHolding && _canInteract && !_isCompleted
+                    ? [
+                        BoxShadow(
+                          color: widget.lipColor,
+                          offset: const Offset(0, _lipHeight),
+                          blurRadius: 0,
+                          spreadRadius: 0,
+                        ),
+                      ]
+                    : const [],
+              ),
+              child: ClipRRect(
+                borderRadius: LeafiaRadii.borderFull,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Positioned.fill(
+                      child: AnimatedBuilder(
+                        animation: _controller,
+                        builder: (context, _) {
+                          return CustomPaint(
+                            painter: _LiquidWavePainter(
+                              progress: _controller.value,
+                              color: widget.fillColor,
+                              disableWave: disableAnimations,
+                            ),
+                          );
+                        },
                       ),
-                    ]
-                  : const [],
-            ),
-            child: ClipRRect(
-              borderRadius: LeafiaRadii.borderFull,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  Positioned.fill(
-                    child: AnimatedBuilder(
-                      animation: _controller,
-                      builder: (context, _) {
-                        return CustomPaint(
-                          painter: _LiquidWavePainter(
-                            progress: _controller.value,
-                            color: widget.fillColor,
-                          ),
-                        );
-                      },
                     ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: LeafiaSpacing.gutterLg,
-                      vertical: LeafiaSpacing.gutterMd,
-                    ),
-                    child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 180),
-                      child: Row(
-                        key: ValueKey(_isCompleted),
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        mainAxisSize: MainAxisSize.max,
-                        children: [
-                          Icon(
-                            _isCompleted ? Icons.check_rounded : widget.icon,
-                            size: 18,
-                            color: widget.foregroundColor,
-                          ),
-                          const SizedBox(width: LeafiaSpacing.gutterSm),
-                          Flexible(
-                            child: Text(
-                              activeLabel,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: LeafiaTypography.labelLg.copyWith(
-                                color: widget.foregroundColor,
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: LeafiaSpacing.gutterLg,
+                        vertical: LeafiaSpacing.gutterMd,
+                      ),
+                      child: AnimatedSwitcher(
+                        duration: disableAnimations
+                            ? Duration.zero
+                            : const Duration(milliseconds: 180),
+                        child: Row(
+                          key: ValueKey(_isCompleted),
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          mainAxisSize: MainAxisSize.max,
+                          children: [
+                            Icon(
+                              _isCompleted ? Icons.check_rounded : widget.icon,
+                              size: 18,
+                              color: widget.foregroundColor,
+                            ),
+                            const SizedBox(width: LeafiaSpacing.gutterSm),
+                            Flexible(
+                              child: Text(
+                                activeLabel,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: LeafiaTypography.labelLg.copyWith(
+                                  color: widget.foregroundColor,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
+          ),
           ),
         ),
       ),
@@ -208,10 +270,15 @@ class _HoldToActButtonState extends State<HoldToActButton>
 }
 
 class _LiquidWavePainter extends CustomPainter {
-  const _LiquidWavePainter({required this.progress, required this.color});
+  const _LiquidWavePainter({
+    required this.progress,
+    required this.color,
+    this.disableWave = false,
+  });
 
   final double progress;
   final Color color;
+  final bool disableWave;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -227,6 +294,11 @@ class _LiquidWavePainter extends CustomPainter {
     }
 
     final fillWidth = size.width * progress;
+    if (disableWave) {
+      canvas.drawRect(Rect.fromLTWH(0, 0, fillWidth, size.height), paint);
+      return;
+    }
+
     final waveAmplitude = 5.0 * math.sin(progress * math.pi);
     final phase = progress * math.pi * 6;
 
@@ -251,6 +323,8 @@ class _LiquidWavePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _LiquidWavePainter oldDelegate) {
-    return oldDelegate.progress != progress || oldDelegate.color != color;
+    return oldDelegate.progress != progress ||
+        oldDelegate.color != color ||
+        oldDelegate.disableWave != disableWave;
   }
 }
