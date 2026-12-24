@@ -9,11 +9,13 @@ abstract final class DemoSeed {
   /// Populates starter spaces, mixes, plants, 3 due tasks, and 2 completed logs
   /// when the database has no spaces yet. Returns `true` if seeded, `false` if skipped.
   static Future<bool> seedSampleData(AppDatabase db, {DateTime? now}) async {
-    final existingSpaces = await db.spacesDao.watchAllSpaces().first;
+    final existingSpaces = await (db.select(db.spaces)..limit(1)).get();
     if (existingSpaces.isNotEmpty) return false;
 
     final timestamp = now ?? DateTime.now();
     final today = AdaptiveWateringScheduler.dateOnly(timestamp);
+
+    await db.transaction(() async {
 
     final verandaId = await db.spacesDao.createSpace(
       SpacesCompanion.insert(
@@ -236,6 +238,7 @@ abstract final class DemoSeed {
       spiderRotateId,
       now: DateTime(today.year, today.month, today.day, 8, 20),
     );
+    });
 
     return true;
   }

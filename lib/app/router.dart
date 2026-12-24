@@ -8,11 +8,8 @@ import 'package:leafia/features/recipes/recipes_screen.dart';
 import 'package:leafia/features/today/today_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
-final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>(
-  debugLabel: 'root',
-);
-
 final routerProvider = Provider<GoRouter>((ref) {
+  final rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
   return GoRouter(
     navigatorKey: rootNavigatorKey,
     initialLocation: '/today',
