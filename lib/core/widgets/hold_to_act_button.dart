@@ -1,0 +1,256 @@
+import 'dart:math' as math;
+
+import 'package:flutter/services.dart';
+import 'package:leafia/app/theme.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Press-and-hold pill button with an animated sine-wave liquid fill (`~850ms`),
+/// 3px tactile lip, periodic haptic feedback, and checkmark completion morph.
+class HoldToActButton extends StatefulWidget {
+  const HoldToActButton({
+    super.key,
+    required this.label,
+    required this.completedLabel,
+    required this.icon,
+    required this.backgroundColor,
+    required this.lipColor,
+    required this.fillColor,
+    required this.onCompleted,
+    this.foregroundColor = LeafiaColors.onWaterBlueDeep,
+    this.holdDuration = LeafiaMotion.holdToActDuration,
+    this.enabled = true,
+  });
+
+  final String label;
+  final String completedLabel;
+  final IconData icon;
+  final Color backgroundColor;
+  final Color foregroundColor;
+  final Color lipColor;
+  final Color fillColor;
+  final VoidCallback? onCompleted;
+  final Duration holdDuration;
+  final bool enabled;
+
+  @override
+  State<HoldToActButton> createState() => _HoldToActButtonState();
+}
+
+class _HoldToActButtonState extends State<HoldToActButton>
+    with SingleTickerProviderStateMixin {
+  static const double _lipHeight = 3.0;
+
+  late final AnimationController _controller;
+  bool _isHolding = false;
+  bool _isCompleted = false;
+  int _lastHapticStep = 0;
+
+  bool get _canInteract => widget.enabled && widget.onCompleted != null;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(vsync: this, duration: widget.holdDuration)
+      ..addListener(_onAnimationTick)
+      ..addStatusListener(_onAnimationStatus);
+  }
+
+  @override
+  void didUpdateWidget(covariant HoldToActButton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.holdDuration != widget.holdDuration) {
+      _controller.duration = widget.holdDuration;
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _onAnimationTick() {
+    if (!_isHolding || _isCompleted) return;
+    final step = (_controller.value * 4).floor();
+    if (step > _lastHapticStep && step < 4) {
+      _lastHapticStep = step;
+      HapticFeedback.selectionClick();
+    }
+  }
+
+  void _onAnimationStatus(AnimationStatus status) {
+    if (status == AnimationStatus.completed && !_isCompleted) {
+      HapticFeedback.mediumImpact();
+      setState(() {
+        _isCompleted = true;
+        _isHolding = false;
+      });
+      widget.onCompleted?.call();
+    }
+  }
+
+  void _startHold() {
+    if (!_canInteract || _isCompleted) return;
+    HapticFeedback.lightImpact();
+    _lastHapticStep = 0;
+    setState(() => _isHolding = true);
+    _controller.forward();
+  }
+
+  void _cancelHold() {
+    if (!_isHolding || _isCompleted) return;
+    setState(() => _isHolding = false);
+    _controller.animateBack(
+      0,
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final activeLabel = _isCompleted ? widget.completedLabel : widget.label;
+
+    return Semantics(
+      button: true,
+      enabled: _canInteract && !_isCompleted,
+      label: activeLabel,
+      hint: _isCompleted ? null : 'Press and hold to complete',
+      child: Listener(
+        onPointerDown: (_) => _startHold(),
+        onPointerUp: (_) => _cancelHold(),
+        onPointerCancel: (_) => _cancelHold(),
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: _lipHeight),
+          child: AnimatedContainer(
+            duration: LeafiaMotion.tapPressDuration,
+            curve: LeafiaMotion.tapPressCurve,
+            transform: Matrix4.translationValues(
+              0,
+              _isHolding ? _lipHeight : 0,
+              0,
+            ),
+            constraints: const BoxConstraints(minHeight: 44),
+            decoration: BoxDecoration(
+              color: _canInteract
+                  ? widget.backgroundColor
+                  : widget.backgroundColor.withValues(alpha: 0.55),
+              borderRadius: LeafiaRadii.borderFull,
+              boxShadow: !_isHolding && _canInteract && !_isCompleted
+                  ? [
+                      BoxShadow(
+                        color: widget.lipColor,
+                        offset: const Offset(0, _lipHeight),
+                        blurRadius: 0,
+                        spreadRadius: 0,
+                      ),
+                    ]
+                  : const [],
+            ),
+            child: ClipRRect(
+              borderRadius: LeafiaRadii.borderFull,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Positioned.fill(
+                    child: AnimatedBuilder(
+                      animation: _controller,
+                      builder: (context, _) {
+                        return CustomPaint(
+                          painter: _LiquidWavePainter(
+                            progress: _controller.value,
+                            color: widget.fillColor,
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: LeafiaSpacing.gutterLg,
+                      vertical: LeafiaSpacing.gutterMd,
+                    ),
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 180),
+                      child: Row(
+                        key: ValueKey(_isCompleted),
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        mainAxisSize: MainAxisSize.max,
+                        children: [
+                          Icon(
+                            _isCompleted ? Icons.check_rounded : widget.icon,
+                            size: 18,
+                            color: widget.foregroundColor,
+                          ),
+                          const SizedBox(width: LeafiaSpacing.gutterSm),
+                          Flexible(
+                            child: Text(
+                              activeLabel,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: LeafiaTypography.labelLg.copyWith(
+                                color: widget.foregroundColor,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LiquidWavePainter extends CustomPainter {
+  const _LiquidWavePainter({required this.progress, required this.color});
+
+  final double progress;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (progress <= 0) return;
+
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill;
+
+    if (progress >= 0.995) {
+      canvas.drawRect(Offset.zero & size, paint);
+      return;
+    }
+
+    final fillWidth = size.width * progress;
+    final waveAmplitude = 5.0 * math.sin(progress * math.pi);
+    final phase = progress * math.pi * 6;
+
+    final path = Path()
+      ..moveTo(0, 0)
+      ..lineTo(fillWidth, 0);
+
+    const steps = 12;
+    for (var i = 1; i <= steps; i++) {
+      final y = (size.height / steps) * i;
+      final waveX =
+          fillWidth + math.sin((y / size.height) * math.pi * 2 + phase) * waveAmplitude;
+      path.lineTo(waveX.clamp(0.0, size.width), y);
+    }
+
+    path
+      ..lineTo(0, size.height)
+      ..close();
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _LiquidWavePainter oldDelegate) {
+    return oldDelegate.progress != progress || oldDelegate.color != color;
+  }
+}
