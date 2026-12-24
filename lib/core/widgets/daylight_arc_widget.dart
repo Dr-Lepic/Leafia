@@ -50,6 +50,7 @@ class DaylightArcWidget extends StatelessWidget {
     final sunriseLabel = formatCompactSunTime(sunrise);
     final sunsetLabel = formatCompactSunTime(sunset);
     final pct = (targetFraction * 100).round();
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
 
     return Semantics(
       label:
@@ -64,17 +65,23 @@ class DaylightArcWidget extends StatelessWidget {
             style: LeafiaTypography.tabular(LeafiaTypography.bodySm),
           ),
           const SizedBox(width: LeafiaSpacing.gutterXs),
-          TweenAnimationBuilder<double>(
-            tween: Tween<double>(begin: 0, end: targetFraction),
-            duration: const Duration(milliseconds: 600),
-            curve: LeafiaMotion.waterFillCurve,
-            builder: (context, animatedFraction, _) {
-              return CustomPaint(
-                size: Size(arcWidth, arcHeight),
-                painter: _DaylightArcPainter(progress: animatedFraction),
-              );
-            },
-          ),
+          if (disableAnimations)
+            CustomPaint(
+              size: Size(arcWidth, arcHeight),
+              painter: _DaylightArcPainter(progress: targetFraction),
+            )
+          else
+            TweenAnimationBuilder<double>(
+              tween: Tween<double>(begin: 0, end: targetFraction),
+              duration: const Duration(milliseconds: 600),
+              curve: LeafiaMotion.waterFillCurve,
+              builder: (context, animatedFraction, _) {
+                return CustomPaint(
+                  size: Size(arcWidth, arcHeight),
+                  painter: _DaylightArcPainter(progress: animatedFraction),
+                );
+              },
+            ),
           const SizedBox(width: LeafiaSpacing.gutterXs),
           Text(
             sunsetLabel,

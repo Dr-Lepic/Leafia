@@ -57,46 +57,51 @@ class PlantMoodAvatar extends StatelessWidget {
       ),
     };
 
-    return Semantics(
-      label: semanticLabel,
-      child: TweenAnimationBuilder<double>(
-        key: ValueKey(mood),
-        tween: Tween<double>(begin: 0.84, end: 1.0),
-        duration: const Duration(milliseconds: 280),
-        curve: Curves.easeOutBack,
-        builder: (context, scale, child) {
-          return Transform.scale(scale: scale, child: child);
-        },
-        child: Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            color: bgColor,
-            shape: BoxShape.circle,
-            border: showBorder
-                ? Border.all(
-                    color: mood == PlantMood.quarantined
-                        ? LeafiaColors.sunAmber
-                        : LeafiaColors.surfaceCard,
-                    width: 2,
-                  )
-                : null,
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x141B1C19),
-                blurRadius: 4,
-                offset: Offset(0, 1),
-              ),
-            ],
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final badge = Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: bgColor,
+        shape: BoxShape.circle,
+        border: showBorder
+            ? Border.all(
+                color: mood == PlantMood.quarantined
+                    ? LeafiaColors.sunAmber
+                    : LeafiaColors.surfaceCard,
+                width: 2,
+              )
+            : null,
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x141B1C19),
+            blurRadius: 4,
+            offset: Offset(0, 1),
           ),
-          child: Center(
-            child: CustomPaint(
-              size: Size(size * 0.58, size * 0.58),
-              painter: _LeafMoodPainter(mood: mood, color: leafColor),
-            ),
-          ),
+        ],
+      ),
+      child: Center(
+        child: CustomPaint(
+          size: Size(size * 0.58, size * 0.58),
+          painter: _LeafMoodPainter(mood: mood, color: leafColor),
         ),
       ),
+    );
+
+    return Semantics(
+      label: semanticLabel,
+      child: disableAnimations
+          ? badge
+          : TweenAnimationBuilder<double>(
+              key: ValueKey(mood),
+              tween: Tween<double>(begin: 0.84, end: 1.0),
+              duration: const Duration(milliseconds: 280),
+              curve: Curves.easeOutBack,
+              builder: (context, scale, child) {
+                return Transform.scale(scale: scale, child: child);
+              },
+              child: badge,
+            ),
     );
   }
 }

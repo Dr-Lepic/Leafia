@@ -47,7 +47,11 @@ class _QueueCompleteCelebrationState extends State<QueueCompleteCelebration>
     super.initState();
     _controller = AnimationController(vsync: this, duration: widget.duration);
     if (widget.triggerCount > 0) {
-      _controller.forward(from: 0);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !MediaQuery.disableAnimationsOf(context)) {
+          _controller.forward(from: 0);
+        }
+      });
     }
   }
 
@@ -56,7 +60,12 @@ class _QueueCompleteCelebrationState extends State<QueueCompleteCelebration>
     super.didUpdateWidget(oldWidget);
     if (widget.triggerCount != oldWidget.triggerCount &&
         widget.triggerCount > 0) {
-      _controller.forward(from: 0);
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _controller.stop();
+        _controller.value = 0;
+      } else {
+        _controller.forward(from: 0);
+      }
     }
   }
 
@@ -68,6 +77,9 @@ class _QueueCompleteCelebrationState extends State<QueueCompleteCelebration>
 
   @override
   Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      return const SizedBox.shrink();
+    }
     return IgnorePointer(
       child: AnimatedBuilder(
         animation: _controller,
