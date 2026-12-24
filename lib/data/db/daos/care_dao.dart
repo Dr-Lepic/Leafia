@@ -40,6 +40,42 @@ class CompletedCareLogItem {
   final Fertilizer? fertilizer;
 }
 
+/// Captures exact pre-completion state so a logged care task can be undone cleanly.
+class CareUndoSnapshot {
+  const CareUndoSnapshot({
+    required this.logId,
+    required this.scheduleId,
+    required this.previousNextDueAt,
+    required this.previousLastCompletedAt,
+    required this.previousSnoozeCountCurrentCycle,
+    required this.previousConsecutiveSnoozeCycles,
+  });
+
+  final int logId;
+  final int scheduleId;
+  final DateTime previousNextDueAt;
+  final DateTime? previousLastCompletedAt;
+  final int previousSnoozeCountCurrentCycle;
+  final int previousConsecutiveSnoozeCycles;
+}
+
+/// Receipt returned when completing a care schedule, enabling Undo & adaptive prompts.
+class CompletedTaskReceipt {
+  const CompletedTaskReceipt({
+    required this.scheduleId,
+    required this.plantName,
+    required this.taskType,
+    required this.completion,
+    required this.undoSnapshot,
+  });
+
+  final int scheduleId;
+  final String plantName;
+  final CareTaskType taskType;
+  final TaskCompletionResult completion;
+  final CareUndoSnapshot undoSnapshot;
+}
+
 @DriftAccessor(tables: [CareSchedules, CareLogs, Plants, Spaces, Fertilizers])
 class CareDao extends DatabaseAccessor<AppDatabase> with _$CareDaoMixin {
   CareDao(super.db);
@@ -146,15 +182,34 @@ class CareDao extends DatabaseAccessor<AppDatabase> with _$CareDaoMixin {
     String? dilutionUsed,
     String? notes,
   }) async {
+    final receipt = await completeScheduleTaskWithReceipt(
+      scheduleId,
+      now: now,
+      dilutionUsed: dilutionUsed,
+      notes: notes,
+    );
+    return receipt?.completion;
+  }
+
+  Future<CompletedTaskReceipt?> completeScheduleTaskWithReceipt(
+    int scheduleId, {
+    DateTime? now,
+    String? dilutionUsed,
+    String? notes,
+  }) async {
     final timestamp = now ?? DateTime.now();
     return transaction(() async {
-      final schedule = await (select(careSchedules)
-            ..where((t) => t.id.equals(scheduleId)))
+      final row = await (select(careSchedules).join([
+        innerJoin(plants, plants.id.equalsExp(careSchedules.plantId)),
+      ])..where(careSchedules.id.equals(scheduleId)))
           .getSingleOrNull();
-      if (schedule == null) return null;
+      if (row == null) return null;
 
+      final schedule = row.readTable(careSchedules);
+      final plant = row.readTable(plants);
       return _completeLoadedSchedule(
         schedule,
+        plantName: plant.nickname,
         timestamp: timestamp,
         dilutionUsed: dilutionUsed,
         notes: notes,
@@ -271,6 +326,14 @@ class CareDao extends DatabaseAccessor<AppDatabase> with _$CareDaoMixin {
     int spaceId, {
     DateTime? now,
   }) async {
+    final receipts = await completeZoneTasksWithReceipts(spaceId, now: now);
+    return receipts.map((r) => r.completion).toList();
+  }
+
+  Future<List<CompletedTaskReceipt>> completeZoneTasksWithReceipts(
+    int spaceId, {
+    DateTime? now,
+  }) async {
     final timestamp = now ?? DateTime.now();
     final endOfDay = DateTime(
       timestamp.year,
@@ -291,21 +354,85 @@ class CareDao extends DatabaseAccessor<AppDatabase> with _$CareDaoMixin {
         ..where(careSchedules.nextDueAt.isSmallerOrEqualValue(endOfDay));
 
       final rows = await query.get();
-      final results = <TaskCompletionResult>[];
+      final receipts = <CompletedTaskReceipt>[];
       for (final row in rows) {
         final schedule = row.readTable(careSchedules);
-        final result = await _completeLoadedSchedule(
+        final plant = row.readTable(plants);
+        final receipt = await _completeLoadedSchedule(
           schedule,
+          plantName: plant.nickname,
           timestamp: timestamp,
         );
-        results.add(result);
+        receipts.add(receipt);
       }
-      return results;
+      return receipts;
     });
   }
 
-  Future<TaskCompletionResult> _completeLoadedSchedule(
+  /// Atomically deletes inserted care log(s) and restores exact pre-completion schedule fields.
+  Future<void> undoCompletedTasks(List<CareUndoSnapshot> snapshots) async {
+    if (snapshots.isEmpty) return;
+    await transaction(() async {
+      for (final snapshot in snapshots) {
+        await (delete(careLogs)..where((t) => t.id.equals(snapshot.logId)))
+            .go();
+        await (update(careSchedules)
+              ..where((t) => t.id.equals(snapshot.scheduleId)))
+            .write(
+          CareSchedulesCompanion(
+            nextDueAt: Value(snapshot.previousNextDueAt),
+            lastCompletedAt: Value(snapshot.previousLastCompletedAt),
+            snoozeCountCurrentCycle: Value(
+              snapshot.previousSnoozeCountCurrentCycle,
+            ),
+            consecutiveSnoozeCycles: Value(
+              snapshot.previousConsecutiveSnoozeCycles,
+            ),
+          ),
+        );
+      }
+    });
+  }
+
+  /// Fallback undo for a completed log item when no in-memory snapshot is available.
+  Future<void> undoCompletedLogById(int logId, {DateTime? now}) async {
+    final today = AdaptiveWateringScheduler.dateOnly(now ?? DateTime.now());
+    await transaction(() async {
+      final log = await (select(careLogs)..where((t) => t.id.equals(logId)))
+          .getSingleOrNull();
+      if (log == null) return;
+
+      await (delete(careLogs)..where((t) => t.id.equals(logId))).go();
+
+      final scheduleId = log.scheduleId;
+      if (scheduleId != null) {
+        await (update(careSchedules)..where((t) => t.id.equals(scheduleId)))
+            .write(CareSchedulesCompanion(nextDueAt: Value(today)));
+      }
+    });
+  }
+
+  /// Inserts an ad-hoc care log row not tied to an existing schedule.
+  Future<int> logAdHocCare({
+    required int plantId,
+    required CareTaskType taskType,
+    DateTime? now,
+    String? notes,
+  }) {
+    return into(careLogs).insert(
+      CareLogsCompanion.insert(
+        plantId: plantId,
+        taskType: taskType,
+        action: CareLogAction.completed,
+        loggedAt: Value(now ?? DateTime.now()),
+        notes: Value(notes),
+      ),
+    );
+  }
+
+  Future<CompletedTaskReceipt> _completeLoadedSchedule(
     CareSchedule schedule, {
+    required String plantName,
     required DateTime timestamp,
     String? dilutionUsed,
     String? notes,
@@ -329,7 +456,7 @@ class CareDao extends DatabaseAccessor<AppDatabase> with _$CareDaoMixin {
       ),
     );
 
-    await into(careLogs).insert(
+    final logId = await into(careLogs).insert(
       CareLogsCompanion.insert(
         plantId: schedule.plantId,
         scheduleId: Value(schedule.id),
@@ -342,7 +469,20 @@ class CareDao extends DatabaseAccessor<AppDatabase> with _$CareDaoMixin {
       ),
     );
 
-    return completion;
+    return CompletedTaskReceipt(
+      scheduleId: schedule.id,
+      plantName: plantName,
+      taskType: schedule.taskType,
+      completion: completion,
+      undoSnapshot: CareUndoSnapshot(
+        logId: logId,
+        scheduleId: schedule.id,
+        previousNextDueAt: schedule.nextDueAt,
+        previousLastCompletedAt: schedule.lastCompletedAt,
+        previousSnoozeCountCurrentCycle: schedule.snoozeCountCurrentCycle,
+        previousConsecutiveSnoozeCycles: schedule.consecutiveSnoozeCycles,
+      ),
+    );
   }
 
   AdaptiveScheduleState _toSchedulerState(CareSchedule schedule) {
