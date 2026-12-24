@@ -1,4 +1,3 @@
-import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:leafia/app/theme.dart';
@@ -16,6 +15,7 @@ import 'package:leafia/features/plant_passport/widgets/growth_journal_strip.dart
 import 'package:leafia/features/plant_passport/widgets/growth_timeline_slider_sheet.dart';
 import 'package:leafia/features/plant_passport/widgets/plant_photo_box.dart';
 import 'package:leafia/features/plant_passport/widgets/potted_specs_strip.dart';
+import 'package:leafia/features/plants/widgets/add_edit_plant_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Full Plant Passport detail route (`/plants/:id`).
@@ -86,6 +86,18 @@ class _PlantPassportScreenState extends ConsumerState<PlantPassportScreen> {
           content: Text(
             'Logged ${schedule.taskType.displayName} for ${data.plant.nickname}',
           ),
+          action: SnackBarAction(
+            label: 'Undo',
+            textColor: LeafiaColors.sageTint,
+            onPressed: () {
+              final snapshot = ref
+                  .read(todayUndoStoreProvider.notifier)
+                  .take(receipt.undoSnapshot.logId);
+              if (snapshot != null) {
+                ref.read(careDaoProvider).undoCompletedTasks([snapshot]);
+              }
+            },
+          ),
         ),
       );
   }
@@ -155,11 +167,7 @@ class _PlantPassportScreenState extends ConsumerState<PlantPassportScreen> {
   }
 
   void _openEditPlantDetails(PlantPassportData data) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => _EditPlantDetailsSheet(plant: data.plant),
-    );
+    showAddEditPlantSheet(context, existingPlant: data.plant);
   }
 
   void _openGrowthTimeline(PlantPassportData data, {int? initialAfterIndex}) {
@@ -513,19 +521,28 @@ class _HeroCircleButton extends StatelessWidget {
         button: true,
         label: tooltip,
         child: Material(
-          color: LeafiaColors.surfaceCard.withValues(alpha: 0.92),
+          color: Colors.transparent,
           shape: const CircleBorder(),
-          elevation: 0,
           child: InkWell(
             onTap: onTap,
             customBorder: const CircleBorder(),
             child: SizedBox(
-              width: 40,
-              height: 40,
-              child: Icon(
-                icon,
-                size: 20,
-                color: LeafiaColors.forestGreen,
+              width: 48,
+              height: 48,
+              child: Center(
+                child: Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: LeafiaColors.surfaceCard.withValues(alpha: 0.92),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    icon,
+                    size: 20,
+                    color: LeafiaColors.forestGreen,
+                  ),
+                ),
               ),
             ),
           ),
@@ -723,326 +740,6 @@ class _StickyPassportActionBar extends StatelessWidget {
             LeafiaSpacing.gutterMd,
           ),
           child: actionButton,
-        ),
-      ),
-    );
-  }
-}
-
-class _EditPlantDetailsSheet extends ConsumerStatefulWidget {
-  const _EditPlantDetailsSheet({required this.plant});
-
-  final Plant plant;
-
-  @override
-  ConsumerState<_EditPlantDetailsSheet> createState() =>
-      _EditPlantDetailsSheetState();
-}
-
-class _EditPlantDetailsSheetState
-    extends ConsumerState<_EditPlantDetailsSheet> {
-  late final TextEditingController _nicknameController;
-  late final TextEditingController _speciesController;
-  late final TextEditingController _potSizeController;
-  late final TextEditingController _notesController;
-  late int _spaceId;
-  int? _soilMixId;
-  late PotMaterial _potMaterial;
-  late bool _hasDrainage;
-  late WateringMethod _wateringMethod;
-  bool? _petSafe;
-  bool _saving = false;
-
-  @override
-  void initState() {
-    super.initState();
-    final p = widget.plant;
-    _nicknameController = TextEditingController(text: p.nickname);
-    _speciesController = TextEditingController(text: p.speciesName);
-    _potSizeController = TextEditingController(
-      text: p.potSizeInches == null
-          ? ''
-          : (p.potSizeInches == p.potSizeInches!.roundToDouble()
-              ? p.potSizeInches!.toInt().toString()
-              : p.potSizeInches!.toStringAsFixed(1)),
-    );
-    _notesController = TextEditingController(text: p.notes ?? '');
-    _spaceId = p.spaceId;
-    _soilMixId = p.soilMixId;
-    _potMaterial = p.potMaterial;
-    _hasDrainage = p.hasDrainage;
-    _wateringMethod = p.wateringMethod;
-    _petSafe = p.petSafe;
-  }
-
-  @override
-  void dispose() {
-    _nicknameController.dispose();
-    _speciesController.dispose();
-    _potSizeController.dispose();
-    _notesController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _save() async {
-    final nickname = _nicknameController.text.trim();
-    final species = _speciesController.text.trim();
-    if (nickname.isEmpty || species.isEmpty || _saving) return;
-
-    setState(() => _saving = true);
-    try {
-      final parsedSize = double.tryParse(_potSizeController.text.trim());
-      final trimmedNotes = _notesController.text.trim();
-      await ref.read(plantsDaoProvider).updatePlantFields(
-        widget.plant.id,
-        PlantsCompanion(
-          nickname: Value(nickname),
-          speciesName: Value(species),
-          spaceId: Value(_spaceId),
-          soilMixId: Value(_soilMixId),
-          potMaterial: Value(_potMaterial),
-          potSizeInches: Value(parsedSize),
-          hasDrainage: Value(_hasDrainage),
-          wateringMethod: Value(_wateringMethod),
-          petSafe: Value(_petSafe),
-          notes: Value(trimmedNotes.isEmpty ? null : trimmedNotes),
-        ),
-      );
-      if (mounted) Navigator.of(context).pop(true);
-    } finally {
-      if (mounted) setState(() => _saving = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final spaces = ref.watch(spacesStreamProvider).asData?.value ?? const [];
-    final mixes = ref.watch(soilMixesStreamProvider).asData?.value ?? const [];
-    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
-
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: EdgeInsets.only(bottom: bottomInset),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(
-            LeafiaSpacing.gutterXl,
-            LeafiaSpacing.gutterMd,
-            LeafiaSpacing.gutterXl,
-            LeafiaSpacing.gutterXl,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: LeafiaColors.outlineSubtle,
-                    borderRadius: LeafiaRadii.borderFull,
-                  ),
-                ),
-              ),
-              const SizedBox(height: LeafiaSpacing.gutterLg),
-              const Text('Edit Plant Details', style: LeafiaTypography.headlineMd),
-              const SizedBox(height: LeafiaSpacing.gutterMd),
-              const Text('Nickname', style: LeafiaTypography.labelLg),
-              const SizedBox(height: LeafiaSpacing.gutterXs),
-              TextField(
-                controller: _nicknameController,
-                textCapitalization: TextCapitalization.words,
-              ),
-              const SizedBox(height: LeafiaSpacing.gutterMd),
-              const Text('Species', style: LeafiaTypography.labelLg),
-              const SizedBox(height: LeafiaSpacing.gutterXs),
-              TextField(
-                controller: _speciesController,
-                textCapitalization: TextCapitalization.words,
-              ),
-              if (spaces.isNotEmpty) ...[
-                const SizedBox(height: LeafiaSpacing.gutterMd),
-                const Text('Space', style: LeafiaTypography.labelLg),
-                const SizedBox(height: LeafiaSpacing.gutterXs),
-                DropdownButtonFormField<int>(
-                  initialValue: spaces.any((s) => s.id == _spaceId)
-                      ? _spaceId
-                      : spaces.first.id,
-                  items: spaces
-                      .map(
-                        (s) => DropdownMenuItem<int>(
-                          value: s.id,
-                          child: Text(s.name),
-                        ),
-                      )
-                      .toList(),
-                  onChanged: (value) {
-                    if (value != null) setState(() => _spaceId = value);
-                  },
-                ),
-              ],
-              const SizedBox(height: LeafiaSpacing.gutterMd),
-              const Text('Soil Mix', style: LeafiaTypography.labelLg),
-              const SizedBox(height: LeafiaSpacing.gutterXs),
-              DropdownButtonFormField<int?>(
-                initialValue: mixes.any((m) => m.mix.id == _soilMixId)
-                    ? _soilMixId
-                    : null,
-                items: [
-                  const DropdownMenuItem<int?>(
-                    value: null,
-                    child: Text('Not assigned'),
-                  ),
-                  ...mixes.map(
-                    (m) => DropdownMenuItem<int?>(
-                      value: m.mix.id,
-                      child: Text(m.mix.name),
-                    ),
-                  ),
-                ],
-                onChanged: (value) => setState(() => _soilMixId = value),
-              ),
-              const SizedBox(height: LeafiaSpacing.gutterMd),
-              Row(
-                children: [
-                  Expanded(
-                    flex: 3,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Pot Material',
-                          style: LeafiaTypography.labelLg,
-                        ),
-                        const SizedBox(height: LeafiaSpacing.gutterXs),
-                        DropdownButtonFormField<PotMaterial>(
-                          initialValue: _potMaterial,
-                          items: PotMaterial.values
-                              .map(
-                                (m) => DropdownMenuItem<PotMaterial>(
-                                  value: m,
-                                  child: Text(m.displayName),
-                                ),
-                              )
-                              .toList(),
-                          onChanged: (v) {
-                            if (v != null) setState(() => _potMaterial = v);
-                          },
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: LeafiaSpacing.gutterSm),
-                  Expanded(
-                    flex: 2,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Pot Size (in)',
-                          style: LeafiaTypography.labelLg,
-                        ),
-                        const SizedBox(height: LeafiaSpacing.gutterXs),
-                        TextField(
-                          controller: _potSizeController,
-                          keyboardType: const TextInputType.numberWithOptions(
-                            decimal: true,
-                          ),
-                          decoration: const InputDecoration(hintText: '6'),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: LeafiaSpacing.gutterMd),
-              const Text('Watering Method', style: LeafiaTypography.labelLg),
-              const SizedBox(height: LeafiaSpacing.gutterXs),
-              DropdownButtonFormField<WateringMethod>(
-                initialValue: _wateringMethod,
-                items: WateringMethod.values
-                    .map(
-                      (m) => DropdownMenuItem<WateringMethod>(
-                        value: m,
-                        child: Text(m.displayName),
-                      ),
-                    )
-                    .toList(),
-                onChanged: (v) {
-                  if (v != null) setState(() => _wateringMethod = v);
-                },
-              ),
-              const SizedBox(height: LeafiaSpacing.gutterMd),
-              Material(
-                color: LeafiaColors.surfaceCard,
-                shape: RoundedRectangleBorder(
-                  borderRadius: LeafiaRadii.borderMd,
-                  side: const BorderSide(color: LeafiaColors.outlineSubtle),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: SwitchListTile(
-                  value: _hasDrainage,
-                  onChanged: (v) => setState(() => _hasDrainage = v),
-                  activeTrackColor: LeafiaColors.forestGreen,
-                  title: const Text(
-                    'Drainage Hole',
-                    style: LeafiaTypography.labelLg,
-                  ),
-                ),
-              ),
-              const SizedBox(height: LeafiaSpacing.gutterMd),
-              const Text('Pet Safety', style: LeafiaTypography.labelLg),
-              const SizedBox(height: LeafiaSpacing.gutterXs),
-              Wrap(
-                spacing: LeafiaSpacing.gutterSm,
-                children: [
-                  ChoiceChip(
-                    selected: _petSafe == true,
-                    onSelected: (_) => setState(() => _petSafe = true),
-                    label: const Text('Pet-Safe'),
-                    selectedColor: LeafiaColors.sageTint,
-                    showCheckmark: false,
-                  ),
-                  ChoiceChip(
-                    selected: _petSafe == false,
-                    onSelected: (_) => setState(() => _petSafe = false),
-                    label: const Text('Toxic to Pets'),
-                    selectedColor: LeafiaColors.terracottaTint,
-                    showCheckmark: false,
-                  ),
-                  ChoiceChip(
-                    selected: _petSafe == null,
-                    onSelected: (_) => setState(() => _petSafe = null),
-                    label: const Text('Unknown'),
-                    selectedColor: LeafiaColors.surfaceSubtle,
-                    showCheckmark: false,
-                  ),
-                ],
-              ),
-              const SizedBox(height: LeafiaSpacing.gutterMd),
-              const Text('Notes', style: LeafiaTypography.labelLg),
-              const SizedBox(height: LeafiaSpacing.gutterXs),
-              TextField(
-                controller: _notesController,
-                maxLines: 2,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(
-                  hintText: 'Potting history, humidity quirks, etc.',
-                ),
-              ),
-              const SizedBox(height: LeafiaSpacing.gutterLg),
-              TactileButton(
-                label: 'Save Plant Details',
-                icon: Icons.check_rounded,
-                backgroundColor: LeafiaColors.forestGreen,
-                foregroundColor: LeafiaColors.onForestGreen,
-                lipColor: LeafiaColors.forestGreenLip,
-                expand: true,
-                onPressed: _saving ? null : _save,
-              ),
-            ],
-          ),
         ),
       ),
     );
