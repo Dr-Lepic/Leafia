@@ -1,11 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:leafia/core/services/photo_storage_service.dart';
+import 'package:leafia/core/services/weather_daylight_service.dart';
 import 'package:leafia/data/db/app_database.dart';
 import 'package:leafia/data/db/daos/care_dao.dart';
 import 'package:leafia/data/db/daos/plants_dao.dart';
 import 'package:leafia/data/db/daos/propagations_dao.dart';
 import 'package:leafia/data/db/daos/recipes_dao.dart';
 import 'package:leafia/data/db/daos/spaces_dao.dart';
+import 'package:leafia/data/providers/settings_providers.dart';
 
 /// Singleton Drift SQLite database instance.
 final appDatabaseProvider = Provider<AppDatabase>((ref) {
@@ -57,10 +59,20 @@ class TodayWeatherContext {
 }
 
 final todayWeatherProvider = Provider<TodayWeatherContext>((ref) {
+  final snapshot = ref.watch(weatherSnapshotProvider).asData?.value;
+  if (snapshot != null) {
+    return TodayWeatherContext(
+      temperatureC: snapshot.temperatureC,
+      humidityPercent: snapshot.humidityPercent,
+      sunrise: snapshot.sunrise,
+      sunset: snapshot.sunset,
+    );
+  }
+
   final now = ref.watch(todayClockProvider)();
   return TodayWeatherContext(
-    temperatureC: 22,
-    humidityPercent: 64,
+    temperatureC: WeatherDaylightService.defaultTemperatureC,
+    humidityPercent: WeatherDaylightService.defaultHumidityPercent,
     sunrise: DateTime(now.year, now.month, now.day, 6, 0),
     sunset: DateTime(now.year, now.month, now.day, 18, 0),
   );

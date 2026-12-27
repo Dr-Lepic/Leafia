@@ -6,6 +6,7 @@ import 'package:leafia/features/plant_passport/plant_passport_screen.dart';
 import 'package:leafia/features/plants/my_plants_screen.dart';
 import 'package:leafia/features/propagate/propagate_screen.dart';
 import 'package:leafia/features/recipes/recipes_screen.dart';
+import 'package:leafia/features/settings/settings_screen.dart';
 import 'package:leafia/features/today/today_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -81,6 +82,12 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
         ],
+      ),
+      GoRoute(
+        path: '/settings',
+        name: 'settings',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const SettingsScreen(),
       ),
     ],
   );

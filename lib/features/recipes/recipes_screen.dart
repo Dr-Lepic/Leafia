@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:leafia/app/theme.dart';
 import 'package:leafia/core/widgets/tactile_button.dart';
 import 'package:leafia/data/db/daos/recipes_dao.dart';
@@ -9,20 +10,23 @@ import 'package:leafia/features/recipes/widgets/fertilizer_card.dart';
 import 'package:leafia/features/recipes/widgets/fertilizer_editor_sheet.dart';
 import 'package:leafia/features/recipes/widgets/soil_mix_card.dart';
 import 'package:leafia/features/recipes/widgets/soil_mix_editor_sheet.dart';
+import 'package:leafia/features/settings/settings_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 class RecipesScreen extends ConsumerWidget {
   const RecipesScreen({super.key});
 
-  void _showSettingsPlaceholder(BuildContext context) {
+  void _openSettings(BuildContext context) {
     HapticFeedback.selectionClick();
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(
-          content: Text('Settings & offline backup coming in Milestone 5'),
+    if (GoRouter.maybeOf(context) != null) {
+      context.push('/settings');
+    } else {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => const SettingsScreen(),
         ),
       );
+    }
   }
 
   @override
@@ -54,7 +58,7 @@ class RecipesScreen extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     _RecipesHeader(
-                      onSettingsTap: () => _showSettingsPlaceholder(context),
+                      onSettingsTap: () => _openSettings(context),
                     ),
                     const SizedBox(height: LeafiaSpacing.gutterMd),
                     _RecipesSegmentedToggle(
