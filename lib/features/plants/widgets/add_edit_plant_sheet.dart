@@ -14,24 +14,47 @@ import 'package:leafia/data/seed/starter_plants_library.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Opens the multi-section modal bottom sheet to create a new plant or edit
-/// an [existingPlant]. Returns the created/updated plant ID, or `null` if cancelled.
+/// an [existingPlant]. Optional `initial*` fields prefill a new plant form
+/// (e.g., when graduating a rooted propagation cutting) when [existingPlant] is
+/// `null`. Returns the created/updated plant ID, or `null` if cancelled.
 Future<int?> showAddEditPlantSheet(
   BuildContext context, {
   Plant? existingPlant,
+  String? initialNickname,
+  String? initialSpeciesName,
+  String? initialCoverPhotoPath,
+  String? initialNotes,
 }) {
   return showModalBottomSheet<int?>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
     backgroundColor: Colors.transparent,
-    builder: (_) => AddEditPlantSheet(existingPlant: existingPlant),
+    builder: (_) => AddEditPlantSheet(
+      existingPlant: existingPlant,
+      initialNickname: initialNickname,
+      initialSpeciesName: initialSpeciesName,
+      initialCoverPhotoPath: initialCoverPhotoPath,
+      initialNotes: initialNotes,
+    ),
   );
 }
 
 class AddEditPlantSheet extends ConsumerStatefulWidget {
-  const AddEditPlantSheet({super.key, this.existingPlant});
+  const AddEditPlantSheet({
+    super.key,
+    this.existingPlant,
+    this.initialNickname,
+    this.initialSpeciesName,
+    this.initialCoverPhotoPath,
+    this.initialNotes,
+  });
 
   final Plant? existingPlant;
+  final String? initialNickname;
+  final String? initialSpeciesName;
+  final String? initialCoverPhotoPath;
+  final String? initialNotes;
 
   @override
   ConsumerState<AddEditPlantSheet> createState() => _AddEditPlantSheetState();
@@ -93,6 +116,19 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
       _status = existing.status;
       _notesController.text = existing.notes ?? '';
     } else {
+      if (widget.initialNickname != null) {
+        _nicknameController.text = widget.initialNickname!;
+      }
+      if (widget.initialSpeciesName != null) {
+        _speciesController.text = widget.initialSpeciesName!;
+      }
+      final trimmedPhoto = widget.initialCoverPhotoPath?.trim();
+      if (trimmedPhoto != null && trimmedPhoto.isNotEmpty) {
+        _coverPhotoPath = trimmedPhoto;
+      }
+      if (widget.initialNotes != null) {
+        _notesController.text = widget.initialNotes!;
+      }
       _potSizeController.text = '6';
     }
   }

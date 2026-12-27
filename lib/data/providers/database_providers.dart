@@ -119,6 +119,39 @@ final myPlantsSearchQueryProvider =
       MyPlantsSearchQueryNotifier.new,
     );
 
+/// Filter pill selection for the Propagation Station tab.
+enum PropagationFilter { all, inWater, inMossOrPerlite, rooted }
+
+class PropagationFilterNotifier extends Notifier<PropagationFilter> {
+  @override
+  PropagationFilter build() => PropagationFilter.all;
+
+  void select(PropagationFilter filter) {
+    state = filter;
+  }
+}
+
+final propagationFilterProvider =
+    NotifierProvider<PropagationFilterNotifier, PropagationFilter>(
+      PropagationFilterNotifier.new,
+    );
+
+/// Segmented tab selection for the Recipes & Nutrition screen.
+enum RecipesTab { soilMixes, fertilizers }
+
+class RecipesTabNotifier extends Notifier<RecipesTab> {
+  @override
+  RecipesTab build() => RecipesTab.soilMixes;
+
+  void select(RecipesTab tab) {
+    state = tab;
+  }
+}
+
+final recipesTabProvider = NotifierProvider<RecipesTabNotifier, RecipesTab>(
+  RecipesTabNotifier.new,
+);
+
 /// In-memory map of `logId -> CareUndoSnapshot` for lossless undo from Today UI.
 class TodayUndoStoreNotifier extends Notifier<Map<int, CareUndoSnapshot>> {
   @override
@@ -205,6 +238,23 @@ final fertilizersStreamProvider = StreamProvider<List<Fertilizer>>((ref) {
   return ref.watch(recipesDaoProvider).watchAllFertilizers();
 });
 
+final fertilizerSummariesStreamProvider =
+    StreamProvider<List<FertilizerSummary>>((ref) {
+      return ref.watch(recipesDaoProvider).watchFertilizerSummaries();
+    });
+
+final recentFeedingLogsStreamProvider = StreamProvider<List<FeedingLogEntry>>((
+  ref,
+) {
+  return ref
+      .watch(recipesDaoProvider)
+      .watchRecentFeedingLogEntries(limit: 20);
+});
+
 final propagationsStreamProvider = StreamProvider<List<Propagation>>((ref) {
   return ref.watch(propagationsDaoProvider).watchActivePropagations();
+});
+
+final allPropagationsStreamProvider = StreamProvider<List<Propagation>>((ref) {
+  return ref.watch(propagationsDaoProvider).watchAllPropagations();
 });

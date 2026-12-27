@@ -112,6 +112,14 @@ abstract final class DemoSeed {
       ),
     );
 
+    await db.recipesDao.createFertilizer(
+      FertilizersCompanion.insert(
+        name: 'Liquid Humus 15%',
+        defaultDilution: const Value('5ml/L'),
+        notes: const Value('Organic root & soil booster'),
+      ),
+    );
+
     final monsteraId = await db.plantsDao.createPlant(
       PlantsCompanion.insert(
         spaceId: verandaId,
@@ -237,6 +245,61 @@ abstract final class DemoSeed {
     await db.careDao.completeScheduleTaskWithReceipt(
       spiderRotateId,
       now: DateTime(today.year, today.month, today.day, 8, 20),
+    );
+
+    // 1 historical completed feeding log 5 days ago (kept off today's date so
+    // Completed Today count remains 2).
+    await db.into(db.careLogs).insert(
+      CareLogsCompanion.insert(
+        plantId: monsteraId,
+        taskType: CareTaskType.fertilize,
+        action: CareLogAction.completed,
+        loggedAt: Value(today.subtract(const Duration(days: 5))),
+        fertilizerId: Value(npkId),
+        notes: const Value('1.5g/L full feed'),
+      ),
+    );
+
+    // 3 starter propagations across water and sphagnum moss stages.
+    await db.propagationsDao.createPropagation(
+      PropagationsCompanion.insert(
+        parentPlantId: Value(pothosId),
+        name: 'Golden Pothos Cutting',
+        speciesName: const Value('Epipremnum aureum'),
+        medium: PropagationMedium.water,
+        containerNote: const Value('Glass Tube'),
+        stage: const Value(PropagationStage.rooting),
+        startedAt: Value(today.subtract(const Duration(days: 14))),
+        waterRefreshIntervalDays: const Value(5),
+        nextWaterRefreshAt: Value(today),
+        notes: const Value(
+          'Root buds visible at 1cm. Keep out of direct sun.',
+        ),
+      ),
+    );
+    await db.propagationsDao.createPropagation(
+      PropagationsCompanion.insert(
+        parentPlantId: Value(monsteraId),
+        name: 'Monstera Node',
+        speciesName: const Value('Monstera adansonii'),
+        medium: PropagationMedium.sphagnumMoss,
+        containerNote: const Value('Prop Box'),
+        stage: const Value(PropagationStage.rooting),
+        startedAt: Value(today.subtract(const Duration(days: 22))),
+        notes: const Value('Aerial node active; sphagnum evenly damp.'),
+      ),
+    );
+    await db.propagationsDao.createPropagation(
+      PropagationsCompanion.insert(
+        parentPlantId: Value(spiderPlantId),
+        name: 'Spider Plant Baby',
+        speciesName: const Value('Chlorophytum comosum'),
+        medium: PropagationMedium.water,
+        containerNote: const Value('Mini Jar'),
+        stage: const Value(PropagationStage.rooted),
+        startedAt: Value(today.subtract(const Duration(days: 31))),
+        notes: const Value('Secondary roots > 4cm — ready to pot.'),
+      ),
     );
     });
 

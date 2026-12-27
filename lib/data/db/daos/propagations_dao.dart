@@ -32,6 +32,16 @@ class PropagationsDao extends DatabaseAccessor<AppDatabase>
     return update(propagations).replace(entry);
   }
 
+  Future<bool> updatePropagationFields(
+    int id,
+    PropagationsCompanion entry,
+  ) async {
+    return (await (update(
+          propagations,
+        )..where((t) => t.id.equals(id))).write(entry)) >
+        0;
+  }
+
   Future<int> deletePropagation(int id) {
     return (delete(propagations)..where((t) => t.id.equals(id))).go();
   }
