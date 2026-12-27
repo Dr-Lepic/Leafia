@@ -242,6 +242,18 @@ class _QuickActionSheetState extends ConsumerState<QuickActionSheet> {
                 },
               ),
             ],
+            const SizedBox(height: LeafiaSpacing.gutterSm),
+            _QuickSheetTile(
+              icon: Icons.menu_book_rounded,
+              iconBg: LeafiaColors.sageTint,
+              iconColor: LeafiaColors.forestGreen,
+              title: 'Plant Encyclopedia',
+              subtitle: 'Explore species care, toxicity & side-by-side compare',
+              onTap: () {
+                Navigator.of(context).pop();
+                context.push('/explore');
+              },
+            ),
           ],
         ),
       ),

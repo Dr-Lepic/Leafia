@@ -11,6 +11,7 @@ import 'package:leafia/features/plants/widgets/add_edit_plant_sheet.dart';
 import 'package:leafia/features/plants/widgets/microclimate_space_strip.dart';
 import 'package:leafia/features/plants/widgets/plant_grid_card.dart';
 import 'package:leafia/features/plants/widgets/spaces_manager_sheet.dart';
+import 'package:leafia/features/plants/widgets/wishlist_section.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MyPlantsScreen extends ConsumerStatefulWidget {
@@ -121,6 +122,7 @@ class _MyPlantsScreenState extends ConsumerState<MyPlantsScreen> {
                     totalCount: allSummaries.length,
                     isSearchActive: _isSearchExpanded,
                     onToggleSearch: _toggleSearch,
+                    onOpenEncyclopedia: () => context.push('/explore'),
                     onAddPlant: () => showAddEditPlantSheet(context),
                   ),
                   AnimatedSize(
@@ -265,6 +267,17 @@ class _MyPlantsScreenState extends ConsumerState<MyPlantsScreen> {
                 ),
               ),
             ),
+          const SliverPadding(
+            padding: EdgeInsets.fromLTRB(
+              LeafiaSpacing.pageMargin,
+              0,
+              LeafiaSpacing.pageMargin,
+              LeafiaSpacing.section + 88,
+            ),
+            sliver: SliverToBoxAdapter(
+              child: WishlistSection(),
+            ),
+          ),
         ],
       ),
     );
@@ -276,12 +289,14 @@ class _MyPlantsHeader extends StatelessWidget {
     required this.totalCount,
     required this.isSearchActive,
     required this.onToggleSearch,
+    required this.onOpenEncyclopedia,
     required this.onAddPlant,
   });
 
   final int totalCount;
   final bool isSearchActive;
   final VoidCallback onToggleSearch;
+  final VoidCallback onOpenEncyclopedia;
   final VoidCallback onAddPlant;
 
   @override
@@ -318,9 +333,47 @@ class _MyPlantsHeader extends StatelessWidget {
       ],
     );
 
-    final actionsGroup = Row(
-      mainAxisSize: MainAxisSize.min,
+    final actionsGroup = Wrap(
+      spacing: LeafiaSpacing.gutterXs,
+      runSpacing: LeafiaSpacing.gutterXs,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
+        Semantics(
+          button: true,
+          label: 'Plant Encyclopedia',
+          child: Tooltip(
+            message: 'Plant Encyclopedia',
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                key: const ValueKey('my-plants-explore-button'),
+                customBorder: const CircleBorder(),
+                onTap: onOpenEncyclopedia,
+                child: SizedBox(
+                  width: 48,
+                  height: 48,
+                  child: Center(
+                    child: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: LeafiaColors.surfaceCard,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: LeafiaColors.outlineSubtle),
+                        boxShadow: LeafiaShadows.pill,
+                      ),
+                      child: const Icon(
+                        Icons.menu_book_rounded,
+                        size: 20,
+                        color: LeafiaColors.forestGreen,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
         Semantics(
           button: true,
           label: 'Search plants',
@@ -365,7 +418,6 @@ class _MyPlantsHeader extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: LeafiaSpacing.gutterXs),
         TactileButton(
           label: 'Add Plant',
           icon: Icons.add_rounded,
@@ -432,7 +484,7 @@ class _EmptyCollectionCard extends StatelessWidget {
           ),
           const SizedBox(height: LeafiaSpacing.gutterXs),
           const Text(
-            'Add your first potted houseplant from our 40-plant starter library, or load a sample veranda collection to explore.',
+            'Add your first potted houseplant from our offline Plant Encyclopedia, or load a sample veranda collection to explore.',
             style: LeafiaTypography.bodyMd,
             textAlign: TextAlign.center,
           ),

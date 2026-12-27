@@ -9,6 +9,8 @@ import 'package:leafia/data/db/app_database.dart';
 import 'package:leafia/data/db/daos/plants_dao.dart';
 import 'package:leafia/data/db/enums.dart';
 import 'package:leafia/data/providers/database_providers.dart';
+import 'package:leafia/data/seed/plant_encyclopedia.dart';
+import 'package:leafia/features/explore/widgets/toxicity_breakdown_card.dart';
 import 'package:leafia/features/plant_passport/widgets/care_cycle_editor_sheet.dart';
 import 'package:leafia/features/plant_passport/widgets/care_cycles_card.dart';
 import 'package:leafia/features/plant_passport/widgets/growth_journal_strip.dart';
@@ -267,6 +269,25 @@ class _PlantPassportScreenState extends ConsumerState<PlantPassportScreen> {
         final space = data.space;
         final mood = plantMoodFromStatus(plant.status);
         final nextSchedule = data.nextDueSchedule;
+        final encyclopediaMatch = PlantEncyclopedia.findMatch(
+          speciesName: plant.speciesName,
+          commonName: plant.nickname,
+        );
+        final toxicityProfile =
+            encyclopediaMatch?.toxicity ??
+            PlantToxicityProfile.fallbackFromPetSafe(plant.petSafe);
+
+        void openToxicityBreakdown() {
+          showToxicityBreakdownSheet(
+            context,
+            plantTitle: plant.nickname,
+            speciesSubtitle: encyclopediaMatch != null
+                ? '${encyclopediaMatch.speciesName} (${encyclopediaMatch.family})'
+                : plant.speciesName,
+            profile: toxicityProfile,
+            isEncyclopediaMatch: encyclopediaMatch != null,
+          );
+        }
 
         return Scaffold(
           backgroundColor: LeafiaColors.creamCanvas,
@@ -423,7 +444,10 @@ class _PlantPassportScreenState extends ConsumerState<PlantPassportScreen> {
                                 backgroundColor: LeafiaColors.sageTint,
                                 foregroundColor: LeafiaColors.onSageTint,
                               ),
-                              _PetSafetyChip(petSafe: plant.petSafe),
+                              _PetSafetyChip(
+                                petSafe: plant.petSafe,
+                                onTap: openToxicityBreakdown,
+                              ),
                             ],
                           ),
                           if (plant.notes != null &&
@@ -445,6 +469,20 @@ class _PlantPassportScreenState extends ConsumerState<PlantPassportScreen> {
                             soilMixName: data.soilMix?.name,
                             waterSchedule: data.primaryWaterSchedule,
                             onTapMix: () => context.go('/recipes'),
+                          ),
+
+                          const SizedBox(height: LeafiaSpacing.section),
+
+                          // Granular Cats / Dogs / Humans Toxicity Card
+                          ToxicityBreakdownCard(
+                            key: const ValueKey('passport-toxicity-card'),
+                            profile: toxicityProfile,
+                            title: 'Toxicity & Safety',
+                            subtitle: encyclopediaMatch != null
+                                ? '${encyclopediaMatch.family} • ${encyclopediaMatch.commonName}'
+                                : 'Tap for safety guidance',
+                            showFullDetails: false,
+                            onTap: openToxicityBreakdown,
                           ),
 
                           const SizedBox(height: LeafiaSpacing.section),
@@ -558,12 +596,14 @@ class _IdentityChip extends StatelessWidget {
     required this.label,
     required this.backgroundColor,
     required this.foregroundColor,
+    this.trailingIcon,
   });
 
   final IconData icon;
   final String label;
   final Color backgroundColor;
   final Color foregroundColor;
+  final IconData? trailingIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -589,6 +629,10 @@ class _IdentityChip extends StatelessWidget {
               style: LeafiaTypography.labelSm.copyWith(color: foregroundColor),
             ),
           ),
+          if (trailingIcon != null) ...[
+            const SizedBox(width: 2),
+            Icon(trailingIcon, size: 14, color: foregroundColor),
+          ],
         ],
       ),
     );
@@ -596,9 +640,10 @@ class _IdentityChip extends StatelessWidget {
 }
 
 class _PetSafetyChip extends StatelessWidget {
-  const _PetSafetyChip({required this.petSafe});
+  const _PetSafetyChip({required this.petSafe, required this.onTap});
 
   final bool? petSafe;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -622,11 +667,24 @@ class _PetSafetyChip extends StatelessWidget {
         LeafiaColors.onSurfaceSubtle,
       ),
     };
-    return _IdentityChip(
-      icon: icon,
-      label: label,
-      backgroundColor: bg,
-      foregroundColor: fg,
+    return Semantics(
+      button: true,
+      label: '$label. Tap for Cats, Dogs, and Humans breakdown.',
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          key: const ValueKey('passport-pet-safety-chip'),
+          onTap: onTap,
+          borderRadius: LeafiaRadii.borderFull,
+          child: _IdentityChip(
+            icon: icon,
+            label: label,
+            backgroundColor: bg,
+            foregroundColor: fg,
+            trailingIcon: Icons.chevron_right_rounded,
+          ),
+        ),
+      ),
     );
   }
 }

@@ -10,13 +10,14 @@ import 'package:leafia/data/db/app_database.dart';
 import 'package:leafia/data/db/daos/recipes_dao.dart';
 import 'package:leafia/data/db/enums.dart';
 import 'package:leafia/data/providers/database_providers.dart';
-import 'package:leafia/data/seed/starter_plants_library.dart';
+import 'package:leafia/data/seed/plant_encyclopedia.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Opens the multi-section modal bottom sheet to create a new plant or edit
 /// an [existingPlant]. Optional `initial*` fields prefill a new plant form
-/// (e.g., when graduating a rooted propagation cutting) when [existingPlant] is
-/// `null`. Returns the created/updated plant ID, or `null` if cancelled.
+/// (e.g., when graduating a rooted propagation cutting, adopting from Wishlist,
+/// or adding from the Plant Encyclopedia) when [existingPlant] is `null`.
+/// Returns the created/updated plant ID, or `null` if cancelled.
 Future<int?> showAddEditPlantSheet(
   BuildContext context, {
   Plant? existingPlant,
@@ -24,6 +25,8 @@ Future<int?> showAddEditPlantSheet(
   String? initialSpeciesName,
   String? initialCoverPhotoPath,
   String? initialNotes,
+  int? initialSpaceId,
+  PlantEncyclopediaEntry? initialEncyclopediaEntry,
 }) {
   return showModalBottomSheet<int?>(
     context: context,
@@ -36,6 +39,8 @@ Future<int?> showAddEditPlantSheet(
       initialSpeciesName: initialSpeciesName,
       initialCoverPhotoPath: initialCoverPhotoPath,
       initialNotes: initialNotes,
+      initialSpaceId: initialSpaceId,
+      initialEncyclopediaEntry: initialEncyclopediaEntry,
     ),
   );
 }
@@ -48,6 +53,8 @@ class AddEditPlantSheet extends ConsumerStatefulWidget {
     this.initialSpeciesName,
     this.initialCoverPhotoPath,
     this.initialNotes,
+    this.initialSpaceId,
+    this.initialEncyclopediaEntry,
   });
 
   final Plant? existingPlant;
@@ -55,6 +62,8 @@ class AddEditPlantSheet extends ConsumerStatefulWidget {
   final String? initialSpeciesName;
   final String? initialCoverPhotoPath;
   final String? initialNotes;
+  final int? initialSpaceId;
+  final PlantEncyclopediaEntry? initialEncyclopediaEntry;
 
   @override
   ConsumerState<AddEditPlantSheet> createState() => _AddEditPlantSheetState();
@@ -75,7 +84,7 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
   bool _showInlineSpaceCreator = false;
 
   String _starterQuery = '';
-  StarterPlantTemplate? _selectedTemplate;
+  PlantEncyclopediaEntry? _selectedEntry;
   String? _lastAutoFilledNickname;
 
   String? _coverPhotoPath;
@@ -116,20 +125,42 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
       _status = existing.status;
       _notesController.text = existing.notes ?? '';
     } else {
-      if (widget.initialNickname != null) {
+      final preset = widget.initialEncyclopediaEntry;
+      if (preset != null) {
+        _selectedEntry = preset;
+        _nicknameController.text = preset.commonName;
+        _lastAutoFilledNickname = preset.commonName;
+        _speciesController.text = preset.speciesName;
+        _wateringIntervalDays = preset.defaultWateringDays;
+        _potMaterial = preset.defaultPotMaterial;
+        final size = preset.defaultPotSizeInches;
+        _potSizeController.text = size == size.roundToDouble()
+            ? size.toInt().toString()
+            : size.toStringAsFixed(1);
+        _wateringMethod = preset.defaultWateringMethod;
+        _petSafe = preset.petSafe;
+        _mistingSensitive = preset.mistingSensitive;
+      } else {
+        _potSizeController.text = '6';
+      }
+      if (widget.initialNickname != null &&
+          widget.initialNickname!.trim().isNotEmpty) {
         _nicknameController.text = widget.initialNickname!;
       }
-      if (widget.initialSpeciesName != null) {
+      if (widget.initialSpeciesName != null &&
+          widget.initialSpeciesName!.trim().isNotEmpty) {
         _speciesController.text = widget.initialSpeciesName!;
+      }
+      if (widget.initialSpaceId != null) {
+        _selectedSpaceId = widget.initialSpaceId;
       }
       final trimmedPhoto = widget.initialCoverPhotoPath?.trim();
       if (trimmedPhoto != null && trimmedPhoto.isNotEmpty) {
         _coverPhotoPath = trimmedPhoto;
       }
-      if (widget.initialNotes != null) {
+      if (widget.initialNotes != null && widget.initialNotes!.trim().isNotEmpty) {
         _notesController.text = widget.initialNotes!;
       }
-      _potSizeController.text = '6';
     }
   }
 
@@ -145,7 +176,7 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
     super.dispose();
   }
 
-  void _applyStarterTemplate(StarterPlantTemplate template) {
+  void _applyEncyclopediaEntry(PlantEncyclopediaEntry entry) {
     final currentNickname = _nicknameController.text.trim();
     final shouldFillNickname =
         currentNickname.isEmpty ||
@@ -153,21 +184,21 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
             currentNickname == _lastAutoFilledNickname);
 
     setState(() {
-      _selectedTemplate = template;
-      _speciesController.text = template.speciesName;
+      _selectedEntry = entry;
+      _speciesController.text = entry.speciesName;
       if (shouldFillNickname) {
-        _nicknameController.text = template.commonName;
-        _lastAutoFilledNickname = template.commonName;
+        _nicknameController.text = entry.commonName;
+        _lastAutoFilledNickname = entry.commonName;
       }
-      _wateringIntervalDays = template.defaultWateringDays;
-      _potMaterial = template.defaultPotMaterial;
-      final size = template.defaultPotSizeInches;
+      _wateringIntervalDays = entry.defaultWateringDays;
+      _potMaterial = entry.defaultPotMaterial;
+      final size = entry.defaultPotSizeInches;
       _potSizeController.text = size == size.roundToDouble()
           ? size.toInt().toString()
           : size.toStringAsFixed(1);
-      _wateringMethod = template.defaultWateringMethod;
-      _petSafe = template.petSafe;
-      _mistingSensitive = template.mistingSensitive;
+      _wateringMethod = entry.defaultWateringMethod;
+      _petSafe = entry.petSafe;
+      _mistingSensitive = entry.mistingSensitive;
     });
   }
 
@@ -325,7 +356,7 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
         ? _selectedSpaceId
         : (spaces.isNotEmpty ? spaces.first.id : null);
 
-    final matchingTemplates = StarterPlantsLibrary.search(_starterQuery);
+    final matchingEntries = PlantEncyclopedia.filter(query: _starterQuery);
     final maxHeight = MediaQuery.sizeOf(context).height * 0.92;
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
 
@@ -391,7 +422,7 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
                           LeafiaSpacing.section,
                         ),
                         children: [
-                          _buildStarterLibrarySection(matchingTemplates),
+                          _buildStarterLibrarySection(matchingEntries),
                           const SizedBox(height: LeafiaSpacing.gutterLg),
                           _buildPhotoSection(photoService),
                           const SizedBox(height: LeafiaSpacing.gutterLg),
@@ -443,10 +474,11 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
     );
   }
 
-  Widget _buildStarterLibrarySection(List<StarterPlantTemplate> templates) {
+  Widget _buildStarterLibrarySection(List<PlantEncyclopediaEntry> entries) {
     return _FormSectionCard(
-      title: 'Quick Pick from Starter Library',
-      subtitle: 'Tap any of 40 houseplants to autofill defaults — everything stays editable.',
+      title: 'Quick Pick from Plant Encyclopedia',
+      subtitle:
+          'Tap any of ${PlantEncyclopedia.all.length} houseplants to autofill defaults — everything stays editable.',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -474,11 +506,11 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
             ),
           ),
           const SizedBox(height: LeafiaSpacing.gutterMd),
-          if (templates.isEmpty)
+          if (entries.isEmpty)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: LeafiaSpacing.gutterSm),
               child: Text(
-                'No starter presets match that search — enter custom details below.',
+                'No encyclopedia presets match that search — enter custom details below.',
                 style: LeafiaTypography.bodySm,
               ),
             )
@@ -493,17 +525,16 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
                       ),
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
-                itemCount: templates.length,
+                itemCount: entries.length,
                 separatorBuilder: (_, _) =>
                     const SizedBox(width: LeafiaSpacing.gutterSm),
                 itemBuilder: (context, index) {
-                  final template = templates[index];
+                  final entry = entries[index];
                   final isSelected =
-                      _selectedTemplate?.speciesName == template.speciesName &&
-                      _selectedTemplate?.commonName == template.commonName;
+                      _selectedEntry?.speciesKey == entry.speciesKey;
                   return InkWell(
                     borderRadius: LeafiaRadii.borderMd,
-                    onTap: () => _applyStarterTemplate(template),
+                    onTap: () => _applyEncyclopediaEntry(entry),
                     child: AnimatedContainer(
                       duration: LeafiaMotion.tapPressDuration,
                       curve: LeafiaMotion.tapPressCurve,
@@ -526,7 +557,7 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            template.commonName,
+                            entry.commonName,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: LeafiaTypography.labelLg.copyWith(
@@ -537,14 +568,14 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            template.speciesName,
+                            entry.speciesName,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: LeafiaTypography.bodySm,
                           ),
                           const SizedBox(height: LeafiaSpacing.gutterXs),
                           Text(
-                            'Every ${template.defaultWateringDays}d • ${template.defaultPotMaterial.displayName}',
+                            'Every ${entry.defaultWateringDays}d • ${entry.defaultPotMaterial.displayName}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: LeafiaTypography.tabular(
@@ -558,7 +589,7 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
                 },
               ),
             ),
-          if (_selectedTemplate != null) ...[
+          if (_selectedEntry != null) ...[
             const SizedBox(height: LeafiaSpacing.gutterSm),
             Container(
               padding: const EdgeInsets.all(LeafiaSpacing.gutterMd),
@@ -577,7 +608,7 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
                   const SizedBox(width: LeafiaSpacing.gutterSm),
                   Expanded(
                     child: Text(
-                      _selectedTemplate!.careTip,
+                      _selectedEntry!.careTip,
                       style: LeafiaTypography.bodySm.copyWith(
                         color: LeafiaColors.onSageTint,
                       ),
