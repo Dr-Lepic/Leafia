@@ -91,3 +91,62 @@ enum PropagationStage {
   const PropagationStage(this.displayName);
   final String displayName;
 }
+
+/// Lifecycle status of a logged plant health diagnosis.
+enum HealthDiagnosisStatus {
+  active('Active'),
+  monitoring('Monitoring'),
+  recovered('Recovered');
+
+  const HealthDiagnosisStatus(this.displayName);
+  final String displayName;
+}
+
+/// Granular toxicity classification for cats, dogs, or humans.
+enum ToxicityLevel {
+  safe('Safe'),
+  mildIrritant('Mild Irritant'),
+  toxic('Toxic');
+
+  const ToxicityLevel(this.displayName);
+  final String displayName;
+}
+
+/// Overall indoor care difficulty rating in the Plant Encyclopedia.
+enum PlantDifficulty {
+  easy('Easy'),
+  moderate('Moderate'),
+  expert('Expert');
+
+  const PlantDifficulty(this.displayName);
+  final String displayName;
+}
+
+/// Typical indoor growth pace of a houseplant species.
+enum GrowthRate {
+  slow('Slow'),
+  moderate('Moderate'),
+  fast('Fast');
+
+  const GrowthRate(this.displayName);
+  final String displayName;
+}
+
+/// Priority level for a desired plant in the Wishlist (stored as int 1..3).
+enum WishlistPriority {
+  low(1, 'Someday'),
+  medium(2, 'Soon'),
+  high(3, 'Must-Have');
+
+  const WishlistPriority(this.value, this.displayName);
+  final int value;
+  final String displayName;
+
+  static WishlistPriority fromValue(int value) {
+    return switch (value) {
+      <= 1 => WishlistPriority.low,
+      2 => WishlistPriority.medium,
+      _ => WishlistPriority.high,
+    };
+  }
+}

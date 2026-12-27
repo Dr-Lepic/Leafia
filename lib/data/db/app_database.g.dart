@@ -55,6 +55,17 @@ class $SpacesTable extends Spaces with TableInfo<$SpacesTable, Space> {
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
+  static const VerificationMeta _measuredLuxMeta = const VerificationMeta(
+    'measuredLux',
+  );
+  @override
+  late final GeneratedColumn<int> measuredLux = GeneratedColumn<int>(
+    'measured_lux',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _sortOrderMeta = const VerificationMeta(
     'sortOrder',
   );
@@ -85,6 +96,7 @@ class $SpacesTable extends Spaces with TableInfo<$SpacesTable, Space> {
     name,
     lightLevel,
     airflowNote,
+    measuredLux,
     sortOrder,
     createdAt,
   ];
@@ -117,6 +129,15 @@ class $SpacesTable extends Spaces with TableInfo<$SpacesTable, Space> {
         airflowNote.isAcceptableOrUnknown(
           data['airflow_note']!,
           _airflowNoteMeta,
+        ),
+      );
+    }
+    if (data.containsKey('measured_lux')) {
+      context.handle(
+        _measuredLuxMeta,
+        measuredLux.isAcceptableOrUnknown(
+          data['measured_lux']!,
+          _measuredLuxMeta,
         ),
       );
     }
@@ -159,6 +180,10 @@ class $SpacesTable extends Spaces with TableInfo<$SpacesTable, Space> {
         DriftSqlType.string,
         data['${effectivePrefix}airflow_note'],
       )!,
+      measuredLux: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}measured_lux'],
+      ),
       sortOrder: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}sort_order'],
@@ -184,6 +209,7 @@ class Space extends DataClass implements Insertable<Space> {
   final String name;
   final LightLevel lightLevel;
   final String airflowNote;
+  final int? measuredLux;
   final int sortOrder;
   final DateTime createdAt;
   const Space({
@@ -191,6 +217,7 @@ class Space extends DataClass implements Insertable<Space> {
     required this.name,
     required this.lightLevel,
     required this.airflowNote,
+    this.measuredLux,
     required this.sortOrder,
     required this.createdAt,
   });
@@ -205,6 +232,9 @@ class Space extends DataClass implements Insertable<Space> {
       );
     }
     map['airflow_note'] = Variable<String>(airflowNote);
+    if (!nullToAbsent || measuredLux != null) {
+      map['measured_lux'] = Variable<int>(measuredLux);
+    }
     map['sort_order'] = Variable<int>(sortOrder);
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
@@ -216,6 +246,9 @@ class Space extends DataClass implements Insertable<Space> {
       name: Value(name),
       lightLevel: Value(lightLevel),
       airflowNote: Value(airflowNote),
+      measuredLux: measuredLux == null && nullToAbsent
+          ? const Value.absent()
+          : Value(measuredLux),
       sortOrder: Value(sortOrder),
       createdAt: Value(createdAt),
     );
@@ -233,6 +266,7 @@ class Space extends DataClass implements Insertable<Space> {
         serializer.fromJson<String>(json['lightLevel']),
       ),
       airflowNote: serializer.fromJson<String>(json['airflowNote']),
+      measuredLux: serializer.fromJson<int?>(json['measuredLux']),
       sortOrder: serializer.fromJson<int>(json['sortOrder']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
@@ -247,6 +281,7 @@ class Space extends DataClass implements Insertable<Space> {
         $SpacesTable.$converterlightLevel.toJson(lightLevel),
       ),
       'airflowNote': serializer.toJson<String>(airflowNote),
+      'measuredLux': serializer.toJson<int?>(measuredLux),
       'sortOrder': serializer.toJson<int>(sortOrder),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
@@ -257,6 +292,7 @@ class Space extends DataClass implements Insertable<Space> {
     String? name,
     LightLevel? lightLevel,
     String? airflowNote,
+    Value<int?> measuredLux = const Value.absent(),
     int? sortOrder,
     DateTime? createdAt,
   }) => Space(
@@ -264,6 +300,7 @@ class Space extends DataClass implements Insertable<Space> {
     name: name ?? this.name,
     lightLevel: lightLevel ?? this.lightLevel,
     airflowNote: airflowNote ?? this.airflowNote,
+    measuredLux: measuredLux.present ? measuredLux.value : this.measuredLux,
     sortOrder: sortOrder ?? this.sortOrder,
     createdAt: createdAt ?? this.createdAt,
   );
@@ -277,6 +314,9 @@ class Space extends DataClass implements Insertable<Space> {
       airflowNote: data.airflowNote.present
           ? data.airflowNote.value
           : this.airflowNote,
+      measuredLux: data.measuredLux.present
+          ? data.measuredLux.value
+          : this.measuredLux,
       sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
@@ -289,6 +329,7 @@ class Space extends DataClass implements Insertable<Space> {
           ..write('name: $name, ')
           ..write('lightLevel: $lightLevel, ')
           ..write('airflowNote: $airflowNote, ')
+          ..write('measuredLux: $measuredLux, ')
           ..write('sortOrder: $sortOrder, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
@@ -296,8 +337,15 @@ class Space extends DataClass implements Insertable<Space> {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, name, lightLevel, airflowNote, sortOrder, createdAt);
+  int get hashCode => Object.hash(
+    id,
+    name,
+    lightLevel,
+    airflowNote,
+    measuredLux,
+    sortOrder,
+    createdAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -306,6 +354,7 @@ class Space extends DataClass implements Insertable<Space> {
           other.name == this.name &&
           other.lightLevel == this.lightLevel &&
           other.airflowNote == this.airflowNote &&
+          other.measuredLux == this.measuredLux &&
           other.sortOrder == this.sortOrder &&
           other.createdAt == this.createdAt);
 }
@@ -315,6 +364,7 @@ class SpacesCompanion extends UpdateCompanion<Space> {
   final Value<String> name;
   final Value<LightLevel> lightLevel;
   final Value<String> airflowNote;
+  final Value<int?> measuredLux;
   final Value<int> sortOrder;
   final Value<DateTime> createdAt;
   const SpacesCompanion({
@@ -322,6 +372,7 @@ class SpacesCompanion extends UpdateCompanion<Space> {
     this.name = const Value.absent(),
     this.lightLevel = const Value.absent(),
     this.airflowNote = const Value.absent(),
+    this.measuredLux = const Value.absent(),
     this.sortOrder = const Value.absent(),
     this.createdAt = const Value.absent(),
   });
@@ -330,6 +381,7 @@ class SpacesCompanion extends UpdateCompanion<Space> {
     required String name,
     required LightLevel lightLevel,
     this.airflowNote = const Value.absent(),
+    this.measuredLux = const Value.absent(),
     this.sortOrder = const Value.absent(),
     this.createdAt = const Value.absent(),
   }) : name = Value(name),
@@ -339,6 +391,7 @@ class SpacesCompanion extends UpdateCompanion<Space> {
     Expression<String>? name,
     Expression<String>? lightLevel,
     Expression<String>? airflowNote,
+    Expression<int>? measuredLux,
     Expression<int>? sortOrder,
     Expression<DateTime>? createdAt,
   }) {
@@ -347,6 +400,7 @@ class SpacesCompanion extends UpdateCompanion<Space> {
       if (name != null) 'name': name,
       if (lightLevel != null) 'light_level': lightLevel,
       if (airflowNote != null) 'airflow_note': airflowNote,
+      if (measuredLux != null) 'measured_lux': measuredLux,
       if (sortOrder != null) 'sort_order': sortOrder,
       if (createdAt != null) 'created_at': createdAt,
     });
@@ -357,6 +411,7 @@ class SpacesCompanion extends UpdateCompanion<Space> {
     Value<String>? name,
     Value<LightLevel>? lightLevel,
     Value<String>? airflowNote,
+    Value<int?>? measuredLux,
     Value<int>? sortOrder,
     Value<DateTime>? createdAt,
   }) {
@@ -365,6 +420,7 @@ class SpacesCompanion extends UpdateCompanion<Space> {
       name: name ?? this.name,
       lightLevel: lightLevel ?? this.lightLevel,
       airflowNote: airflowNote ?? this.airflowNote,
+      measuredLux: measuredLux ?? this.measuredLux,
       sortOrder: sortOrder ?? this.sortOrder,
       createdAt: createdAt ?? this.createdAt,
     );
@@ -387,6 +443,9 @@ class SpacesCompanion extends UpdateCompanion<Space> {
     if (airflowNote.present) {
       map['airflow_note'] = Variable<String>(airflowNote.value);
     }
+    if (measuredLux.present) {
+      map['measured_lux'] = Variable<int>(measuredLux.value);
+    }
     if (sortOrder.present) {
       map['sort_order'] = Variable<int>(sortOrder.value);
     }
@@ -403,6 +462,7 @@ class SpacesCompanion extends UpdateCompanion<Space> {
           ..write('name: $name, ')
           ..write('lightLevel: $lightLevel, ')
           ..write('airflowNote: $airflowNote, ')
+          ..write('measuredLux: $measuredLux, ')
           ..write('sortOrder: $sortOrder, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
@@ -4886,6 +4946,1263 @@ class PropagationsCompanion extends UpdateCompanion<Propagation> {
   }
 }
 
+class $WishlistItemsTable extends WishlistItems
+    with TableInfo<$WishlistItemsTable, WishlistItem> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $WishlistItemsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _speciesKeyMeta = const VerificationMeta(
+    'speciesKey',
+  );
+  @override
+  late final GeneratedColumn<String> speciesKey = GeneratedColumn<String>(
+    'species_key',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _commonNameMeta = const VerificationMeta(
+    'commonName',
+  );
+  @override
+  late final GeneratedColumn<String> commonName = GeneratedColumn<String>(
+    'common_name',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 120,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _speciesNameMeta = const VerificationMeta(
+    'speciesName',
+  );
+  @override
+  late final GeneratedColumn<String> speciesName = GeneratedColumn<String>(
+    'species_name',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 120,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _targetSpaceIdMeta = const VerificationMeta(
+    'targetSpaceId',
+  );
+  @override
+  late final GeneratedColumn<int> targetSpaceId = GeneratedColumn<int>(
+    'target_space_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES spaces (id) ON DELETE SET NULL',
+    ),
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _photoPathMeta = const VerificationMeta(
+    'photoPath',
+  );
+  @override
+  late final GeneratedColumn<String> photoPath = GeneratedColumn<String>(
+    'photo_path',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _priorityMeta = const VerificationMeta(
+    'priority',
+  );
+  @override
+  late final GeneratedColumn<int> priority = GeneratedColumn<int>(
+    'priority',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(2),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    speciesKey,
+    commonName,
+    speciesName,
+    targetSpaceId,
+    notes,
+    photoPath,
+    priority,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'wishlist_items';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<WishlistItem> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('species_key')) {
+      context.handle(
+        _speciesKeyMeta,
+        speciesKey.isAcceptableOrUnknown(data['species_key']!, _speciesKeyMeta),
+      );
+    }
+    if (data.containsKey('common_name')) {
+      context.handle(
+        _commonNameMeta,
+        commonName.isAcceptableOrUnknown(data['common_name']!, _commonNameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_commonNameMeta);
+    }
+    if (data.containsKey('species_name')) {
+      context.handle(
+        _speciesNameMeta,
+        speciesName.isAcceptableOrUnknown(
+          data['species_name']!,
+          _speciesNameMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_speciesNameMeta);
+    }
+    if (data.containsKey('target_space_id')) {
+      context.handle(
+        _targetSpaceIdMeta,
+        targetSpaceId.isAcceptableOrUnknown(
+          data['target_space_id']!,
+          _targetSpaceIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('photo_path')) {
+      context.handle(
+        _photoPathMeta,
+        photoPath.isAcceptableOrUnknown(data['photo_path']!, _photoPathMeta),
+      );
+    }
+    if (data.containsKey('priority')) {
+      context.handle(
+        _priorityMeta,
+        priority.isAcceptableOrUnknown(data['priority']!, _priorityMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  WishlistItem map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return WishlistItem(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      speciesKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}species_key'],
+      ),
+      commonName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}common_name'],
+      )!,
+      speciesName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}species_name'],
+      )!,
+      targetSpaceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}target_space_id'],
+      ),
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      photoPath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}photo_path'],
+      ),
+      priority: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}priority'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $WishlistItemsTable createAlias(String alias) {
+    return $WishlistItemsTable(attachedDatabase, alias);
+  }
+}
+
+class WishlistItem extends DataClass implements Insertable<WishlistItem> {
+  final int id;
+  final String? speciesKey;
+  final String commonName;
+  final String speciesName;
+  final int? targetSpaceId;
+  final String? notes;
+  final String? photoPath;
+  final int priority;
+  final DateTime createdAt;
+  const WishlistItem({
+    required this.id,
+    this.speciesKey,
+    required this.commonName,
+    required this.speciesName,
+    this.targetSpaceId,
+    this.notes,
+    this.photoPath,
+    required this.priority,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    if (!nullToAbsent || speciesKey != null) {
+      map['species_key'] = Variable<String>(speciesKey);
+    }
+    map['common_name'] = Variable<String>(commonName);
+    map['species_name'] = Variable<String>(speciesName);
+    if (!nullToAbsent || targetSpaceId != null) {
+      map['target_space_id'] = Variable<int>(targetSpaceId);
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    if (!nullToAbsent || photoPath != null) {
+      map['photo_path'] = Variable<String>(photoPath);
+    }
+    map['priority'] = Variable<int>(priority);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  WishlistItemsCompanion toCompanion(bool nullToAbsent) {
+    return WishlistItemsCompanion(
+      id: Value(id),
+      speciesKey: speciesKey == null && nullToAbsent
+          ? const Value.absent()
+          : Value(speciesKey),
+      commonName: Value(commonName),
+      speciesName: Value(speciesName),
+      targetSpaceId: targetSpaceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(targetSpaceId),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      photoPath: photoPath == null && nullToAbsent
+          ? const Value.absent()
+          : Value(photoPath),
+      priority: Value(priority),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory WishlistItem.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return WishlistItem(
+      id: serializer.fromJson<int>(json['id']),
+      speciesKey: serializer.fromJson<String?>(json['speciesKey']),
+      commonName: serializer.fromJson<String>(json['commonName']),
+      speciesName: serializer.fromJson<String>(json['speciesName']),
+      targetSpaceId: serializer.fromJson<int?>(json['targetSpaceId']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      photoPath: serializer.fromJson<String?>(json['photoPath']),
+      priority: serializer.fromJson<int>(json['priority']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'speciesKey': serializer.toJson<String?>(speciesKey),
+      'commonName': serializer.toJson<String>(commonName),
+      'speciesName': serializer.toJson<String>(speciesName),
+      'targetSpaceId': serializer.toJson<int?>(targetSpaceId),
+      'notes': serializer.toJson<String?>(notes),
+      'photoPath': serializer.toJson<String?>(photoPath),
+      'priority': serializer.toJson<int>(priority),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  WishlistItem copyWith({
+    int? id,
+    Value<String?> speciesKey = const Value.absent(),
+    String? commonName,
+    String? speciesName,
+    Value<int?> targetSpaceId = const Value.absent(),
+    Value<String?> notes = const Value.absent(),
+    Value<String?> photoPath = const Value.absent(),
+    int? priority,
+    DateTime? createdAt,
+  }) => WishlistItem(
+    id: id ?? this.id,
+    speciesKey: speciesKey.present ? speciesKey.value : this.speciesKey,
+    commonName: commonName ?? this.commonName,
+    speciesName: speciesName ?? this.speciesName,
+    targetSpaceId: targetSpaceId.present
+        ? targetSpaceId.value
+        : this.targetSpaceId,
+    notes: notes.present ? notes.value : this.notes,
+    photoPath: photoPath.present ? photoPath.value : this.photoPath,
+    priority: priority ?? this.priority,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  WishlistItem copyWithCompanion(WishlistItemsCompanion data) {
+    return WishlistItem(
+      id: data.id.present ? data.id.value : this.id,
+      speciesKey: data.speciesKey.present
+          ? data.speciesKey.value
+          : this.speciesKey,
+      commonName: data.commonName.present
+          ? data.commonName.value
+          : this.commonName,
+      speciesName: data.speciesName.present
+          ? data.speciesName.value
+          : this.speciesName,
+      targetSpaceId: data.targetSpaceId.present
+          ? data.targetSpaceId.value
+          : this.targetSpaceId,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      photoPath: data.photoPath.present ? data.photoPath.value : this.photoPath,
+      priority: data.priority.present ? data.priority.value : this.priority,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WishlistItem(')
+          ..write('id: $id, ')
+          ..write('speciesKey: $speciesKey, ')
+          ..write('commonName: $commonName, ')
+          ..write('speciesName: $speciesName, ')
+          ..write('targetSpaceId: $targetSpaceId, ')
+          ..write('notes: $notes, ')
+          ..write('photoPath: $photoPath, ')
+          ..write('priority: $priority, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    speciesKey,
+    commonName,
+    speciesName,
+    targetSpaceId,
+    notes,
+    photoPath,
+    priority,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is WishlistItem &&
+          other.id == this.id &&
+          other.speciesKey == this.speciesKey &&
+          other.commonName == this.commonName &&
+          other.speciesName == this.speciesName &&
+          other.targetSpaceId == this.targetSpaceId &&
+          other.notes == this.notes &&
+          other.photoPath == this.photoPath &&
+          other.priority == this.priority &&
+          other.createdAt == this.createdAt);
+}
+
+class WishlistItemsCompanion extends UpdateCompanion<WishlistItem> {
+  final Value<int> id;
+  final Value<String?> speciesKey;
+  final Value<String> commonName;
+  final Value<String> speciesName;
+  final Value<int?> targetSpaceId;
+  final Value<String?> notes;
+  final Value<String?> photoPath;
+  final Value<int> priority;
+  final Value<DateTime> createdAt;
+  const WishlistItemsCompanion({
+    this.id = const Value.absent(),
+    this.speciesKey = const Value.absent(),
+    this.commonName = const Value.absent(),
+    this.speciesName = const Value.absent(),
+    this.targetSpaceId = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.photoPath = const Value.absent(),
+    this.priority = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  WishlistItemsCompanion.insert({
+    this.id = const Value.absent(),
+    this.speciesKey = const Value.absent(),
+    required String commonName,
+    required String speciesName,
+    this.targetSpaceId = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.photoPath = const Value.absent(),
+    this.priority = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  }) : commonName = Value(commonName),
+       speciesName = Value(speciesName);
+  static Insertable<WishlistItem> custom({
+    Expression<int>? id,
+    Expression<String>? speciesKey,
+    Expression<String>? commonName,
+    Expression<String>? speciesName,
+    Expression<int>? targetSpaceId,
+    Expression<String>? notes,
+    Expression<String>? photoPath,
+    Expression<int>? priority,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (speciesKey != null) 'species_key': speciesKey,
+      if (commonName != null) 'common_name': commonName,
+      if (speciesName != null) 'species_name': speciesName,
+      if (targetSpaceId != null) 'target_space_id': targetSpaceId,
+      if (notes != null) 'notes': notes,
+      if (photoPath != null) 'photo_path': photoPath,
+      if (priority != null) 'priority': priority,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  WishlistItemsCompanion copyWith({
+    Value<int>? id,
+    Value<String?>? speciesKey,
+    Value<String>? commonName,
+    Value<String>? speciesName,
+    Value<int?>? targetSpaceId,
+    Value<String?>? notes,
+    Value<String?>? photoPath,
+    Value<int>? priority,
+    Value<DateTime>? createdAt,
+  }) {
+    return WishlistItemsCompanion(
+      id: id ?? this.id,
+      speciesKey: speciesKey ?? this.speciesKey,
+      commonName: commonName ?? this.commonName,
+      speciesName: speciesName ?? this.speciesName,
+      targetSpaceId: targetSpaceId ?? this.targetSpaceId,
+      notes: notes ?? this.notes,
+      photoPath: photoPath ?? this.photoPath,
+      priority: priority ?? this.priority,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (speciesKey.present) {
+      map['species_key'] = Variable<String>(speciesKey.value);
+    }
+    if (commonName.present) {
+      map['common_name'] = Variable<String>(commonName.value);
+    }
+    if (speciesName.present) {
+      map['species_name'] = Variable<String>(speciesName.value);
+    }
+    if (targetSpaceId.present) {
+      map['target_space_id'] = Variable<int>(targetSpaceId.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (photoPath.present) {
+      map['photo_path'] = Variable<String>(photoPath.value);
+    }
+    if (priority.present) {
+      map['priority'] = Variable<int>(priority.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WishlistItemsCompanion(')
+          ..write('id: $id, ')
+          ..write('speciesKey: $speciesKey, ')
+          ..write('commonName: $commonName, ')
+          ..write('speciesName: $speciesName, ')
+          ..write('targetSpaceId: $targetSpaceId, ')
+          ..write('notes: $notes, ')
+          ..write('photoPath: $photoPath, ')
+          ..write('priority: $priority, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $HealthDiagnosesTable extends HealthDiagnoses
+    with TableInfo<$HealthDiagnosesTable, HealthDiagnose> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $HealthDiagnosesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _plantIdMeta = const VerificationMeta(
+    'plantId',
+  );
+  @override
+  late final GeneratedColumn<int> plantId = GeneratedColumn<int>(
+    'plant_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES plants (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _photoPathMeta = const VerificationMeta(
+    'photoPath',
+  );
+  @override
+  late final GeneratedColumn<String> photoPath = GeneratedColumn<String>(
+    'photo_path',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _symptomSummaryMeta = const VerificationMeta(
+    'symptomSummary',
+  );
+  @override
+  late final GeneratedColumn<String> symptomSummary = GeneratedColumn<String>(
+    'symptom_summary',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _diagnosisTitleMeta = const VerificationMeta(
+    'diagnosisTitle',
+  );
+  @override
+  late final GeneratedColumn<String> diagnosisTitle = GeneratedColumn<String>(
+    'diagnosis_title',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 160,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _causeCategoryMeta = const VerificationMeta(
+    'causeCategory',
+  );
+  @override
+  late final GeneratedColumn<String> causeCategory = GeneratedColumn<String>(
+    'cause_category',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('environmental'),
+  );
+  static const VerificationMeta _severityMeta = const VerificationMeta(
+    'severity',
+  );
+  @override
+  late final GeneratedColumn<String> severity = GeneratedColumn<String>(
+    'severity',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('moderate'),
+  );
+  static const VerificationMeta _treatmentPlanMeta = const VerificationMeta(
+    'treatmentPlan',
+  );
+  @override
+  late final GeneratedColumn<String> treatmentPlan = GeneratedColumn<String>(
+    'treatment_plan',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<HealthDiagnosisStatus, String>
+  status =
+      GeneratedColumn<String>(
+        'status',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        clientDefault: () => HealthDiagnosisStatus.active.name,
+      ).withConverter<HealthDiagnosisStatus>(
+        $HealthDiagnosesTable.$converterstatus,
+      );
+  static const VerificationMeta _diagnosedAtMeta = const VerificationMeta(
+    'diagnosedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> diagnosedAt = GeneratedColumn<DateTime>(
+    'diagnosed_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _resolvedAtMeta = const VerificationMeta(
+    'resolvedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> resolvedAt = GeneratedColumn<DateTime>(
+    'resolved_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    plantId,
+    photoPath,
+    symptomSummary,
+    diagnosisTitle,
+    causeCategory,
+    severity,
+    treatmentPlan,
+    status,
+    diagnosedAt,
+    resolvedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'health_diagnoses';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<HealthDiagnose> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('plant_id')) {
+      context.handle(
+        _plantIdMeta,
+        plantId.isAcceptableOrUnknown(data['plant_id']!, _plantIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_plantIdMeta);
+    }
+    if (data.containsKey('photo_path')) {
+      context.handle(
+        _photoPathMeta,
+        photoPath.isAcceptableOrUnknown(data['photo_path']!, _photoPathMeta),
+      );
+    }
+    if (data.containsKey('symptom_summary')) {
+      context.handle(
+        _symptomSummaryMeta,
+        symptomSummary.isAcceptableOrUnknown(
+          data['symptom_summary']!,
+          _symptomSummaryMeta,
+        ),
+      );
+    }
+    if (data.containsKey('diagnosis_title')) {
+      context.handle(
+        _diagnosisTitleMeta,
+        diagnosisTitle.isAcceptableOrUnknown(
+          data['diagnosis_title']!,
+          _diagnosisTitleMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_diagnosisTitleMeta);
+    }
+    if (data.containsKey('cause_category')) {
+      context.handle(
+        _causeCategoryMeta,
+        causeCategory.isAcceptableOrUnknown(
+          data['cause_category']!,
+          _causeCategoryMeta,
+        ),
+      );
+    }
+    if (data.containsKey('severity')) {
+      context.handle(
+        _severityMeta,
+        severity.isAcceptableOrUnknown(data['severity']!, _severityMeta),
+      );
+    }
+    if (data.containsKey('treatment_plan')) {
+      context.handle(
+        _treatmentPlanMeta,
+        treatmentPlan.isAcceptableOrUnknown(
+          data['treatment_plan']!,
+          _treatmentPlanMeta,
+        ),
+      );
+    }
+    if (data.containsKey('diagnosed_at')) {
+      context.handle(
+        _diagnosedAtMeta,
+        diagnosedAt.isAcceptableOrUnknown(
+          data['diagnosed_at']!,
+          _diagnosedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('resolved_at')) {
+      context.handle(
+        _resolvedAtMeta,
+        resolvedAt.isAcceptableOrUnknown(data['resolved_at']!, _resolvedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  HealthDiagnose map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return HealthDiagnose(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      plantId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}plant_id'],
+      )!,
+      photoPath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}photo_path'],
+      ),
+      symptomSummary: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}symptom_summary'],
+      )!,
+      diagnosisTitle: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}diagnosis_title'],
+      )!,
+      causeCategory: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cause_category'],
+      )!,
+      severity: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}severity'],
+      )!,
+      treatmentPlan: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}treatment_plan'],
+      )!,
+      status: $HealthDiagnosesTable.$converterstatus.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}status'],
+        )!,
+      ),
+      diagnosedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}diagnosed_at'],
+      )!,
+      resolvedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}resolved_at'],
+      ),
+    );
+  }
+
+  @override
+  $HealthDiagnosesTable createAlias(String alias) {
+    return $HealthDiagnosesTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<HealthDiagnosisStatus, String, String>
+  $converterstatus = const EnumNameConverter<HealthDiagnosisStatus>(
+    HealthDiagnosisStatus.values,
+  );
+}
+
+class HealthDiagnose extends DataClass implements Insertable<HealthDiagnose> {
+  final int id;
+  final int plantId;
+  final String? photoPath;
+  final String symptomSummary;
+  final String diagnosisTitle;
+  final String causeCategory;
+  final String severity;
+  final String treatmentPlan;
+  final HealthDiagnosisStatus status;
+  final DateTime diagnosedAt;
+  final DateTime? resolvedAt;
+  const HealthDiagnose({
+    required this.id,
+    required this.plantId,
+    this.photoPath,
+    required this.symptomSummary,
+    required this.diagnosisTitle,
+    required this.causeCategory,
+    required this.severity,
+    required this.treatmentPlan,
+    required this.status,
+    required this.diagnosedAt,
+    this.resolvedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['plant_id'] = Variable<int>(plantId);
+    if (!nullToAbsent || photoPath != null) {
+      map['photo_path'] = Variable<String>(photoPath);
+    }
+    map['symptom_summary'] = Variable<String>(symptomSummary);
+    map['diagnosis_title'] = Variable<String>(diagnosisTitle);
+    map['cause_category'] = Variable<String>(causeCategory);
+    map['severity'] = Variable<String>(severity);
+    map['treatment_plan'] = Variable<String>(treatmentPlan);
+    {
+      map['status'] = Variable<String>(
+        $HealthDiagnosesTable.$converterstatus.toSql(status),
+      );
+    }
+    map['diagnosed_at'] = Variable<DateTime>(diagnosedAt);
+    if (!nullToAbsent || resolvedAt != null) {
+      map['resolved_at'] = Variable<DateTime>(resolvedAt);
+    }
+    return map;
+  }
+
+  HealthDiagnosesCompanion toCompanion(bool nullToAbsent) {
+    return HealthDiagnosesCompanion(
+      id: Value(id),
+      plantId: Value(plantId),
+      photoPath: photoPath == null && nullToAbsent
+          ? const Value.absent()
+          : Value(photoPath),
+      symptomSummary: Value(symptomSummary),
+      diagnosisTitle: Value(diagnosisTitle),
+      causeCategory: Value(causeCategory),
+      severity: Value(severity),
+      treatmentPlan: Value(treatmentPlan),
+      status: Value(status),
+      diagnosedAt: Value(diagnosedAt),
+      resolvedAt: resolvedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(resolvedAt),
+    );
+  }
+
+  factory HealthDiagnose.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return HealthDiagnose(
+      id: serializer.fromJson<int>(json['id']),
+      plantId: serializer.fromJson<int>(json['plantId']),
+      photoPath: serializer.fromJson<String?>(json['photoPath']),
+      symptomSummary: serializer.fromJson<String>(json['symptomSummary']),
+      diagnosisTitle: serializer.fromJson<String>(json['diagnosisTitle']),
+      causeCategory: serializer.fromJson<String>(json['causeCategory']),
+      severity: serializer.fromJson<String>(json['severity']),
+      treatmentPlan: serializer.fromJson<String>(json['treatmentPlan']),
+      status: $HealthDiagnosesTable.$converterstatus.fromJson(
+        serializer.fromJson<String>(json['status']),
+      ),
+      diagnosedAt: serializer.fromJson<DateTime>(json['diagnosedAt']),
+      resolvedAt: serializer.fromJson<DateTime?>(json['resolvedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'plantId': serializer.toJson<int>(plantId),
+      'photoPath': serializer.toJson<String?>(photoPath),
+      'symptomSummary': serializer.toJson<String>(symptomSummary),
+      'diagnosisTitle': serializer.toJson<String>(diagnosisTitle),
+      'causeCategory': serializer.toJson<String>(causeCategory),
+      'severity': serializer.toJson<String>(severity),
+      'treatmentPlan': serializer.toJson<String>(treatmentPlan),
+      'status': serializer.toJson<String>(
+        $HealthDiagnosesTable.$converterstatus.toJson(status),
+      ),
+      'diagnosedAt': serializer.toJson<DateTime>(diagnosedAt),
+      'resolvedAt': serializer.toJson<DateTime?>(resolvedAt),
+    };
+  }
+
+  HealthDiagnose copyWith({
+    int? id,
+    int? plantId,
+    Value<String?> photoPath = const Value.absent(),
+    String? symptomSummary,
+    String? diagnosisTitle,
+    String? causeCategory,
+    String? severity,
+    String? treatmentPlan,
+    HealthDiagnosisStatus? status,
+    DateTime? diagnosedAt,
+    Value<DateTime?> resolvedAt = const Value.absent(),
+  }) => HealthDiagnose(
+    id: id ?? this.id,
+    plantId: plantId ?? this.plantId,
+    photoPath: photoPath.present ? photoPath.value : this.photoPath,
+    symptomSummary: symptomSummary ?? this.symptomSummary,
+    diagnosisTitle: diagnosisTitle ?? this.diagnosisTitle,
+    causeCategory: causeCategory ?? this.causeCategory,
+    severity: severity ?? this.severity,
+    treatmentPlan: treatmentPlan ?? this.treatmentPlan,
+    status: status ?? this.status,
+    diagnosedAt: diagnosedAt ?? this.diagnosedAt,
+    resolvedAt: resolvedAt.present ? resolvedAt.value : this.resolvedAt,
+  );
+  HealthDiagnose copyWithCompanion(HealthDiagnosesCompanion data) {
+    return HealthDiagnose(
+      id: data.id.present ? data.id.value : this.id,
+      plantId: data.plantId.present ? data.plantId.value : this.plantId,
+      photoPath: data.photoPath.present ? data.photoPath.value : this.photoPath,
+      symptomSummary: data.symptomSummary.present
+          ? data.symptomSummary.value
+          : this.symptomSummary,
+      diagnosisTitle: data.diagnosisTitle.present
+          ? data.diagnosisTitle.value
+          : this.diagnosisTitle,
+      causeCategory: data.causeCategory.present
+          ? data.causeCategory.value
+          : this.causeCategory,
+      severity: data.severity.present ? data.severity.value : this.severity,
+      treatmentPlan: data.treatmentPlan.present
+          ? data.treatmentPlan.value
+          : this.treatmentPlan,
+      status: data.status.present ? data.status.value : this.status,
+      diagnosedAt: data.diagnosedAt.present
+          ? data.diagnosedAt.value
+          : this.diagnosedAt,
+      resolvedAt: data.resolvedAt.present
+          ? data.resolvedAt.value
+          : this.resolvedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HealthDiagnose(')
+          ..write('id: $id, ')
+          ..write('plantId: $plantId, ')
+          ..write('photoPath: $photoPath, ')
+          ..write('symptomSummary: $symptomSummary, ')
+          ..write('diagnosisTitle: $diagnosisTitle, ')
+          ..write('causeCategory: $causeCategory, ')
+          ..write('severity: $severity, ')
+          ..write('treatmentPlan: $treatmentPlan, ')
+          ..write('status: $status, ')
+          ..write('diagnosedAt: $diagnosedAt, ')
+          ..write('resolvedAt: $resolvedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    plantId,
+    photoPath,
+    symptomSummary,
+    diagnosisTitle,
+    causeCategory,
+    severity,
+    treatmentPlan,
+    status,
+    diagnosedAt,
+    resolvedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is HealthDiagnose &&
+          other.id == this.id &&
+          other.plantId == this.plantId &&
+          other.photoPath == this.photoPath &&
+          other.symptomSummary == this.symptomSummary &&
+          other.diagnosisTitle == this.diagnosisTitle &&
+          other.causeCategory == this.causeCategory &&
+          other.severity == this.severity &&
+          other.treatmentPlan == this.treatmentPlan &&
+          other.status == this.status &&
+          other.diagnosedAt == this.diagnosedAt &&
+          other.resolvedAt == this.resolvedAt);
+}
+
+class HealthDiagnosesCompanion extends UpdateCompanion<HealthDiagnose> {
+  final Value<int> id;
+  final Value<int> plantId;
+  final Value<String?> photoPath;
+  final Value<String> symptomSummary;
+  final Value<String> diagnosisTitle;
+  final Value<String> causeCategory;
+  final Value<String> severity;
+  final Value<String> treatmentPlan;
+  final Value<HealthDiagnosisStatus> status;
+  final Value<DateTime> diagnosedAt;
+  final Value<DateTime?> resolvedAt;
+  const HealthDiagnosesCompanion({
+    this.id = const Value.absent(),
+    this.plantId = const Value.absent(),
+    this.photoPath = const Value.absent(),
+    this.symptomSummary = const Value.absent(),
+    this.diagnosisTitle = const Value.absent(),
+    this.causeCategory = const Value.absent(),
+    this.severity = const Value.absent(),
+    this.treatmentPlan = const Value.absent(),
+    this.status = const Value.absent(),
+    this.diagnosedAt = const Value.absent(),
+    this.resolvedAt = const Value.absent(),
+  });
+  HealthDiagnosesCompanion.insert({
+    this.id = const Value.absent(),
+    required int plantId,
+    this.photoPath = const Value.absent(),
+    this.symptomSummary = const Value.absent(),
+    required String diagnosisTitle,
+    this.causeCategory = const Value.absent(),
+    this.severity = const Value.absent(),
+    this.treatmentPlan = const Value.absent(),
+    this.status = const Value.absent(),
+    this.diagnosedAt = const Value.absent(),
+    this.resolvedAt = const Value.absent(),
+  }) : plantId = Value(plantId),
+       diagnosisTitle = Value(diagnosisTitle);
+  static Insertable<HealthDiagnose> custom({
+    Expression<int>? id,
+    Expression<int>? plantId,
+    Expression<String>? photoPath,
+    Expression<String>? symptomSummary,
+    Expression<String>? diagnosisTitle,
+    Expression<String>? causeCategory,
+    Expression<String>? severity,
+    Expression<String>? treatmentPlan,
+    Expression<String>? status,
+    Expression<DateTime>? diagnosedAt,
+    Expression<DateTime>? resolvedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (plantId != null) 'plant_id': plantId,
+      if (photoPath != null) 'photo_path': photoPath,
+      if (symptomSummary != null) 'symptom_summary': symptomSummary,
+      if (diagnosisTitle != null) 'diagnosis_title': diagnosisTitle,
+      if (causeCategory != null) 'cause_category': causeCategory,
+      if (severity != null) 'severity': severity,
+      if (treatmentPlan != null) 'treatment_plan': treatmentPlan,
+      if (status != null) 'status': status,
+      if (diagnosedAt != null) 'diagnosed_at': diagnosedAt,
+      if (resolvedAt != null) 'resolved_at': resolvedAt,
+    });
+  }
+
+  HealthDiagnosesCompanion copyWith({
+    Value<int>? id,
+    Value<int>? plantId,
+    Value<String?>? photoPath,
+    Value<String>? symptomSummary,
+    Value<String>? diagnosisTitle,
+    Value<String>? causeCategory,
+    Value<String>? severity,
+    Value<String>? treatmentPlan,
+    Value<HealthDiagnosisStatus>? status,
+    Value<DateTime>? diagnosedAt,
+    Value<DateTime?>? resolvedAt,
+  }) {
+    return HealthDiagnosesCompanion(
+      id: id ?? this.id,
+      plantId: plantId ?? this.plantId,
+      photoPath: photoPath ?? this.photoPath,
+      symptomSummary: symptomSummary ?? this.symptomSummary,
+      diagnosisTitle: diagnosisTitle ?? this.diagnosisTitle,
+      causeCategory: causeCategory ?? this.causeCategory,
+      severity: severity ?? this.severity,
+      treatmentPlan: treatmentPlan ?? this.treatmentPlan,
+      status: status ?? this.status,
+      diagnosedAt: diagnosedAt ?? this.diagnosedAt,
+      resolvedAt: resolvedAt ?? this.resolvedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (plantId.present) {
+      map['plant_id'] = Variable<int>(plantId.value);
+    }
+    if (photoPath.present) {
+      map['photo_path'] = Variable<String>(photoPath.value);
+    }
+    if (symptomSummary.present) {
+      map['symptom_summary'] = Variable<String>(symptomSummary.value);
+    }
+    if (diagnosisTitle.present) {
+      map['diagnosis_title'] = Variable<String>(diagnosisTitle.value);
+    }
+    if (causeCategory.present) {
+      map['cause_category'] = Variable<String>(causeCategory.value);
+    }
+    if (severity.present) {
+      map['severity'] = Variable<String>(severity.value);
+    }
+    if (treatmentPlan.present) {
+      map['treatment_plan'] = Variable<String>(treatmentPlan.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(
+        $HealthDiagnosesTable.$converterstatus.toSql(status.value),
+      );
+    }
+    if (diagnosedAt.present) {
+      map['diagnosed_at'] = Variable<DateTime>(diagnosedAt.value);
+    }
+    if (resolvedAt.present) {
+      map['resolved_at'] = Variable<DateTime>(resolvedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HealthDiagnosesCompanion(')
+          ..write('id: $id, ')
+          ..write('plantId: $plantId, ')
+          ..write('photoPath: $photoPath, ')
+          ..write('symptomSummary: $symptomSummary, ')
+          ..write('diagnosisTitle: $diagnosisTitle, ')
+          ..write('causeCategory: $causeCategory, ')
+          ..write('severity: $severity, ')
+          ..write('treatmentPlan: $treatmentPlan, ')
+          ..write('status: $status, ')
+          ..write('diagnosedAt: $diagnosedAt, ')
+          ..write('resolvedAt: $resolvedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -4899,11 +6216,19 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $CareLogsTable careLogs = $CareLogsTable(this);
   late final $GrowthPhotosTable growthPhotos = $GrowthPhotosTable(this);
   late final $PropagationsTable propagations = $PropagationsTable(this);
+  late final $WishlistItemsTable wishlistItems = $WishlistItemsTable(this);
+  late final $HealthDiagnosesTable healthDiagnoses = $HealthDiagnosesTable(
+    this,
+  );
   late final SpacesDao spacesDao = SpacesDao(this as AppDatabase);
   late final PlantsDao plantsDao = PlantsDao(this as AppDatabase);
   late final CareDao careDao = CareDao(this as AppDatabase);
   late final RecipesDao recipesDao = RecipesDao(this as AppDatabase);
   late final PropagationsDao propagationsDao = PropagationsDao(
+    this as AppDatabase,
+  );
+  late final WishlistDao wishlistDao = WishlistDao(this as AppDatabase);
+  late final HealthDiagnosesDao healthDiagnosesDao = HealthDiagnosesDao(
     this as AppDatabase,
   );
   @override
@@ -4920,6 +6245,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     careLogs,
     growthPhotos,
     propagations,
+    wishlistItems,
+    healthDiagnoses,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -4986,6 +6313,20 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       ),
       result: [TableUpdate('propagations', kind: UpdateKind.update)],
     ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'spaces',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('wishlist_items', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'plants',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('health_diagnoses', kind: UpdateKind.delete)],
+    ),
   ]);
 }
 
@@ -4994,6 +6335,7 @@ typedef $$SpacesTableCreateCompanionBuilder = SpacesCompanion Function({
   required String name,
   required LightLevel lightLevel,
   Value<String> airflowNote,
+  Value<int?> measuredLux,
   Value<int> sortOrder,
   Value<DateTime> createdAt,
 });
@@ -5002,6 +6344,7 @@ typedef $$SpacesTableUpdateCompanionBuilder = SpacesCompanion Function({
   Value<String> name,
   Value<LightLevel> lightLevel,
   Value<String> airflowNote,
+  Value<int?> measuredLux,
   Value<int> sortOrder,
   Value<DateTime> createdAt,
 });
@@ -5024,6 +6367,24 @@ final class $$SpacesTableReferences
     ).filter((f) => f.spaceId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_plantsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$WishlistItemsTable, List<WishlistItem>>
+  _wishlistItemsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.wishlistItems,
+    aliasName: 'spaces__id__wishlist_items__target_space_id',
+  );
+
+  $$WishlistItemsTableProcessedTableManager get wishlistItemsRefs {
+    final manager = $$WishlistItemsTableTableManager(
+      $_db,
+      $_db.wishlistItems,
+    ).filter((f) => f.targetSpaceId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_wishlistItemsRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -5057,6 +6418,11 @@ class $$SpacesTableFilterComposer
 
   ColumnFilters<String> get airflowNote => $composableBuilder(
     column: $table.airflowNote,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get measuredLux => $composableBuilder(
+    column: $table.measuredLux,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5094,6 +6460,31 @@ class $$SpacesTableFilterComposer
     );
     return f(composer);
   }
+
+  Expression<bool> wishlistItemsRefs(
+    Expression<bool> Function($$WishlistItemsTableFilterComposer f) f,
+  ) {
+    final $$WishlistItemsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.wishlistItems,
+      getReferencedColumn: (t) => t.targetSpaceId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$WishlistItemsTableFilterComposer(
+            $db: $db,
+            $table: $db.wishlistItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$SpacesTableOrderingComposer
@@ -5122,6 +6513,11 @@ class $$SpacesTableOrderingComposer
 
   ColumnOrderings<String> get airflowNote => $composableBuilder(
     column: $table.airflowNote,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get measuredLux => $composableBuilder(
+    column: $table.measuredLux,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -5162,6 +6558,11 @@ class $$SpacesTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<int> get measuredLux => $composableBuilder(
+    column: $table.measuredLux,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<int> get sortOrder =>
       $composableBuilder(column: $table.sortOrder, builder: (column) => column);
 
@@ -5192,6 +6593,31 @@ class $$SpacesTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> wishlistItemsRefs<T extends Object>(
+    Expression<T> Function($$WishlistItemsTableAnnotationComposer a) f,
+  ) {
+    final $$WishlistItemsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.wishlistItems,
+      getReferencedColumn: (t) => t.targetSpaceId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$WishlistItemsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.wishlistItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$SpacesTableTableManager
@@ -5207,7 +6633,7 @@ class $$SpacesTableTableManager
           $$SpacesTableUpdateCompanionBuilder,
           (Space, $$SpacesTableReferences),
           Space,
-          PrefetchHooks Function({bool plantsRefs})
+          PrefetchHooks Function({bool plantsRefs, bool wishlistItemsRefs})
         > {
   $$SpacesTableTableManager(_$AppDatabase db, $SpacesTable table)
     : super(
@@ -5226,6 +6652,7 @@ class $$SpacesTableTableManager
                 Value<String> name = const Value.absent(),
                 Value<LightLevel> lightLevel = const Value.absent(),
                 Value<String> airflowNote = const Value.absent(),
+                Value<int?> measuredLux = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => SpacesCompanion(
@@ -5233,6 +6660,7 @@ class $$SpacesTableTableManager
                 name: name,
                 lightLevel: lightLevel,
                 airflowNote: airflowNote,
+                measuredLux: measuredLux,
                 sortOrder: sortOrder,
                 createdAt: createdAt,
               ),
@@ -5242,6 +6670,7 @@ class $$SpacesTableTableManager
                 required String name,
                 required LightLevel lightLevel,
                 Value<String> airflowNote = const Value.absent(),
+                Value<int?> measuredLux = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => SpacesCompanion.insert(
@@ -5249,6 +6678,7 @@ class $$SpacesTableTableManager
                 name: name,
                 lightLevel: lightLevel,
                 airflowNote: airflowNote,
+                measuredLux: measuredLux,
                 sortOrder: sortOrder,
                 createdAt: createdAt,
               ),
@@ -5260,34 +6690,57 @@ class $$SpacesTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({plantsRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [if (plantsRefs) db.plants],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (plantsRefs)
-                    await $_getPrefetchedDataByColumns<
-                      Space,
-                      $SpacesTable,
-                      Plant,
-                      $PlantsTable
-                    >(
-                      currentTable: table,
-                      referencedTable: $$SpacesTableReferences._plantsRefsTable(
-                        db,
-                      ),
-                      managerFromTypedResult: (p0) =>
-                          $$SpacesTableReferences(db, table, p0).plantsRefs,
-                      currentColumn: 'id',
-                      referencedColumn: 'space_id',
-                      typedResults: items,
-                    ),
-                ];
+          prefetchHooksCallback:
+              ({plantsRefs = false, wishlistItemsRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (plantsRefs) db.plants,
+                    if (wishlistItemsRefs) db.wishlistItems,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (plantsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Space,
+                          $SpacesTable,
+                          Plant,
+                          $PlantsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$SpacesTableReferences
+                              ._plantsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$SpacesTableReferences(db, table, p0).plantsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'space_id',
+                          typedResults: items,
+                        ),
+                      if (wishlistItemsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Space,
+                          $SpacesTable,
+                          WishlistItem,
+                          $WishlistItemsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$SpacesTableReferences
+                              ._wishlistItemsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$SpacesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).wishlistItemsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'target_space_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -5304,7 +6757,7 @@ typedef $$SpacesTableProcessedTableManager =
       $$SpacesTableUpdateCompanionBuilder,
       (Space, $$SpacesTableReferences),
       Space,
-      PrefetchHooks Function({bool plantsRefs})
+      PrefetchHooks Function({bool plantsRefs, bool wishlistItemsRefs})
     >;
 typedef $$SoilMixesTableCreateCompanionBuilder = SoilMixesCompanion Function({
   Value<int> id,
@@ -6564,6 +8017,26 @@ final class $$PlantsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$HealthDiagnosesTable, List<HealthDiagnose>>
+  _healthDiagnosesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.healthDiagnoses,
+    aliasName: 'plants__id__health_diagnoses__plant_id',
+  );
+
+  $$HealthDiagnosesTableProcessedTableManager get healthDiagnosesRefs {
+    final manager = $$HealthDiagnosesTableTableManager(
+      $_db,
+      $_db.healthDiagnoses,
+    ).filter((f) => f.plantId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _healthDiagnosesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$PlantsTableFilterComposer
@@ -6785,6 +8258,31 @@ class $$PlantsTableFilterComposer
           }) => $$PropagationsTableFilterComposer(
             $db: $db,
             $table: $db.propagations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> healthDiagnosesRefs(
+    Expression<bool> Function($$HealthDiagnosesTableFilterComposer f) f,
+  ) {
+    final $$HealthDiagnosesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.healthDiagnoses,
+      getReferencedColumn: (t) => t.plantId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$HealthDiagnosesTableFilterComposer(
+            $db: $db,
+            $table: $db.healthDiagnoses,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -7135,6 +8633,31 @@ class $$PlantsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> healthDiagnosesRefs<T extends Object>(
+    Expression<T> Function($$HealthDiagnosesTableAnnotationComposer a) f,
+  ) {
+    final $$HealthDiagnosesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.healthDiagnoses,
+      getReferencedColumn: (t) => t.plantId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$HealthDiagnosesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.healthDiagnoses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$PlantsTableTableManager
@@ -7157,6 +8680,7 @@ class $$PlantsTableTableManager
             bool careLogsRefs,
             bool growthPhotosRefs,
             bool propagationsRefs,
+            bool healthDiagnosesRefs,
           })
         > {
   $$PlantsTableTableManager(_$AppDatabase db, $PlantsTable table)
@@ -7258,6 +8782,7 @@ class $$PlantsTableTableManager
                 careLogsRefs = false,
                 growthPhotosRefs = false,
                 propagationsRefs = false,
+                healthDiagnosesRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -7266,6 +8791,7 @@ class $$PlantsTableTableManager
                     if (careLogsRefs) db.careLogs,
                     if (growthPhotosRefs) db.growthPhotos,
                     if (propagationsRefs) db.propagations,
+                    if (healthDiagnosesRefs) db.healthDiagnoses,
                   ],
                   addJoins:
                       <
@@ -7390,6 +8916,26 @@ class $$PlantsTableTableManager
                           referencedColumn: 'parent_plant_id',
                           typedResults: items,
                         ),
+                      if (healthDiagnosesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Plant,
+                          $PlantsTable,
+                          HealthDiagnose,
+                          $HealthDiagnosesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$PlantsTableReferences
+                              ._healthDiagnosesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$PlantsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).healthDiagnosesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'plant_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -7417,6 +8963,7 @@ typedef $$PlantsTableProcessedTableManager =
         bool careLogsRefs,
         bool growthPhotosRefs,
         bool propagationsRefs,
+        bool healthDiagnosesRefs,
       })
     >;
 typedef $$CareSchedulesTableCreateCompanionBuilder =
@@ -9384,6 +10931,848 @@ typedef $$PropagationsTableProcessedTableManager =
       Propagation,
       PrefetchHooks Function({bool parentPlantId})
     >;
+typedef $$WishlistItemsTableCreateCompanionBuilder =
+    WishlistItemsCompanion Function({
+      Value<int> id,
+      Value<String?> speciesKey,
+      required String commonName,
+      required String speciesName,
+      Value<int?> targetSpaceId,
+      Value<String?> notes,
+      Value<String?> photoPath,
+      Value<int> priority,
+      Value<DateTime> createdAt,
+    });
+typedef $$WishlistItemsTableUpdateCompanionBuilder =
+    WishlistItemsCompanion Function({
+      Value<int> id,
+      Value<String?> speciesKey,
+      Value<String> commonName,
+      Value<String> speciesName,
+      Value<int?> targetSpaceId,
+      Value<String?> notes,
+      Value<String?> photoPath,
+      Value<int> priority,
+      Value<DateTime> createdAt,
+    });
+
+final class $$WishlistItemsTableReferences
+    extends BaseReferences<_$AppDatabase, $WishlistItemsTable, WishlistItem> {
+  $$WishlistItemsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $SpacesTable _targetSpaceIdTable(_$AppDatabase db) =>
+      db.spaces.createAlias('wishlist_items__target_space_id__spaces__id');
+
+  $$SpacesTableProcessedTableManager? get targetSpaceId {
+    final $_column = $_itemColumn<int>('target_space_id');
+    if ($_column == null) return null;
+    final manager = $$SpacesTableTableManager(
+      $_db,
+      $_db.spaces,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_targetSpaceIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$WishlistItemsTableFilterComposer
+    extends Composer<_$AppDatabase, $WishlistItemsTable> {
+  $$WishlistItemsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get speciesKey => $composableBuilder(
+    column: $table.speciesKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get commonName => $composableBuilder(
+    column: $table.commonName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get speciesName => $composableBuilder(
+    column: $table.speciesName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get photoPath => $composableBuilder(
+    column: $table.photoPath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get priority => $composableBuilder(
+    column: $table.priority,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$SpacesTableFilterComposer get targetSpaceId {
+    final $$SpacesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.targetSpaceId,
+      referencedTable: $db.spaces,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SpacesTableFilterComposer(
+            $db: $db,
+            $table: $db.spaces,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$WishlistItemsTableOrderingComposer
+    extends Composer<_$AppDatabase, $WishlistItemsTable> {
+  $$WishlistItemsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get speciesKey => $composableBuilder(
+    column: $table.speciesKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get commonName => $composableBuilder(
+    column: $table.commonName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get speciesName => $composableBuilder(
+    column: $table.speciesName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get photoPath => $composableBuilder(
+    column: $table.photoPath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get priority => $composableBuilder(
+    column: $table.priority,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$SpacesTableOrderingComposer get targetSpaceId {
+    final $$SpacesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.targetSpaceId,
+      referencedTable: $db.spaces,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SpacesTableOrderingComposer(
+            $db: $db,
+            $table: $db.spaces,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$WishlistItemsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $WishlistItemsTable> {
+  $$WishlistItemsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get speciesKey => $composableBuilder(
+    column: $table.speciesKey,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get commonName => $composableBuilder(
+    column: $table.commonName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get speciesName => $composableBuilder(
+    column: $table.speciesName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<String> get photoPath =>
+      $composableBuilder(column: $table.photoPath, builder: (column) => column);
+
+  GeneratedColumn<int> get priority =>
+      $composableBuilder(column: $table.priority, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$SpacesTableAnnotationComposer get targetSpaceId {
+    final $$SpacesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.targetSpaceId,
+      referencedTable: $db.spaces,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SpacesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.spaces,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$WishlistItemsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $WishlistItemsTable,
+          WishlistItem,
+          $$WishlistItemsTableFilterComposer,
+          $$WishlistItemsTableOrderingComposer,
+          $$WishlistItemsTableAnnotationComposer,
+          $$WishlistItemsTableCreateCompanionBuilder,
+          $$WishlistItemsTableUpdateCompanionBuilder,
+          (WishlistItem, $$WishlistItemsTableReferences),
+          WishlistItem,
+          PrefetchHooks Function({bool targetSpaceId})
+        > {
+  $$WishlistItemsTableTableManager(_$AppDatabase db, $WishlistItemsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$WishlistItemsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$WishlistItemsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$WishlistItemsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String?> speciesKey = const Value.absent(),
+                Value<String> commonName = const Value.absent(),
+                Value<String> speciesName = const Value.absent(),
+                Value<int?> targetSpaceId = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<String?> photoPath = const Value.absent(),
+                Value<int> priority = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => WishlistItemsCompanion(
+                id: id,
+                speciesKey: speciesKey,
+                commonName: commonName,
+                speciesName: speciesName,
+                targetSpaceId: targetSpaceId,
+                notes: notes,
+                photoPath: photoPath,
+                priority: priority,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String?> speciesKey = const Value.absent(),
+                required String commonName,
+                required String speciesName,
+                Value<int?> targetSpaceId = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<String?> photoPath = const Value.absent(),
+                Value<int> priority = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => WishlistItemsCompanion.insert(
+                id: id,
+                speciesKey: speciesKey,
+                commonName: commonName,
+                speciesName: speciesName,
+                targetSpaceId: targetSpaceId,
+                notes: notes,
+                photoPath: photoPath,
+                priority: priority,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$WishlistItemsTable, WishlistItem>(table),
+                  $$WishlistItemsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({targetSpaceId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (targetSpaceId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.targetSpaceId,
+                        referencedTable: $$WishlistItemsTableReferences
+                            ._targetSpaceIdTable(db),
+                        referencedColumn: $$WishlistItemsTableReferences
+                            ._targetSpaceIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$WishlistItemsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $WishlistItemsTable,
+      WishlistItem,
+      $$WishlistItemsTableFilterComposer,
+      $$WishlistItemsTableOrderingComposer,
+      $$WishlistItemsTableAnnotationComposer,
+      $$WishlistItemsTableCreateCompanionBuilder,
+      $$WishlistItemsTableUpdateCompanionBuilder,
+      (WishlistItem, $$WishlistItemsTableReferences),
+      WishlistItem,
+      PrefetchHooks Function({bool targetSpaceId})
+    >;
+typedef $$HealthDiagnosesTableCreateCompanionBuilder =
+    HealthDiagnosesCompanion Function({
+      Value<int> id,
+      required int plantId,
+      Value<String?> photoPath,
+      Value<String> symptomSummary,
+      required String diagnosisTitle,
+      Value<String> causeCategory,
+      Value<String> severity,
+      Value<String> treatmentPlan,
+      Value<HealthDiagnosisStatus> status,
+      Value<DateTime> diagnosedAt,
+      Value<DateTime?> resolvedAt,
+    });
+typedef $$HealthDiagnosesTableUpdateCompanionBuilder =
+    HealthDiagnosesCompanion Function({
+      Value<int> id,
+      Value<int> plantId,
+      Value<String?> photoPath,
+      Value<String> symptomSummary,
+      Value<String> diagnosisTitle,
+      Value<String> causeCategory,
+      Value<String> severity,
+      Value<String> treatmentPlan,
+      Value<HealthDiagnosisStatus> status,
+      Value<DateTime> diagnosedAt,
+      Value<DateTime?> resolvedAt,
+    });
+
+final class $$HealthDiagnosesTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $HealthDiagnosesTable, HealthDiagnose> {
+  $$HealthDiagnosesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $PlantsTable _plantIdTable(_$AppDatabase db) =>
+      db.plants.createAlias('health_diagnoses__plant_id__plants__id');
+
+  $$PlantsTableProcessedTableManager get plantId {
+    final $_column = $_itemColumn<int>('plant_id')!;
+
+    final manager = $$PlantsTableTableManager(
+      $_db,
+      $_db.plants,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_plantIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$HealthDiagnosesTableFilterComposer
+    extends Composer<_$AppDatabase, $HealthDiagnosesTable> {
+  $$HealthDiagnosesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get photoPath => $composableBuilder(
+    column: $table.photoPath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get symptomSummary => $composableBuilder(
+    column: $table.symptomSummary,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get diagnosisTitle => $composableBuilder(
+    column: $table.diagnosisTitle,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get causeCategory => $composableBuilder(
+    column: $table.causeCategory,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get severity => $composableBuilder(
+    column: $table.severity,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get treatmentPlan => $composableBuilder(
+    column: $table.treatmentPlan,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<
+    HealthDiagnosisStatus,
+    HealthDiagnosisStatus,
+    String
+  >
+  get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<DateTime> get diagnosedAt => $composableBuilder(
+    column: $table.diagnosedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get resolvedAt => $composableBuilder(
+    column: $table.resolvedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$PlantsTableFilterComposer get plantId {
+    final $$PlantsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.plantId,
+      referencedTable: $db.plants,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PlantsTableFilterComposer(
+            $db: $db,
+            $table: $db.plants,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$HealthDiagnosesTableOrderingComposer
+    extends Composer<_$AppDatabase, $HealthDiagnosesTable> {
+  $$HealthDiagnosesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get photoPath => $composableBuilder(
+    column: $table.photoPath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get symptomSummary => $composableBuilder(
+    column: $table.symptomSummary,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get diagnosisTitle => $composableBuilder(
+    column: $table.diagnosisTitle,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get causeCategory => $composableBuilder(
+    column: $table.causeCategory,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get severity => $composableBuilder(
+    column: $table.severity,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get treatmentPlan => $composableBuilder(
+    column: $table.treatmentPlan,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get diagnosedAt => $composableBuilder(
+    column: $table.diagnosedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get resolvedAt => $composableBuilder(
+    column: $table.resolvedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$PlantsTableOrderingComposer get plantId {
+    final $$PlantsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.plantId,
+      referencedTable: $db.plants,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PlantsTableOrderingComposer(
+            $db: $db,
+            $table: $db.plants,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$HealthDiagnosesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $HealthDiagnosesTable> {
+  $$HealthDiagnosesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get photoPath =>
+      $composableBuilder(column: $table.photoPath, builder: (column) => column);
+
+  GeneratedColumn<String> get symptomSummary => $composableBuilder(
+    column: $table.symptomSummary,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get diagnosisTitle => $composableBuilder(
+    column: $table.diagnosisTitle,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get causeCategory => $composableBuilder(
+    column: $table.causeCategory,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get severity =>
+      $composableBuilder(column: $table.severity, builder: (column) => column);
+
+  GeneratedColumn<String> get treatmentPlan => $composableBuilder(
+    column: $table.treatmentPlan,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<HealthDiagnosisStatus, String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get diagnosedAt => $composableBuilder(
+    column: $table.diagnosedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get resolvedAt => $composableBuilder(
+    column: $table.resolvedAt,
+    builder: (column) => column,
+  );
+
+  $$PlantsTableAnnotationComposer get plantId {
+    final $$PlantsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.plantId,
+      referencedTable: $db.plants,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PlantsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.plants,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$HealthDiagnosesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $HealthDiagnosesTable,
+          HealthDiagnose,
+          $$HealthDiagnosesTableFilterComposer,
+          $$HealthDiagnosesTableOrderingComposer,
+          $$HealthDiagnosesTableAnnotationComposer,
+          $$HealthDiagnosesTableCreateCompanionBuilder,
+          $$HealthDiagnosesTableUpdateCompanionBuilder,
+          (HealthDiagnose, $$HealthDiagnosesTableReferences),
+          HealthDiagnose,
+          PrefetchHooks Function({bool plantId})
+        > {
+  $$HealthDiagnosesTableTableManager(
+    _$AppDatabase db,
+    $HealthDiagnosesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$HealthDiagnosesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$HealthDiagnosesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$HealthDiagnosesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> plantId = const Value.absent(),
+                Value<String?> photoPath = const Value.absent(),
+                Value<String> symptomSummary = const Value.absent(),
+                Value<String> diagnosisTitle = const Value.absent(),
+                Value<String> causeCategory = const Value.absent(),
+                Value<String> severity = const Value.absent(),
+                Value<String> treatmentPlan = const Value.absent(),
+                Value<HealthDiagnosisStatus> status = const Value.absent(),
+                Value<DateTime> diagnosedAt = const Value.absent(),
+                Value<DateTime?> resolvedAt = const Value.absent(),
+              }) => HealthDiagnosesCompanion(
+                id: id,
+                plantId: plantId,
+                photoPath: photoPath,
+                symptomSummary: symptomSummary,
+                diagnosisTitle: diagnosisTitle,
+                causeCategory: causeCategory,
+                severity: severity,
+                treatmentPlan: treatmentPlan,
+                status: status,
+                diagnosedAt: diagnosedAt,
+                resolvedAt: resolvedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int plantId,
+                Value<String?> photoPath = const Value.absent(),
+                Value<String> symptomSummary = const Value.absent(),
+                required String diagnosisTitle,
+                Value<String> causeCategory = const Value.absent(),
+                Value<String> severity = const Value.absent(),
+                Value<String> treatmentPlan = const Value.absent(),
+                Value<HealthDiagnosisStatus> status = const Value.absent(),
+                Value<DateTime> diagnosedAt = const Value.absent(),
+                Value<DateTime?> resolvedAt = const Value.absent(),
+              }) => HealthDiagnosesCompanion.insert(
+                id: id,
+                plantId: plantId,
+                photoPath: photoPath,
+                symptomSummary: symptomSummary,
+                diagnosisTitle: diagnosisTitle,
+                causeCategory: causeCategory,
+                severity: severity,
+                treatmentPlan: treatmentPlan,
+                status: status,
+                diagnosedAt: diagnosedAt,
+                resolvedAt: resolvedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$HealthDiagnosesTable, HealthDiagnose>(table),
+                  $$HealthDiagnosesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({plantId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (plantId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.plantId,
+                        referencedTable: $$HealthDiagnosesTableReferences
+                            ._plantIdTable(db),
+                        referencedColumn: $$HealthDiagnosesTableReferences
+                            ._plantIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$HealthDiagnosesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $HealthDiagnosesTable,
+      HealthDiagnose,
+      $$HealthDiagnosesTableFilterComposer,
+      $$HealthDiagnosesTableOrderingComposer,
+      $$HealthDiagnosesTableAnnotationComposer,
+      $$HealthDiagnosesTableCreateCompanionBuilder,
+      $$HealthDiagnosesTableUpdateCompanionBuilder,
+      (HealthDiagnose, $$HealthDiagnosesTableReferences),
+      HealthDiagnose,
+      PrefetchHooks Function({bool plantId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -9406,4 +11795,8 @@ class $AppDatabaseManager {
       $$GrowthPhotosTableTableManager(_db, _db.growthPhotos);
   $$PropagationsTableTableManager get propagations =>
       $$PropagationsTableTableManager(_db, _db.propagations);
+  $$WishlistItemsTableTableManager get wishlistItems =>
+      $$WishlistItemsTableTableManager(_db, _db.wishlistItems);
+  $$HealthDiagnosesTableTableManager get healthDiagnoses =>
+      $$HealthDiagnosesTableTableManager(_db, _db.healthDiagnoses);
 }

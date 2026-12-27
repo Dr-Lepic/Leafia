@@ -3,10 +3,12 @@ import 'package:leafia/core/services/photo_storage_service.dart';
 import 'package:leafia/core/services/weather_daylight_service.dart';
 import 'package:leafia/data/db/app_database.dart';
 import 'package:leafia/data/db/daos/care_dao.dart';
+import 'package:leafia/data/db/daos/health_diagnoses_dao.dart';
 import 'package:leafia/data/db/daos/plants_dao.dart';
 import 'package:leafia/data/db/daos/propagations_dao.dart';
 import 'package:leafia/data/db/daos/recipes_dao.dart';
 import 'package:leafia/data/db/daos/spaces_dao.dart';
+import 'package:leafia/data/db/daos/wishlist_dao.dart';
 import 'package:leafia/data/providers/settings_providers.dart';
 
 /// Singleton Drift SQLite database instance.
@@ -38,6 +40,14 @@ final recipesDaoProvider = Provider<RecipesDao>((ref) {
 
 final propagationsDaoProvider = Provider<PropagationsDao>((ref) {
   return ref.watch(appDatabaseProvider).propagationsDao;
+});
+
+final wishlistDaoProvider = Provider<WishlistDao>((ref) {
+  return ref.watch(appDatabaseProvider).wishlistDao;
+});
+
+final healthDiagnosesDaoProvider = Provider<HealthDiagnosesDao>((ref) {
+  return ref.watch(appDatabaseProvider).healthDiagnosesDao;
 });
 
 /// Injectable clock for Today Dashboard & deterministic widget testing.
@@ -269,4 +279,13 @@ final propagationsStreamProvider = StreamProvider<List<Propagation>>((ref) {
 
 final allPropagationsStreamProvider = StreamProvider<List<Propagation>>((ref) {
   return ref.watch(propagationsDaoProvider).watchAllPropagations();
+});
+
+final wishlistItemsWithSpaceStreamProvider =
+    StreamProvider<List<WishlistItemWithSpace>>((ref) {
+      return ref.watch(wishlistDaoProvider).watchWishlistItemsWithSpace();
+    });
+
+final wishlistSpeciesKeysStreamProvider = StreamProvider<Set<String>>((ref) {
+  return ref.watch(wishlistDaoProvider).watchWishlistSpeciesKeys();
 });
