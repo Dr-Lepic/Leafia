@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:leafia/app/theme.dart';
+import 'package:leafia/core/constants/app_version.dart';
 import 'package:leafia/features/settings/widgets/backup_section.dart';
 import 'package:leafia/features/settings/widgets/reminders_section.dart';
 import 'package:leafia/features/settings/widgets/weather_location_section.dart';
@@ -149,7 +150,7 @@ class _AboutOfflinePrivacyCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Leafia v1.0.0 • 100% Local & Offline',
+                  'Leafia v${AppVersion.versionName} • 100% Local & Offline',
                   style: LeafiaTypography.titleMd,
                 ),
                 SizedBox(height: LeafiaSpacing.gutterXs),

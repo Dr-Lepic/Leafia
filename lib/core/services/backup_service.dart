@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
+import 'package:leafia/core/constants/app_version.dart';
 import 'package:leafia/core/services/photo_storage_service.dart';
 import 'package:leafia/data/db/app_database.dart';
 import 'package:path/path.dart' as p;
@@ -128,7 +129,7 @@ class BackupService {
   Future<BackupExportResult> exportBackup({
     required AppDatabase db,
     String? destinationPath,
-    String appVersion = '1.0.0',
+    String appVersion = AppVersion.versionName,
   }) async {
     final exportedAt = _clock();
     final docsDir = await _documentsDirectoryProvider();
