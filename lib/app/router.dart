@@ -1,6 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:leafia/app/shell_scaffold.dart';
+import 'package:leafia/features/explore/encyclopedia_screen.dart';
+import 'package:leafia/features/explore/species_compare_screen.dart';
+import 'package:leafia/features/explore/species_detail_screen.dart';
 import 'package:leafia/features/plant_passport/ghost_overlay_camera_screen.dart';
 import 'package:leafia/features/plant_passport/plant_passport_screen.dart';
 import 'package:leafia/features/plants/my_plants_screen.dart';
@@ -80,6 +83,31 @@ final routerProvider = Provider<GoRouter>((ref) {
                 builder: (context, state) => const RecipesScreen(),
               ),
             ],
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '/explore',
+        name: 'explore',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const EncyclopediaScreen(),
+        routes: [
+          GoRoute(
+            path: 'compare',
+            name: 'speciesCompare',
+            parentNavigatorKey: rootNavigatorKey,
+            builder: (context, state) => SpeciesCompareScreen(
+              initialFirstKey: state.uri.queryParameters['a'],
+              initialSecondKey: state.uri.queryParameters['b'],
+            ),
+          ),
+          GoRoute(
+            path: ':speciesKey',
+            name: 'speciesDetail',
+            parentNavigatorKey: rootNavigatorKey,
+            builder: (context, state) => SpeciesDetailScreen(
+              speciesKey: state.pathParameters['speciesKey'] ?? '',
+            ),
           ),
         ],
       ),
