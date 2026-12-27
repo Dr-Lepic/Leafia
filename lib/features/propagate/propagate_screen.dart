@@ -1,42 +1,773 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:leafia/app/theme.dart';
+import 'package:leafia/core/widgets/tactile_button.dart';
+import 'package:leafia/data/db/app_database.dart';
+import 'package:leafia/data/db/enums.dart';
 import 'package:leafia/data/providers/database_providers.dart';
+import 'package:leafia/features/plant_passport/widgets/plant_photo_box.dart';
+import 'package:leafia/features/plants/widgets/add_edit_plant_sheet.dart';
+import 'package:leafia/features/propagate/widgets/add_edit_cutting_sheet.dart';
+import 'package:leafia/features/propagate/widgets/cutting_card.dart';
 import 'package:material_ui/material_ui.dart';
 
-class PropagateScreen extends ConsumerWidget {
+class PropagateScreen extends ConsumerStatefulWidget {
   const PropagateScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final cuttingsAsync = ref.watch(propagationsStreamProvider);
+  ConsumerState<PropagateScreen> createState() => _PropagateScreenState();
+}
 
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(LeafiaSpacing.pageMargin),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Propagation Station',
-              style: LeafiaTypography.headlineLgMobile,
+class _PropagateScreenState extends ConsumerState<PropagateScreen> {
+  bool _showGraduated = false;
+
+  bool _isMossOrPerlite(PropagationMedium medium) {
+    return medium == PropagationMedium.sphagnumMoss ||
+        medium == PropagationMedium.perlite ||
+        medium == PropagationMedium.cocoPeat;
+  }
+
+  List<Propagation> _applyFilter(
+    List<Propagation> cuttings,
+    PropagationFilter filter,
+  ) {
+    return switch (filter) {
+      PropagationFilter.all => cuttings,
+      PropagationFilter.inWater =>
+        cuttings.where((c) => c.medium == PropagationMedium.water).toList(),
+      PropagationFilter.inMossOrPerlite =>
+        cuttings.where((c) => _isMossOrPerlite(c.medium)).toList(),
+      PropagationFilter.rooted =>
+        cuttings.where((c) => c.stage == PropagationStage.rooted).toList(),
+    };
+  }
+
+  Future<void> _handleRefreshWater(Propagation cutting) async {
+    HapticFeedback.lightImpact();
+    final now = ref.read(todayClockProvider)();
+    await ref
+        .read(propagationsDaoProvider)
+        .refreshPropagationWater(cutting.id, now: now);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text('Refreshed water for ${cutting.name}')),
+      );
+  }
+
+  Future<void> _handleSelectStage(
+    Propagation cutting,
+    PropagationStage stage,
+  ) async {
+    await ref
+        .read(propagationsDaoProvider)
+        .advanceStage(cutting.id, stage);
+  }
+
+  Future<void> _handleGraduateCutting(Propagation cutting) async {
+    final plantId = await showAddEditPlantSheet(
+      context,
+      initialNickname: cutting.name,
+      initialSpeciesName: cutting.speciesName,
+      initialCoverPhotoPath: cutting.photoPath,
+      initialNotes: cutting.notes,
+    );
+    if (plantId == null) return;
+
+    await ref
+        .read(propagationsDaoProvider)
+        .advanceStage(cutting.id, PropagationStage.potted);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text('Moved ${cutting.name} to My Plants')),
+      );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final activeAsync = ref.watch(propagationsStreamProvider);
+    final allAsync = ref.watch(allPropagationsStreamProvider);
+    final selectedFilter = ref.watch(propagationFilterProvider);
+    final now = ref.watch(todayClockProvider)();
+
+    final activeCuttings = activeAsync.asData?.value ?? const <Propagation>[];
+    final allCuttings = allAsync.asData?.value ?? const <Propagation>[];
+    final graduatedCuttings = allCuttings
+        .where((c) => c.stage == PropagationStage.potted)
+        .toList();
+
+    final inWaterCount = activeCuttings
+        .where((c) => c.medium == PropagationMedium.water)
+        .length;
+    final inMossOrPerliteCount = activeCuttings
+        .where((c) => _isMossOrPerlite(c.medium))
+        .length;
+    final rootedCount = activeCuttings
+        .where((c) => c.stage == PropagationStage.rooted)
+        .length;
+
+    final filteredCuttings = _applyFilter(activeCuttings, selectedFilter);
+
+    return ColoredBox(
+      color: LeafiaColors.creamCanvas,
+      child: SafeArea(
+        bottom: false,
+        child: CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(
+                LeafiaSpacing.pageMargin,
+                LeafiaSpacing.gutterLg,
+                LeafiaSpacing.pageMargin,
+                LeafiaSpacing.gutterMd,
+              ),
+              sliver: SliverToBoxAdapter(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _PropagateHeader(
+                      activeCount: activeCuttings.length,
+                      onAddCutting: () => showAddEditCuttingSheet(context),
+                    ),
+                    const SizedBox(height: LeafiaSpacing.gutterMd),
+                    _PropagationFilterBar(
+                      selectedFilter: selectedFilter,
+                      inWaterCount: inWaterCount,
+                      inMossOrPerliteCount: inMossOrPerliteCount,
+                      rootedCount: rootedCount,
+                      onSelect: (filter) {
+                        ref
+                            .read(propagationFilterProvider.notifier)
+                            .select(filter);
+                      },
+                    ),
+                  ],
+                ),
+              ),
             ),
-            const SizedBox(height: LeafiaSpacing.gutterSm),
-            cuttingsAsync.when(
-              data: (cuttings) => Text(
-                '${cuttings.length} active cuttings',
-                style: LeafiaTypography.tabular(LeafiaTypography.bodyMd),
+            if (activeAsync.isLoading && !activeAsync.hasValue)
+              const SliverFillRemaining(
+                hasScrollBody: false,
+                child: Center(
+                  child: CircularProgressIndicator(
+                    color: LeafiaColors.forestGreen,
+                  ),
+                ),
+              )
+            else if (activeAsync.hasError && !activeAsync.hasValue)
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: LeafiaSpacing.pageMargin,
+                ),
+                sliver: SliverToBoxAdapter(
+                  child: Text(
+                    'Unable to load cuttings: ${activeAsync.error}',
+                    style: LeafiaTypography.bodyMd,
+                  ),
+                ),
+              )
+            else if (activeCuttings.isEmpty)
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(
+                  LeafiaSpacing.pageMargin,
+                  LeafiaSpacing.gutterXs,
+                  LeafiaSpacing.pageMargin,
+                  LeafiaSpacing.gutterLg,
+                ),
+                sliver: SliverToBoxAdapter(
+                  child: _EmptyStationCard(
+                    onStartCutting: () => showAddEditCuttingSheet(context),
+                  ),
+                ),
+              )
+            else if (filteredCuttings.isEmpty)
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(
+                  LeafiaSpacing.pageMargin,
+                  LeafiaSpacing.gutterXs,
+                  LeafiaSpacing.pageMargin,
+                  LeafiaSpacing.gutterLg,
+                ),
+                sliver: SliverToBoxAdapter(
+                  child: _EmptyFilterCard(
+                    onShowAll: () => ref
+                        .read(propagationFilterProvider.notifier)
+                        .select(PropagationFilter.all),
+                  ),
+                ),
+              )
+            else
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(
+                  LeafiaSpacing.pageMargin,
+                  LeafiaSpacing.gutterXs,
+                  LeafiaSpacing.pageMargin,
+                  LeafiaSpacing.gutterLg,
+                ),
+                sliver: SliverList.separated(
+                  itemCount: filteredCuttings.length,
+                  separatorBuilder: (_, _) =>
+                      const SizedBox(height: LeafiaSpacing.gutterMd),
+                  itemBuilder: (context, index) {
+                    final cutting = filteredCuttings[index];
+                    return CuttingCard(
+                      key: ValueKey('cutting-card-${cutting.id}'),
+                      cutting: cutting,
+                      now: now,
+                      onEdit: () => showAddEditCuttingSheet(
+                        context,
+                        existingCutting: cutting,
+                      ),
+                      onSelectStage: (stage) =>
+                          _handleSelectStage(cutting, stage),
+                      onRefreshWater: () => _handleRefreshWater(cutting),
+                      onGraduate: () => _handleGraduateCutting(cutting),
+                    );
+                  },
+                ),
               ),
-              loading: () => const Text(
-                'Loading cuttings...',
-                style: LeafiaTypography.bodyMd,
+            if (graduatedCuttings.isNotEmpty)
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(
+                  LeafiaSpacing.pageMargin,
+                  0,
+                  LeafiaSpacing.pageMargin,
+                  LeafiaSpacing.gutterLg,
+                ),
+                sliver: SliverToBoxAdapter(
+                  child: _GraduatedCuttingsSection(
+                    cuttings: graduatedCuttings,
+                    isExpanded: _showGraduated,
+                    onToggle: () {
+                      HapticFeedback.selectionClick();
+                      setState(() => _showGraduated = !_showGraduated);
+                    },
+                    onEditCutting: (cutting) => showAddEditCuttingSheet(
+                      context,
+                      existingCutting: cutting,
+                    ),
+                  ),
+                ),
               ),
-              error: (error, _) => Text(
-                'Unable to load cuttings: $error',
-                style: LeafiaTypography.bodyMd,
+            const SliverPadding(
+              padding: EdgeInsets.fromLTRB(
+                LeafiaSpacing.pageMargin,
+                0,
+                LeafiaSpacing.pageMargin,
+                LeafiaSpacing.section,
               ),
+              sliver: SliverToBoxAdapter(child: _PropagationTipCard()),
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _PropagateHeader extends StatelessWidget {
+  const _PropagateHeader({
+    required this.activeCount,
+    required this.onAddCutting,
+  });
+
+  final int activeCount;
+  final VoidCallback onAddCutting;
+
+  @override
+  Widget build(BuildContext context) {
+    final titleGroup = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Flexible(
+          child: Text(
+            'Propagation Station',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: LeafiaTypography.headlineLgMobile,
+          ),
+        ),
+        const SizedBox(width: LeafiaSpacing.gutterSm),
+        Container(
+          key: const ValueKey('active-cuttings-badge'),
+          padding: const EdgeInsets.symmetric(
+            horizontal: LeafiaSpacing.gutterSm,
+            vertical: LeafiaSpacing.gutterXs,
+          ),
+          decoration: BoxDecoration(
+            color: LeafiaColors.sageTint,
+            borderRadius: LeafiaRadii.borderFull,
+          ),
+          child: Text(
+            '$activeCount Active',
+            style: LeafiaTypography.tabular(
+              LeafiaTypography.labelSm,
+            ).copyWith(color: LeafiaColors.onSageTint),
+          ),
+        ),
+      ],
+    );
+
+    return SizedBox(
+      width: double.infinity,
+      child: Wrap(
+        spacing: LeafiaSpacing.gutterSm,
+        runSpacing: LeafiaSpacing.gutterSm,
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          titleGroup,
+          TactileButton(
+            key: const ValueKey('new-cutting-button'),
+            label: 'New Cutting',
+            icon: Icons.add_rounded,
+            compact: true,
+            backgroundColor: LeafiaColors.forestGreen,
+            foregroundColor: LeafiaColors.onForestGreen,
+            lipColor: LeafiaColors.forestGreenLip,
+            onPressed: onAddCutting,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PropagationFilterBar extends StatelessWidget {
+  const _PropagationFilterBar({
+    required this.selectedFilter,
+    required this.inWaterCount,
+    required this.inMossOrPerliteCount,
+    required this.rootedCount,
+    required this.onSelect,
+  });
+
+  final PropagationFilter selectedFilter;
+  final int inWaterCount;
+  final int inMossOrPerliteCount;
+  final int rootedCount;
+  final ValueChanged<PropagationFilter> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final items = <(PropagationFilter, String)>[
+      (PropagationFilter.all, 'All'),
+      (PropagationFilter.inWater, 'In Water ($inWaterCount)'),
+      (
+        PropagationFilter.inMossOrPerlite,
+        'In Moss/Perlite ($inMossOrPerliteCount)',
+      ),
+      (PropagationFilter.rooted, 'Rooted ($rootedCount)'),
+    ];
+
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      clipBehavior: Clip.none,
+      child: Row(
+        children: [
+          for (var i = 0; i < items.length; i++) ...[
+            if (i > 0) const SizedBox(width: LeafiaSpacing.gutterSm),
+            _FilterPill(
+              key: ValueKey('filter-pill-${items[i].$1.name}'),
+              label: items[i].$2,
+              selected: selectedFilter == items[i].$1,
+              onTap: () => onSelect(items[i].$1),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _FilterPill extends StatelessWidget {
+  const _FilterPill({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: LeafiaRadii.borderFull,
+          onTap: () {
+            HapticFeedback.selectionClick();
+            onTap();
+          },
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            child: Center(
+              widthFactor: 1.0,
+              child: AnimatedContainer(
+                duration: disableAnimations
+                    ? Duration.zero
+                    : LeafiaMotion.tapPressDuration,
+                curve: LeafiaMotion.tapPressCurve,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: LeafiaSpacing.gutterLg,
+                  vertical: LeafiaSpacing.gutterSm,
+                ),
+                decoration: BoxDecoration(
+                  color: selected
+                      ? LeafiaColors.forestGreen
+                      : LeafiaColors.surfaceCard,
+                  borderRadius: LeafiaRadii.borderFull,
+                  border: selected
+                      ? null
+                      : Border.all(color: LeafiaColors.outlineSubtle),
+                  boxShadow: selected ? const [] : LeafiaShadows.pill,
+                ),
+                child: Text(
+                  label,
+                  style: LeafiaTypography.tabular(LeafiaTypography.labelLg)
+                      .copyWith(
+                        color: selected
+                            ? LeafiaColors.onForestGreen
+                            : LeafiaColors.onSurfaceSubtle,
+                      ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _EmptyStationCard extends StatelessWidget {
+  const _EmptyStationCard({required this.onStartCutting});
+
+  final VoidCallback onStartCutting;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(LeafiaSpacing.gutterXl),
+      decoration: BoxDecoration(
+        color: LeafiaColors.surfaceCard,
+        borderRadius: LeafiaRadii.borderXl,
+        border: Border.all(color: LeafiaColors.sageBorder),
+        boxShadow: LeafiaShadows.card,
+      ),
+      child: Column(
+        children: [
+          Container(
+            width: 56,
+            height: 56,
+            decoration: const BoxDecoration(
+              color: LeafiaColors.sageTint,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.content_cut_rounded,
+              size: 28,
+              color: LeafiaColors.forestGreen,
+            ),
+          ),
+          const SizedBox(height: LeafiaSpacing.gutterMd),
+          const Text(
+            'No active cuttings yet',
+            style: LeafiaTypography.headlineMd,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: LeafiaSpacing.gutterXs),
+          const Text(
+            'Track water tubes, moss boxes, and rooting milestones until your cuttings are ready to pot.',
+            style: LeafiaTypography.bodyMd,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: LeafiaSpacing.gutterLg),
+          TactileButton(
+            key: const ValueKey('start-cutting-empty-cta'),
+            label: 'Start a Cutting',
+            icon: Icons.add_rounded,
+            backgroundColor: LeafiaColors.forestGreen,
+            foregroundColor: LeafiaColors.onForestGreen,
+            lipColor: LeafiaColors.forestGreenLip,
+            expand: true,
+            onPressed: onStartCutting,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EmptyFilterCard extends StatelessWidget {
+  const _EmptyFilterCard({required this.onShowAll});
+
+  final VoidCallback onShowAll;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(LeafiaSpacing.gutterXl),
+      decoration: BoxDecoration(
+        color: LeafiaColors.surfaceCard,
+        borderRadius: LeafiaRadii.borderXl,
+        border: Border.all(color: LeafiaColors.outlineSubtle),
+        boxShadow: LeafiaShadows.card,
+      ),
+      child: Column(
+        children: [
+          const Icon(
+            Icons.filter_list_off_rounded,
+            size: 32,
+            color: LeafiaColors.textMuted,
+          ),
+          const SizedBox(height: LeafiaSpacing.gutterSm),
+          const Text(
+            'No cuttings match this filter',
+            style: LeafiaTypography.titleMd,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: LeafiaSpacing.gutterXs),
+          const Text(
+            'Switch back to All to view your active propagation station.',
+            style: LeafiaTypography.bodySm,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: LeafiaSpacing.gutterMd),
+          TactileButton.subtle(
+            label: 'Show All Cuttings',
+            compact: true,
+            onPressed: onShowAll,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GraduatedCuttingsSection extends StatelessWidget {
+  const _GraduatedCuttingsSection({
+    required this.cuttings,
+    required this.isExpanded,
+    required this.onToggle,
+    required this.onEditCutting,
+  });
+
+  final List<Propagation> cuttings;
+  final bool isExpanded;
+  final VoidCallback onToggle;
+  final ValueChanged<Propagation> onEditCutting;
+
+  @override
+  Widget build(BuildContext context) {
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final duration = disableAnimations
+        ? Duration.zero
+        : LeafiaMotion.accordionToggleDuration;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: LeafiaColors.surfaceCard,
+        borderRadius: LeafiaRadii.borderLg,
+        border: Border.all(color: LeafiaColors.outlineSubtle),
+        boxShadow: LeafiaShadows.pill,
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(
+          children: [
+          InkWell(
+            key: const ValueKey('graduated-section-toggle'),
+            onTap: onToggle,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 56),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: LeafiaSpacing.gutterLg,
+                  vertical: LeafiaSpacing.gutterMd,
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.check_circle_rounded,
+                      size: 18,
+                      color: LeafiaColors.successLeaf,
+                    ),
+                    const SizedBox(width: LeafiaSpacing.gutterSm),
+                    Expanded(
+                      child: Text(
+                        'Graduated to My Plants (${cuttings.length})',
+                        style: LeafiaTypography.tabular(
+                          LeafiaTypography.labelLg,
+                        ),
+                      ),
+                    ),
+                    AnimatedRotation(
+                      turns: isExpanded ? 0.5 : 0.0,
+                      duration: duration,
+                      curve: LeafiaMotion.accordionToggleCurve,
+                      child: const Icon(
+                        Icons.expand_more_rounded,
+                        color: LeafiaColors.textMuted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          AnimatedSize(
+            duration: duration,
+            curve: LeafiaMotion.accordionToggleCurve,
+            alignment: Alignment.topCenter,
+            child: isExpanded
+                ? Container(
+                    decoration: const BoxDecoration(
+                      border: Border(
+                        top: BorderSide(color: LeafiaColors.outlineSubtle),
+                      ),
+                    ),
+                    padding: const EdgeInsets.fromLTRB(
+                      LeafiaSpacing.gutterLg,
+                      LeafiaSpacing.gutterSm,
+                      LeafiaSpacing.gutterSm,
+                      LeafiaSpacing.gutterMd,
+                    ),
+                    child: Column(
+                      children: [
+                        for (final cutting in cuttings)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: LeafiaSpacing.gutterXs,
+                            ),
+                            child: Row(
+                              children: [
+                                ClipRRect(
+                                  borderRadius: LeafiaRadii.borderSm,
+                                  child: SizedBox(
+                                    width: 40,
+                                    height: 40,
+                                    child: PlantPhotoBox(
+                                      photoPath: cutting.photoPath,
+                                      cacheWidth: 120,
+                                      fallbackColor: LeafiaColors.sageTint,
+                                      fallbackIconColor:
+                                          LeafiaColors.forestGreen,
+                                      fallbackIconSize: 20,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: LeafiaSpacing.gutterSm),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        cutting.name,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: LeafiaTypography.labelLg,
+                                      ),
+                                      Text(
+                                        '${cutting.medium.displayName} • Potted',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: LeafiaTypography.bodySm,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                IconButton(
+                                  tooltip: 'Edit ${cutting.name}',
+                                  constraints: const BoxConstraints(
+                                    minWidth: 48,
+                                    minHeight: 48,
+                                  ),
+                                  onPressed: () => onEditCutting(cutting),
+                                  icon: const Icon(
+                                    Icons.edit_outlined,
+                                    size: 18,
+                                    color: LeafiaColors.textMuted,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+                  )
+                : const SizedBox.shrink(),
+          ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PropagationTipCard extends StatelessWidget {
+  const _PropagationTipCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(LeafiaSpacing.gutterLg),
+      decoration: BoxDecoration(
+        color: LeafiaColors.sageTint,
+        borderRadius: LeafiaRadii.borderLg,
+        border: Border.all(color: LeafiaColors.sageBorder),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: const BoxDecoration(
+              color: LeafiaColors.surfaceCard,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.tips_and_updates_outlined,
+              size: 18,
+              color: LeafiaColors.forestGreen,
+            ),
+          ),
+          const SizedBox(width: LeafiaSpacing.gutterMd),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Propagation Tip',
+                  style: LeafiaTypography.labelLg.copyWith(
+                    color: LeafiaColors.onSageTint,
+                  ),
+                ),
+                const SizedBox(height: LeafiaSpacing.gutterXs),
+                Text(
+                  'Refresh water cuttings every 5 days with room-temperature water and keep them in bright, indirect light until secondary roots reach 3–5 cm.',
+                  style: LeafiaTypography.bodySm.copyWith(
+                    color: LeafiaColors.onSageTint,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
