@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:leafia/app/theme.dart';
+import 'package:leafia/core/constants/app_version.dart';
 import 'package:leafia/core/services/backup_service.dart';
 import 'package:leafia/core/services/notification_service.dart';
 import 'package:leafia/core/services/weather_daylight_service.dart';
@@ -239,7 +240,9 @@ void main() {
 
           // Scroll down to verify Local Backup and About & Privacy cards
           await tester.scrollUntilVisible(
-            find.text('Leafia v1.0.0 • 100% Local & Offline'),
+            find.text(
+              'Leafia v${AppVersion.versionName} • 100% Local & Offline',
+            ),
             250,
             scrollable: find.byType(Scrollable).first,
           );
@@ -249,7 +252,9 @@ void main() {
           expect(find.text('Export Backup (.zip)'), findsOneWidget);
           expect(find.text('Import Backup (.zip)'), findsOneWidget);
           expect(
-            find.text('Leafia v1.0.0 • 100% Local & Offline'),
+            find.text(
+              'Leafia v${AppVersion.versionName} • 100% Local & Offline',
+            ),
             findsOneWidget,
           );
         } finally {
