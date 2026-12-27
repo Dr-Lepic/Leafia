@@ -107,13 +107,15 @@ void main() {
           expect(cocoRect.top, closeTo(vermiRect.top, 2.0));
           expect(vermiRect.left, greaterThan(cocoRect.left));
 
-          // Settings icon shows Milestone 5 placeholder snackbar
+          // Settings icon navigates to Settings & Backup screen and back
           await tester.tap(find.byKey(const ValueKey('recipes-settings-button')));
           await tester.pump();
-          expect(
-            find.text('Settings & offline backup coming in Milestone 5'),
-            findsOneWidget,
-          );
+          await flushDb(tester);
+          expect(find.text('Settings & Backup'), findsOneWidget);
+
+          await tester.tap(find.byKey(const ValueKey('settings-back-button')));
+          await tester.pumpAndSettle();
+          expect(find.text('Mixes & Nutrition'), findsOneWidget);
 
           // Compact feeding log preview switches to Fertilizers tab on "View all"
           final viewAllFinder = find.byKey(
