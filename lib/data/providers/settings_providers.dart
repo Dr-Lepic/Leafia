@@ -396,3 +396,36 @@ final seasonalRhythmProvider =
     AsyncNotifierProvider<SeasonalRhythmNotifier, SeasonalRhythm>(
       SeasonalRhythmNotifier.new,
     );
+
+/// Tracks whether the user has dismissed (or completed) the compact first-run
+/// Today care rhythm tip explaining Hold-to-Water and Still Damp.
+class TodayCareTipDismissedNotifier extends AsyncNotifier<bool> {
+  static const String prefsKey = 'leafia_today_care_tip_dismissed_v1';
+
+  @override
+  Future<bool> build() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getBool(prefsKey) ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Marks the first-run Today care tip as dismissed and persists locally.
+  Future<void> dismiss() async {
+    if (state.asData?.value == true) return;
+    state = const AsyncData(true);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(prefsKey, true);
+    } catch (_) {
+      // Keep in-memory dismissal if SharedPreferences is unavailable.
+    }
+  }
+}
+
+final todayCareTipDismissedProvider =
+    AsyncNotifierProvider<TodayCareTipDismissedNotifier, bool>(
+      TodayCareTipDismissedNotifier.new,
+    );
