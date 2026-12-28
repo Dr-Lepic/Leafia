@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:leafia/data/db/app_database.dart';
+import 'package:leafia/data/db/enums.dart';
 import 'package:leafia/data/db/tables/plants.dart';
 import 'package:leafia/data/db/tables/spaces.dart';
 
@@ -57,6 +58,25 @@ class SpacesDao extends DatabaseAccessor<AppDatabase> with _$SpacesDaoMixin {
 
   Future<bool> updateSpace(SpacesCompanion entry) {
     return update(spaces).replace(entry);
+  }
+
+  /// Updates a space's Light Meter reading (`measuredLux`) and optionally
+  /// updates its classified [LightLevel]. Returns `true` if a row was updated.
+  Future<bool> updateSpaceMeasuredLux({
+    required int spaceId,
+    required int measuredLux,
+    LightLevel? lightLevel,
+  }) async {
+    final updatedRows = await (update(spaces)..where((t) => t.id.equals(spaceId)))
+        .write(
+          SpacesCompanion(
+            measuredLux: Value(measuredLux),
+            lightLevel: lightLevel != null
+                ? Value(lightLevel)
+                : const Value.absent(),
+          ),
+        );
+    return updatedRows > 0;
   }
 
   Future<int> deleteSpace(int id) {
