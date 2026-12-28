@@ -134,6 +134,10 @@ flutter test
 
 ---
 
+## Contributing
+
+Leafia is a personal project and is not accepting external contributions at this time. See [CONTRIBUTING.md](CONTRIBUTING.md) for details.
+
 ## License
 
 Licensed under the [Apache License, Version 2.0](LICENSE). Copyright 2027 Dr-Lepic(Mohammod Mahbub).
