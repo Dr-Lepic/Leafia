@@ -176,8 +176,7 @@ class OpenRouterService {
     SecureKeyStore? keyStore,
     Future<SharedPreferences> Function()? prefsProvider,
     this.timeout = const Duration(seconds: 30),
-  }) : _httpClient = httpClient ?? http.Client(),
-       _ownsHttpClient = httpClient == null,
+  }) : _injectedHttpClient = httpClient,
        _keyStore = keyStore ?? FlutterSecureKeyStore(),
        _prefsProvider = prefsProvider ?? SharedPreferences.getInstance;
 
@@ -198,16 +197,19 @@ class OpenRouterService {
     'https://openrouter.ai/api/v1/auth/key',
   );
 
-  final http.Client _httpClient;
-  final bool _ownsHttpClient;
+  final http.Client? _injectedHttpClient;
+  http.Client? _lazyHttpClient;
   final SecureKeyStore _keyStore;
   final Future<SharedPreferences> Function() _prefsProvider;
   final Duration timeout;
 
+  http.Client get _httpClient {
+    return _injectedHttpClient ?? (_lazyHttpClient ??= http.Client());
+  }
+
   void dispose() {
-    if (_ownsHttpClient) {
-      _httpClient.close();
-    }
+    _lazyHttpClient?.close();
+    _lazyHttpClient = null;
   }
 
   /// Builds the ordered fallback model list (`[selectedSlug, 'openrouter/free']`

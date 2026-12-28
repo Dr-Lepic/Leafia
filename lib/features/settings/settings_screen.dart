@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:leafia/app/theme.dart';
 import 'package:leafia/core/constants/app_version.dart';
 import 'package:leafia/features/settings/widgets/backup_section.dart';
+import 'package:leafia/features/settings/widgets/openrouter_settings_section.dart';
 import 'package:leafia/features/settings/widgets/reminders_section.dart';
 import 'package:leafia/features/settings/widgets/weather_location_section.dart';
 import 'package:material_ui/material_ui.dart';
@@ -100,6 +101,8 @@ class SettingsScreen extends ConsumerWidget {
                   RemindersSection(),
                   SizedBox(height: LeafiaSpacing.gutterLg),
                   WeatherLocationSection(),
+                  SizedBox(height: LeafiaSpacing.gutterLg),
+                  OpenRouterSettingsSection(),
                   SizedBox(height: LeafiaSpacing.gutterLg),
                   BackupSection(),
                   SizedBox(height: LeafiaSpacing.gutterLg),
