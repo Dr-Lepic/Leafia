@@ -1,5 +1,43 @@
 import 'package:leafia/data/db/enums.dart';
 
+/// Optional seasonal watering cadence multiplier applied to adaptive schedules.
+enum SeasonalRhythm {
+  summer(
+    displayName: 'Summer',
+    subtitle: 'Warmer & drier • water ~15% sooner',
+    wateringFactor: 0.85,
+  ),
+  springFall(
+    displayName: 'Spring / Fall',
+    subtitle: 'Balanced rhythm • standard schedule',
+    wateringFactor: 1.0,
+  ),
+  monsoonWinter(
+    displayName: 'Monsoon / Winter',
+    subtitle: 'Humid or cooler • stretch watering ~25%',
+    wateringFactor: 1.25,
+  );
+
+  const SeasonalRhythm({
+    required this.displayName,
+    required this.subtitle,
+    required this.wateringFactor,
+  });
+
+  final String displayName;
+  final String subtitle;
+  final double wateringFactor;
+
+  /// Parses a stored enum name with safe fallback to [SeasonalRhythm.springFall].
+  static SeasonalRhythm fromName(String? raw) {
+    if (raw == null || raw.isEmpty) return SeasonalRhythm.springFall;
+    for (final value in SeasonalRhythm.values) {
+      if (value.name == raw) return value;
+    }
+    return SeasonalRhythm.springFall;
+  }
+}
+
 /// Snapshot of a care schedule's adaptive scheduling fields.
 class AdaptiveScheduleState {
   const AdaptiveScheduleState({
@@ -65,6 +103,33 @@ abstract final class AdaptiveWateringScheduler {
   /// Normalizes a timestamp to local midnight (date-only) for due comparisons.
   static DateTime dateOnly(DateTime dt) => DateTime(dt.year, dt.month, dt.day);
 
+  /// Computes a season-adjusted watering interval in days, clamped to
+  /// `[minIntervalDays, maxIntervalDays]`.
+  ///
+  /// - [SeasonalRhythm.summer] shortens watering intervals slightly (`0.85x`).
+  /// - [SeasonalRhythm.springFall] preserves the base interval (`1.0x`).
+  /// - [SeasonalRhythm.monsoonWinter] extends watering intervals slightly (`1.25x`).
+  static int suggestedIntervalForSeason(
+    int baseIntervalDays,
+    SeasonalRhythm rhythm,
+  ) {
+    final safeBase = baseIntervalDays.clamp(minIntervalDays, maxIntervalDays);
+    if (rhythm == SeasonalRhythm.springFall) {
+      return safeBase;
+    }
+    final adjusted = (safeBase * rhythm.wateringFactor).round();
+    return adjusted.clamp(minIntervalDays, maxIntervalDays);
+  }
+
+  /// Named-parameter helper returning the next watering interval for
+  /// [baseIntervalDays] under the active [rhythm].
+  static int nextWateringIntervalWithSeason({
+    required int baseIntervalDays,
+    required SeasonalRhythm rhythm,
+  }) {
+    return suggestedIntervalForSeason(baseIntervalDays, rhythm);
+  }
+
   /// Delays [current.nextDueAt] by +2 days from today and increments
   /// [AdaptiveScheduleState.snoozeCountCurrentCycle].
   static AdaptiveScheduleState applyStillDamp(
@@ -91,19 +156,24 @@ abstract final class AdaptiveWateringScheduler {
   }
 
   /// Marks the task completed at [now], computes the next due date from
-  /// `dateOnly(now) + intervalDays`, updates snooze-cycle streak counters, and
-  /// indicates when to prompt the user to extend the watering interval by +1d.
+  /// `dateOnly(now) + effectiveIntervalDays`, updates snooze-cycle streak
+  /// counters, and indicates when to prompt the user to extend the watering
+  /// interval by +1d.
+  ///
+  /// When [seasonalRhythm] is provided for watering tasks, the next due date
+  /// uses [suggestedIntervalForSeason] while preserving the base `intervalDays`.
   static TaskCompletionResult completeTask(
     AdaptiveScheduleState current,
-    DateTime now,
-  ) {
+    DateTime now, {
+    SeasonalRhythm seasonalRhythm = SeasonalRhythm.springFall,
+  }) {
     final safeInterval = current.intervalDays.clamp(
       minIntervalDays,
       maxIntervalDays,
     );
-    final nextDue = dateOnly(now).add(Duration(days: safeInterval));
 
     if (current.taskType != CareTaskType.water) {
+      final nextDue = dateOnly(now).add(Duration(days: safeInterval));
       return TaskCompletionResult(
         nextState: current.copyWith(
           intervalDays: safeInterval,
@@ -115,6 +185,12 @@ abstract final class AdaptiveWateringScheduler {
         shouldSuggestIntervalExtension: false,
       );
     }
+
+    final effectiveInterval = suggestedIntervalForSeason(
+      safeInterval,
+      seasonalRhythm,
+    );
+    final nextDue = dateOnly(now).add(Duration(days: effectiveInterval));
 
     final hadStillDampThisCycle = current.snoozeCountCurrentCycle >= 1;
     final newConsecutiveCycles = hadStillDampThisCycle
@@ -144,6 +220,7 @@ abstract final class AdaptiveWateringScheduler {
     AdaptiveScheduleState current, {
     required bool accept,
     DateTime? now,
+    SeasonalRhythm seasonalRhythm = SeasonalRhythm.springFall,
   }) {
     if (!accept) {
       return current.copyWith(
@@ -156,9 +233,12 @@ abstract final class AdaptiveWateringScheduler {
       minIntervalDays,
       maxIntervalDays,
     );
+    final effectiveDays = current.taskType == CareTaskType.water
+        ? suggestedIntervalForSeason(newInterval, seasonalRhythm)
+        : newInterval;
     final anchorDate = current.lastCompletedAt ?? now;
     final updatedNextDue = anchorDate != null
-        ? dateOnly(anchorDate).add(Duration(days: newInterval))
+        ? dateOnly(anchorDate).add(Duration(days: effectiveDays))
         : current.nextDueAt.add(const Duration(days: 1));
 
     return current.copyWith(

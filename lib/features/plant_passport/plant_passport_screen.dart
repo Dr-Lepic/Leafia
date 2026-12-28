@@ -13,6 +13,7 @@ import 'package:leafia/data/seed/plant_encyclopedia.dart';
 import 'package:leafia/features/explore/widgets/toxicity_breakdown_card.dart';
 import 'package:leafia/features/plant_passport/widgets/care_cycle_editor_sheet.dart';
 import 'package:leafia/features/plant_passport/widgets/care_cycles_card.dart';
+import 'package:leafia/features/plant_passport/widgets/care_history_timeline_card.dart';
 import 'package:leafia/features/plant_passport/widgets/growth_journal_strip.dart';
 import 'package:leafia/features/plant_passport/widgets/growth_timeline_slider_sheet.dart';
 import 'package:leafia/features/plant_passport/widgets/health_diagnostics_card.dart';
@@ -520,6 +521,11 @@ class _PlantPassportScreenState extends ConsumerState<PlantPassportScreen> {
                             ),
                             data: data,
                           ),
+
+                          const SizedBox(height: LeafiaSpacing.section),
+
+                          // Care History Timeline Card
+                          CareHistoryTimelineCard(plantId: data.plant.id),
 
                           const SizedBox(height: LeafiaSpacing.section),
 

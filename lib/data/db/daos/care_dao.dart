@@ -87,6 +87,25 @@ class CareDao extends DatabaseAccessor<AppDatabase> with _$CareDaoMixin {
         .watch();
   }
 
+  /// Reactive chronological feed of `care_logs` for a single plant, ordered newest-first.
+  Stream<List<CareLog>> watchCareLogsForPlant(
+    int plantId, {
+    CareTaskType? taskType,
+    int limit = 80,
+  }) {
+    final query = select(careLogs)..where((t) => t.plantId.equals(plantId));
+    if (taskType != null) {
+      query.where((t) => t.taskType.equalsValue(taskType));
+    }
+    query
+      ..orderBy([
+        (t) => OrderingTerm.desc(t.loggedAt),
+        (t) => OrderingTerm.desc(t.id),
+      ])
+      ..limit(limit);
+    return query.watch();
+  }
+
   Stream<List<DueCareTask>> watchDueSchedules({int? spaceId, DateTime? asOf}) {
     final reference = asOf ?? DateTime.now();
     final endOfDay = DateTime(
