@@ -93,11 +93,16 @@ class PlantMoodAvatar extends StatelessWidget {
           ? badge
           : TweenAnimationBuilder<double>(
               key: ValueKey(mood),
-              tween: Tween<double>(begin: 0.84, end: 1.0),
-              duration: const Duration(milliseconds: 280),
-              curve: Curves.easeOutBack,
-              builder: (context, scale, child) {
-                return Transform.scale(scale: scale, child: child);
+              tween: Tween<double>(begin: 0.0, end: 1.0),
+              duration: const Duration(milliseconds: 240),
+              curve: LeafiaMotion.waterFillCurve,
+              builder: (context, t, child) {
+                final scale = 0.88 + (0.12 * t);
+                final tilt = (1.0 - t) * -0.08;
+                return Transform.rotate(
+                  angle: tilt,
+                  child: Transform.scale(scale: scale, child: child),
+                );
               },
               child: badge,
             ),
@@ -133,20 +138,29 @@ class _LeafMoodPainter extends CustomPainter {
 
     final path = Path();
     if (mood == PlantMood.thirsty) {
-      // Gently drooping leaf silhouette
+      // Gently drooping leaf silhouette with curved midrib & hollow droplet cue
       path
-        ..moveTo(w * 0.2, h * 0.25)
-        ..quadraticBezierTo(w * 0.85, h * 0.05, w * 0.88, h * 0.8)
-        ..quadraticBezierTo(w * 0.3, h * 0.75, w * 0.2, h * 0.25)
+        ..moveTo(w * 0.16, h * 0.28)
+        ..quadraticBezierTo(w * 0.78, h * 0.06, w * 0.86, h * 0.72)
+        ..quadraticBezierTo(w * 0.32, h * 0.76, w * 0.16, h * 0.28)
         ..close();
       canvas.drawPath(path, fillPaint);
-      canvas.drawLine(
-        Offset(w * 0.28, h * 0.34),
-        Offset(w * 0.72, h * 0.68),
-        veinPaint,
+
+      final midrib = Path()
+        ..moveTo(w * 0.26, h * 0.34)
+        ..quadraticBezierTo(w * 0.54, h * 0.42, w * 0.74, h * 0.64);
+      canvas.drawPath(midrib, veinPaint);
+
+      canvas.drawCircle(
+        Offset(w * 0.84, h * 0.88),
+        w * 0.075,
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.0,
       );
     } else if (mood == PlantMood.quarantined) {
-      // Shielded / alert leaf dot
+      // Shielded / alert leaf contour
       path
         ..moveTo(w * 0.5, h * 0.08)
         ..quadraticBezierTo(w * 0.94, h * 0.35, w * 0.5, h * 0.92)
@@ -160,22 +174,53 @@ class _LeafMoodPainter extends CustomPainter {
       );
       canvas.drawCircle(
         Offset(w * 0.5, h * 0.7),
-        0.9,
+        0.95,
         Paint()..color = veinColor,
       );
-    } else {
-      // Perky upright botanical leaf (thriving / fed)
+    } else if (mood == PlantMood.fed) {
+      // Upright nourished leaf with curved midrib & nutrient dew accent
       path
-        ..moveTo(w * 0.14, h * 0.86)
-        ..quadraticBezierTo(w * 0.12, h * 0.18, w * 0.88, h * 0.12)
-        ..quadraticBezierTo(w * 0.82, h * 0.82, w * 0.14, h * 0.86)
+        ..moveTo(w * 0.16, h * 0.86)
+        ..quadraticBezierTo(w * 0.14, h * 0.18, w * 0.86, h * 0.14)
+        ..quadraticBezierTo(w * 0.82, h * 0.82, w * 0.16, h * 0.86)
         ..close();
       canvas.drawPath(path, fillPaint);
-      canvas.drawLine(
-        Offset(w * 0.24, h * 0.76),
-        Offset(w * 0.74, h * 0.26),
-        veinPaint,
+
+      final midrib = Path()
+        ..moveTo(w * 0.25, h * 0.76)
+        ..quadraticBezierTo(w * 0.48, h * 0.48, w * 0.73, h * 0.27);
+      canvas.drawPath(midrib, veinPaint);
+
+      canvas.drawCircle(
+        Offset(w * 0.24, h * 0.22),
+        w * 0.085,
+        Paint()..color = color.withValues(alpha: 0.85),
       );
+    } else {
+      // Thriving two-leaf sprout: tender secondary bud + perky primary leaf
+      final bud = Path()
+        ..moveTo(w * 0.22, h * 0.82)
+        ..quadraticBezierTo(w * 0.04, h * 0.46, w * 0.32, h * 0.24)
+        ..quadraticBezierTo(w * 0.44, h * 0.54, w * 0.22, h * 0.82)
+        ..close();
+      canvas.drawPath(
+        bud,
+        Paint()
+          ..color = color.withValues(alpha: 0.72)
+          ..style = PaintingStyle.fill,
+      );
+
+      path
+        ..moveTo(w * 0.22, h * 0.86)
+        ..quadraticBezierTo(w * 0.24, h * 0.20, w * 0.90, h * 0.14)
+        ..quadraticBezierTo(w * 0.86, h * 0.82, w * 0.22, h * 0.86)
+        ..close();
+      canvas.drawPath(path, fillPaint);
+
+      final midrib = Path()
+        ..moveTo(w * 0.30, h * 0.77)
+        ..quadraticBezierTo(w * 0.55, h * 0.48, w * 0.78, h * 0.26);
+      canvas.drawPath(midrib, veinPaint);
     }
   }
 
