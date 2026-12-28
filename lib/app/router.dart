@@ -11,6 +11,8 @@ import 'package:leafia/features/propagate/propagate_screen.dart';
 import 'package:leafia/features/recipes/recipes_screen.dart';
 import 'package:leafia/features/settings/settings_screen.dart';
 import 'package:leafia/features/today/today_screen.dart';
+import 'package:leafia/features/tools/light_meter_screen.dart';
+import 'package:leafia/features/tools/tools_hub_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -108,6 +110,20 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => SpeciesDetailScreen(
               speciesKey: state.pathParameters['speciesKey'] ?? '',
             ),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '/tools',
+        name: 'tools',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const ToolsHubScreen(),
+        routes: [
+          GoRoute(
+            path: 'light-meter',
+            name: 'lightMeter',
+            parentNavigatorKey: rootNavigatorKey,
+            builder: (context, state) => const LightMeterScreen(),
           ),
         ],
       ),

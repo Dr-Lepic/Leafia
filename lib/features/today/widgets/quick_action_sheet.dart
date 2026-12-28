@@ -244,6 +244,30 @@ class _QuickActionSheetState extends ConsumerState<QuickActionSheet> {
             ],
             const SizedBox(height: LeafiaSpacing.gutterSm),
             _QuickSheetTile(
+              icon: Icons.wb_sunny_rounded,
+              iconBg: LeafiaColors.terracottaTint,
+              iconColor: LeafiaColors.terracottaDeep,
+              title: 'Light Meter',
+              subtitle: 'Measure window Lux & match thriving plants',
+              onTap: () {
+                Navigator.of(context).pop();
+                context.push('/tools/light-meter');
+              },
+            ),
+            const SizedBox(height: LeafiaSpacing.gutterSm),
+            _QuickSheetTile(
+              icon: Icons.auto_fix_high_rounded,
+              iconBg: LeafiaColors.sageTint,
+              iconColor: LeafiaColors.forestGreen,
+              title: 'Botanical Tools Hub',
+              subtitle: 'Light meter, encyclopedia & smart plant tools',
+              onTap: () {
+                Navigator.of(context).pop();
+                context.push('/tools');
+              },
+            ),
+            const SizedBox(height: LeafiaSpacing.gutterSm),
+            _QuickSheetTile(
               icon: Icons.menu_book_rounded,
               iconBg: LeafiaColors.sageTint,
               iconColor: LeafiaColors.forestGreen,
