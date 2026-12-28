@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:leafia/app/theme.dart';
 import 'package:leafia/core/services/adaptive_watering_scheduler.dart';
+import 'package:leafia/core/widgets/botanical_empty_medallion.dart';
+import 'package:leafia/core/widgets/plant_mood_avatar.dart';
 import 'package:leafia/core/widgets/queue_complete_celebration.dart';
 import 'package:leafia/core/widgets/tactile_button.dart';
 import 'package:leafia/data/db/daos/care_dao.dart';
@@ -57,8 +59,65 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   int? _previousAllDueCount;
   int _celebrationTrigger = 0;
   final Set<int> _inFlightScheduleIds = <int>{};
+  final Map<int, DueCareTask> _exitingTasks = <int, DueCareTask>{};
+  List<int> _lastVisibleOrder = const <int>[];
   bool _isLoggingZone = false;
   bool _isSeedingDemo = false;
+
+  void _stageTaskExit(DueCareTask task) {
+    if (!mounted || MediaQuery.disableAnimationsOf(context)) return;
+    _exitingTasks[task.schedule.id] = task;
+  }
+
+  void _finishTaskExit(int scheduleId) {
+    if (!_exitingTasks.containsKey(scheduleId)) return;
+    if (!mounted) {
+      _exitingTasks.remove(scheduleId);
+      return;
+    }
+    setState(() {
+      _exitingTasks.remove(scheduleId);
+    });
+  }
+
+  List<({DueCareTask task, bool isExiting})> _buildQueueEntries(
+    List<DueCareTask> visibleDue,
+  ) {
+    final liveById = <int, DueCareTask>{
+      for (final task in visibleDue) task.schedule.id: task,
+    };
+
+    // Drop any exiting entry that re-entered the live queue (e.g., via Undo).
+    _exitingTasks.removeWhere((id, _) => liveById.containsKey(id));
+
+    if (_exitingTasks.isEmpty) {
+      return [
+        for (final task in visibleDue) (task: task, isExiting: false),
+      ];
+    }
+
+    final orderedIds = <int>[];
+    final seen = <int>{};
+    for (final id in _lastVisibleOrder) {
+      if (liveById.containsKey(id) || _exitingTasks.containsKey(id)) {
+        if (seen.add(id)) orderedIds.add(id);
+      }
+    }
+    for (final task in visibleDue) {
+      if (seen.add(task.schedule.id)) orderedIds.add(task.schedule.id);
+    }
+    for (final id in _exitingTasks.keys) {
+      if (seen.add(id)) orderedIds.add(id);
+    }
+
+    return [
+      for (final id in orderedIds)
+        if (liveById.containsKey(id))
+          (task: liveById[id]!, isExiting: false)
+        else if (_exitingTasks.containsKey(id))
+          (task: _exitingTasks[id]!, isExiting: true),
+    ];
+  }
 
   SeasonalRhythm _activeSeasonalRhythm() {
     return ref.read(seasonalRhythmProvider).asData?.value ??
@@ -99,6 +158,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
 
   Future<void> _handleCompleteTask(DueCareTask task) async {
     if (!_inFlightScheduleIds.add(task.schedule.id)) return;
+    _stageTaskExit(task);
     try {
       final now = ref.read(todayClockProvider)();
       final receipt = await ref
@@ -152,6 +212,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
 
   Future<void> _handleStillDamp(DueCareTask task) async {
     if (!_inFlightScheduleIds.add(task.schedule.id)) return;
+    _stageTaskExit(task);
     try {
       final now = ref.read(todayClockProvider)();
       final careDao = ref.read(careDaoProvider);
@@ -183,6 +244,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
 
   Future<void> _handleSnooze(DueCareTask task) async {
     if (!_inFlightScheduleIds.add(task.schedule.id)) return;
+    _stageTaskExit(task);
     try {
       final now = ref.read(todayClockProvider)();
       final careDao = ref.read(careDaoProvider);
@@ -343,133 +405,172 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
 
     final totalTodayTasks = completedToday.length + allDue.length;
     final batchCandidate = _resolveBatchCandidate(visibleDue);
+    final queueEntries = _buildQueueEntries(visibleDue);
+    if (visibleDue.isNotEmpty) {
+      _lastVisibleOrder = [
+        for (final entry in queueEntries) entry.task.schedule.id,
+      ];
+    }
 
     return Stack(
       children: [
         SafeArea(
           bottom: false,
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(
-              LeafiaSpacing.pageMargin,
-              LeafiaSpacing.gutterLg,
-              LeafiaSpacing.pageMargin,
-              LeafiaSpacing.section,
-            ),
-            children: [
-              TodayHeader(
-                now: now,
-                weather: weather,
-                completedCount: completedToday.length,
-                totalCount: totalTodayTasks,
-                onQuickAddPressed: _openQuickActionSheet,
-                onSettingsPressed: _openSettings,
-                seasonalBadgeLabel: _seasonalBadgeLabel(seasonalRhythm),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: LeafiaSpacing.maxContentWidth,
               ),
-              if (spaces.isNotEmpty) ...[
-                const SizedBox(height: LeafiaSpacing.gutterMd),
-                SpaceFilterPills(
-                  spaces: spaces,
-                  selectedSpaceId: selectedSpaceId,
-                  onSelectSpace: (spaceId) {
-                    ref
-                        .read(selectedSpaceFilterProvider.notifier)
-                        .selectSpace(spaceId);
-                  },
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(
+                  LeafiaSpacing.pageMargin,
+                  LeafiaSpacing.gutterLg,
+                  LeafiaSpacing.pageMargin,
+                  LeafiaSpacing.section,
                 ),
-              ],
-              if (_adaptivePrompt != null) ...[
-                const SizedBox(height: LeafiaSpacing.gutterMd),
-                _AdaptiveSuggestionBanner(
-                  prompt: _adaptivePrompt!,
-                  onUpdate: () => _handleResolveAdaptivePrompt(accept: true),
-                  onKeep: () => _handleResolveAdaptivePrompt(accept: false),
-                ),
-              ],
-              if (batchCandidate != null) ...[
-                const SizedBox(height: LeafiaSpacing.gutterMd),
-                BatchZoneBanner(
-                  spaceName: batchCandidate.spaceName,
-                  dueCount: batchCandidate.dueCount,
-                  onLogZone: () => _handleLogZone(batchCandidate),
-                ),
-              ],
-              const SizedBox(height: LeafiaSpacing.gutterMd),
-              if (visibleDueAsync.isLoading && !visibleDueAsync.hasValue)
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: LeafiaSpacing.section,
+                children: [
+                  TodayHeader(
+                    now: now,
+                    weather: weather,
+                    completedCount: completedToday.length,
+                    totalCount: totalTodayTasks,
+                    onQuickAddPressed: _openQuickActionSheet,
+                    onSettingsPressed: _openSettings,
+                    seasonalBadgeLabel: _seasonalBadgeLabel(seasonalRhythm),
                   ),
-                  child: Center(
-                    child: CircularProgressIndicator(
-                      color: palette.forestGreen,
+                  if (spaces.isNotEmpty) ...[
+                    const SizedBox(height: LeafiaSpacing.gutterMd),
+                    SpaceFilterPills(
+                      spaces: spaces,
+                      selectedSpaceId: selectedSpaceId,
+                      onSelectSpace: (spaceId) {
+                        _exitingTasks.clear();
+                        ref
+                            .read(selectedSpaceFilterProvider.notifier)
+                            .selectSpace(spaceId);
+                      },
                     ),
-                  ),
-                )
-              else if (plants.isEmpty && completedToday.isEmpty)
-                _EmptyGardenCard(
-                  onAddFirstPlant: () => showAddEditPlantSheet(context),
-                  onLoadSample: () async {
-                    if (_isSeedingDemo) return;
-                    _isSeedingDemo = true;
-                    try {
-                      final db = ref.read(appDatabaseProvider);
-                      await DemoSeed.seedSampleData(db, now: now);
-                    } finally {
-                      _isSeedingDemo = false;
-                    }
-                  },
-                  onBrowseSpecies: GoRouter.maybeOf(context) != null
-                      ? _openExploreSpecies
-                      : null,
-                )
-              else if (visibleDue.isEmpty)
-                _AllCaughtUpCard(
-                  isFiltered: selectedSpaceId != null,
-                  onShowAllSpaces: selectedSpaceId != null
-                      ? () {
-                          ref
-                              .read(selectedSpaceFilterProvider.notifier)
-                              .selectSpace(null);
-                        }
-                      : null,
-                )
-              else
-                Column(
-                  children: [
-                    if (!tipDismissed) ...[
-                      _FirstRunCareTipCard(
-                        onDismiss: () {
-                          ref
-                              .read(todayCareTipDismissedProvider.notifier)
-                              .dismiss();
-                        },
-                      ),
-                      const SizedBox(height: LeafiaSpacing.gutterSm),
-                    ],
-                    for (var i = 0; i < visibleDue.length; i++) ...[
-                      CareTaskCard(
-                        key: ValueKey(visibleDue[i].schedule.id),
-                        task: visibleDue[i],
-                        onComplete: () => _handleCompleteTask(visibleDue[i]),
-                        onStillDamp: () => _handleStillDamp(visibleDue[i]),
-                        onSnooze: () => _handleSnooze(visibleDue[i]),
-                        onTapCard: () {
-                          context.push('/plants/${visibleDue[i].plant.id}');
-                        },
-                      ),
-                      if (i < visibleDue.length - 1)
-                        const SizedBox(height: LeafiaSpacing.gutterMd),
-                    ],
                   ],
-                ),
-              if (completedToday.isNotEmpty) ...[
-                const SizedBox(height: LeafiaSpacing.gutterMd),
-                CompletedTodayAccordion(
-                  items: completedToday,
-                  onUndoItem: _handleUndoCompletedItem,
-                ),
-              ],
-            ],
+                  if (_adaptivePrompt != null) ...[
+                    const SizedBox(height: LeafiaSpacing.gutterMd),
+                    _AdaptiveSuggestionBanner(
+                      prompt: _adaptivePrompt!,
+                      onUpdate: () =>
+                          _handleResolveAdaptivePrompt(accept: true),
+                      onKeep: () =>
+                          _handleResolveAdaptivePrompt(accept: false),
+                    ),
+                  ],
+                  if (batchCandidate != null) ...[
+                    const SizedBox(height: LeafiaSpacing.gutterMd),
+                    BatchZoneBanner(
+                      spaceName: batchCandidate.spaceName,
+                      dueCount: batchCandidate.dueCount,
+                      onLogZone: () => _handleLogZone(batchCandidate),
+                    ),
+                  ],
+                  const SizedBox(height: LeafiaSpacing.gutterLg),
+                  if (visibleDueAsync.isLoading && !visibleDueAsync.hasValue)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: LeafiaSpacing.section,
+                      ),
+                      child: Center(
+                        child: CircularProgressIndicator(
+                          color: palette.forestGreen,
+                        ),
+                      ),
+                    )
+                  else if (plants.isEmpty &&
+                      completedToday.isEmpty &&
+                      queueEntries.isEmpty)
+                    _EmptyGardenCard(
+                      onAddFirstPlant: () => showAddEditPlantSheet(context),
+                      onLoadSample: () async {
+                        if (_isSeedingDemo) return;
+                        _isSeedingDemo = true;
+                        try {
+                          final db = ref.read(appDatabaseProvider);
+                          await DemoSeed.seedSampleData(db, now: now);
+                        } finally {
+                          _isSeedingDemo = false;
+                        }
+                      },
+                      onBrowseSpecies: GoRouter.maybeOf(context) != null
+                          ? _openExploreSpecies
+                          : null,
+                    )
+                  else if (queueEntries.isEmpty)
+                    _AllCaughtUpCard(
+                      now: now,
+                      isFiltered: selectedSpaceId != null,
+                      onShowAllSpaces: selectedSpaceId != null
+                          ? () {
+                              ref
+                                  .read(selectedSpaceFilterProvider.notifier)
+                                  .selectSpace(null);
+                            }
+                          : null,
+                    )
+                  else
+                    Column(
+                      children: [
+                        if (!tipDismissed && visibleDue.isNotEmpty) ...[
+                          _FirstRunCareTipCard(
+                            onDismiss: () {
+                              ref
+                                  .read(todayCareTipDismissedProvider.notifier)
+                                  .dismiss();
+                            },
+                          ),
+                          const SizedBox(height: LeafiaSpacing.gutterSm),
+                        ],
+                        for (var i = 0; i < queueEntries.length; i++) ...[
+                          if (queueEntries[i].isExiting)
+                            _ExitingTaskCollapse(
+                              key: ValueKey(
+                                'exiting-task-${queueEntries[i].task.schedule.id}',
+                              ),
+                              task: queueEntries[i].task,
+                              hasTrailingGap: i < queueEntries.length - 1,
+                              onFinished: () => _finishTaskExit(
+                                queueEntries[i].task.schedule.id,
+                              ),
+                            )
+                          else ...[
+                            CareTaskCard(
+                              key: ValueKey(
+                                queueEntries[i].task.schedule.id,
+                              ),
+                              task: queueEntries[i].task,
+                              onComplete: () =>
+                                  _handleCompleteTask(queueEntries[i].task),
+                              onStillDamp: () =>
+                                  _handleStillDamp(queueEntries[i].task),
+                              onSnooze: () =>
+                                  _handleSnooze(queueEntries[i].task),
+                              onTapCard: () {
+                                context.push(
+                                  '/plants/${queueEntries[i].task.plant.id}',
+                                );
+                              },
+                            ),
+                            if (i < queueEntries.length - 1)
+                              const SizedBox(height: LeafiaSpacing.gutterMd),
+                          ],
+                        ],
+                      ],
+                    ),
+                  if (completedToday.isNotEmpty) ...[
+                    const SizedBox(height: LeafiaSpacing.gutterXl),
+                    CompletedTodayAccordion(
+                      items: completedToday,
+                      onUndoItem: _handleUndoCompletedItem,
+                    ),
+                  ],
+                ],
+              ),
+            ),
           ),
         ),
         Positioned.fill(
@@ -644,18 +745,10 @@ class _EmptyGardenCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Container(
-            width: 52,
-            height: 52,
-            decoration: BoxDecoration(
-              color: palette.sageTint,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.eco_rounded,
-              color: palette.forestGreen,
-              size: 26,
-            ),
+          const BotanicalEmptyMedallion(
+            icon: Icons.eco_rounded,
+            motif: BotanicalMedallionMotif.conservatory,
+            size: 64,
           ),
           const SizedBox(height: LeafiaSpacing.gutterMd),
           Text(
@@ -666,10 +759,15 @@ class _EmptyGardenCard extends StatelessWidget {
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: LeafiaSpacing.gutterXs),
-          Text(
-            'Add your first houseplant or load a sample veranda collection to try adaptive watering right away.',
-            style: LeafiaTypography.bodyMd.copyWith(color: palette.textMuted),
-            textAlign: TextAlign.center,
+          ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: LeafiaSpacing.maxEmptyProseWidth,
+            ),
+            child: Text(
+              'Add your first houseplant or load a sample veranda collection to try adaptive watering right away.',
+              style: LeafiaTypography.bodyMd.copyWith(color: palette.textMuted),
+              textAlign: TextAlign.center,
+            ),
           ),
           const SizedBox(height: LeafiaSpacing.gutterMd),
           Wrap(
@@ -771,14 +869,111 @@ class _OnboardHighlightPill extends StatelessWidget {
   }
 }
 
+class _ExitingTaskCollapse extends StatefulWidget {
+  const _ExitingTaskCollapse({
+    super.key,
+    required this.task,
+    required this.hasTrailingGap,
+    required this.onFinished,
+  });
+
+  final DueCareTask task;
+  final bool hasTrailingGap;
+  final VoidCallback onFinished;
+
+  @override
+  State<_ExitingTaskCollapse> createState() => _ExitingTaskCollapseState();
+}
+
+class _ExitingTaskCollapseState extends State<_ExitingTaskCollapse>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _sizeFactor;
+  late final Animation<double> _opacity;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: LeafiaMotion.taskExitDuration,
+    );
+    _sizeFactor = Tween<double>(begin: 1.0, end: 0.0).animate(
+      CurvedAnimation(parent: _controller, curve: LeafiaMotion.taskExitCurve),
+    );
+    _opacity = Tween<double>(begin: 0.85, end: 0.0).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0.0, 0.75, curve: Curves.easeOut),
+      ),
+    );
+    _controller.addStatusListener((status) {
+      if (status == AnimationStatus.completed) {
+        widget.onFinished();
+      }
+    });
+    _controller.forward();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: IgnorePointer(
+        child: SizeTransition(
+          sizeFactor: _sizeFactor,
+          alignment: Alignment.topCenter,
+          child: FadeTransition(
+            opacity: _opacity,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CareTaskCard(
+                  task: widget.task,
+                  onComplete: () {},
+                  onStillDamp: () {},
+                  onSnooze: () {},
+                ),
+                if (widget.hasTrailingGap)
+                  const SizedBox(height: LeafiaSpacing.gutterMd),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _AllCaughtUpCard extends StatelessWidget {
   const _AllCaughtUpCard({
+    required this.now,
     required this.isFiltered,
     this.onShowAllSpaces,
   });
 
+  final DateTime now;
   final bool isFiltered;
   final VoidCallback? onShowAllSpaces;
+
+  String _conservatoryNote() {
+    if (isFiltered) {
+      return 'Every potted plant in this space is happy and tended.';
+    }
+    final hour = now.hour;
+    if (hour >= 5 && hour < 12) {
+      return 'Leaves are hydrated for the daylight ahead — every plant is tended.';
+    }
+    if (hour >= 12 && hour < 18) {
+      return 'Your collection is settled through the afternoon warmth.';
+    }
+    return 'All pots are tended and tucked in for the evening.';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -796,19 +991,25 @@ class _AllCaughtUpCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: palette.sageTint,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.check_circle_rounded,
-                  color: palette.successLeaf,
-                  size: 26,
-                ),
-              ),
+              isFiltered
+                  ? Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: palette.sageTint,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.check_circle_rounded,
+                        color: palette.successLeaf,
+                        size: 26,
+                      ),
+                    )
+                  : const PlantMoodAvatar(
+                      mood: PlantMood.thriving,
+                      size: 48,
+                      showBorder: false,
+                    ),
               const SizedBox(width: LeafiaSpacing.gutterMd),
               Expanded(
                 child: Column(
@@ -824,7 +1025,7 @@ class _AllCaughtUpCard extends StatelessWidget {
                     ),
                     const SizedBox(height: LeafiaSpacing.gutterXs),
                     Text(
-                      'Every potted plant in this queue is happy and tended.',
+                      _conservatoryNote(),
                       style: LeafiaTypography.bodySm.copyWith(
                         color: palette.textMuted,
                       ),

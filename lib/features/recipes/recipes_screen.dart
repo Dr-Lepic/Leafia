@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:leafia/app/theme.dart';
+import 'package:leafia/core/widgets/botanical_empty_medallion.dart';
 import 'package:leafia/core/widgets/leafia_circle_icon_button.dart';
 import 'package:leafia/core/widgets/tactile_button.dart';
 import 'package:leafia/data/db/daos/recipes_dao.dart';
@@ -71,28 +72,33 @@ class RecipesScreen extends ConsumerWidget {
                       },
                     ),
                     const SizedBox(height: LeafiaSpacing.gutterLg),
-                    if (selectedTab == RecipesTab.soilMixes)
-                      TactileButton(
-                        key: const ValueKey('new-soil-recipe-button'),
-                        label: 'New Soil Recipe',
-                        icon: Icons.add_rounded,
-                        backgroundColor: palette.forestGreen,
-                        foregroundColor: palette.onForestGreen,
-                        lipColor: palette.forestGreenLip,
-                        expand: true,
-                        onPressed: () => showSoilMixEditorSheet(context),
-                      )
-                    else
-                      TactileButton(
-                        key: const ValueKey('new-fertilizer-button'),
-                        label: 'New Fertilizer',
-                        icon: Icons.add_rounded,
-                        backgroundColor: palette.forestGreen,
-                        foregroundColor: palette.onForestGreen,
-                        lipColor: palette.forestGreenLip,
-                        expand: true,
-                        onPressed: () => showFertilizerEditorSheet(context),
-                      ),
+                    AnimatedSwitcher(
+                      duration: MediaQuery.disableAnimationsOf(context)
+                          ? Duration.zero
+                          : LeafiaMotion.stateCrossfadeDuration,
+                      child: selectedTab == RecipesTab.soilMixes
+                          ? TactileButton(
+                              key: const ValueKey('new-soil-recipe-button'),
+                              label: 'New Soil Recipe',
+                              icon: Icons.add_rounded,
+                              backgroundColor: palette.forestGreen,
+                              foregroundColor: palette.onForestGreen,
+                              lipColor: palette.forestGreenLip,
+                              expand: true,
+                              onPressed: () => showSoilMixEditorSheet(context),
+                            )
+                          : TactileButton(
+                              key: const ValueKey('new-fertilizer-button'),
+                              label: 'New Fertilizer',
+                              icon: Icons.add_rounded,
+                              backgroundColor: palette.forestGreen,
+                              foregroundColor: palette.onForestGreen,
+                              lipColor: palette.forestGreenLip,
+                              expand: true,
+                              onPressed: () =>
+                                  showFertilizerEditorSheet(context),
+                            ),
+                    ),
                   ],
                 ),
               ),
@@ -492,18 +498,10 @@ class _EmptyRecipesCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(
-              color: palette.sageTint,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              icon,
-              size: 28,
-              color: palette.forestGreen,
-            ),
+          BotanicalEmptyMedallion(
+            icon: icon,
+            motif: BotanicalMedallionMotif.apothecary,
+            size: 68,
           ),
           const SizedBox(height: LeafiaSpacing.gutterMd),
           Text(
@@ -514,15 +512,23 @@ class _EmptyRecipesCard extends StatelessWidget {
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: LeafiaSpacing.gutterXs),
-          Text(
-            subtitle,
-            style: LeafiaTypography.bodyMd.copyWith(color: palette.textMuted),
-            textAlign: TextAlign.center,
+          ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: LeafiaSpacing.maxEmptyProseWidth,
+            ),
+            child: Text(
+              subtitle,
+              style: LeafiaTypography.bodyMd.copyWith(color: palette.textMuted),
+              textAlign: TextAlign.center,
+            ),
           ),
           const SizedBox(height: LeafiaSpacing.gutterLg),
-          TactileButton.subtle(
+          TactileButton(
             label: actionLabel,
             icon: Icons.add_rounded,
+            backgroundColor: palette.sageTint,
+            foregroundColor: palette.onSageTint,
+            borderColor: palette.sageBorder,
             onPressed: onAction,
           ),
         ],

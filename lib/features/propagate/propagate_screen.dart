@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:leafia/app/theme.dart';
+import 'package:leafia/core/widgets/botanical_empty_medallion.dart';
 import 'package:leafia/core/widgets/tactile_button.dart';
 import 'package:leafia/data/db/app_database.dart';
 import 'package:leafia/data/db/enums.dart';
@@ -496,18 +497,10 @@ class _EmptyStationCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(
-              color: palette.sageTint,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.content_cut_rounded,
-              size: 28,
-              color: palette.forestGreen,
-            ),
+          const BotanicalEmptyMedallion(
+            icon: Icons.content_cut_rounded,
+            motif: BotanicalMedallionMotif.propagation,
+            size: 68,
           ),
           const SizedBox(height: LeafiaSpacing.gutterMd),
           Text(
@@ -518,10 +511,15 @@ class _EmptyStationCard extends StatelessWidget {
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: LeafiaSpacing.gutterXs),
-          Text(
-            'Track water tubes, moss boxes, and rooting milestones until your cuttings are ready to pot.',
-            style: LeafiaTypography.bodyMd.copyWith(color: palette.textMuted),
-            textAlign: TextAlign.center,
+          ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: LeafiaSpacing.maxEmptyProseWidth,
+            ),
+            child: Text(
+              'Track water tubes, moss boxes, and rooting milestones until your cuttings are ready to pot.',
+              style: LeafiaTypography.bodyMd.copyWith(color: palette.textMuted),
+              textAlign: TextAlign.center,
+            ),
           ),
           const SizedBox(height: LeafiaSpacing.gutterLg),
           TactileButton(
