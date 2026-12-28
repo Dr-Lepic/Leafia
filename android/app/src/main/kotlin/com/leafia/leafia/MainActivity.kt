@@ -20,37 +20,54 @@ class MainActivity : FlutterActivity() {
     }
 
     private var pendingWidgetRoute: String? = null
+    private var homeWidgetChannel: MethodChannel? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        captureWidgetRoute(intent)
+        captureWidgetRoute(intent, notifyIfAttached = false)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        captureWidgetRoute(intent)
+        captureWidgetRoute(intent, notifyIfAttached = true)
     }
 
-    private fun captureWidgetRoute(intent: Intent?) {
+    private fun captureWidgetRoute(intent: Intent?, notifyIfAttached: Boolean) {
         val route = intent?.getStringExtra(LeafiaDueTodayWidgetProvider.EXTRA_WIDGET_ROUTE)
         if (!route.isNullOrBlank()) {
-            pendingWidgetRoute = route
+            val channel = homeWidgetChannel
+            if (notifyIfAttached && channel != null) {
+                channel.invokeMethod("onWidgetRoute", route)
+            } else {
+                pendingWidgetRoute = route
+            }
         }
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
 
-        MethodChannel(
+        val widgetChannel = MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             HOME_WIDGET_CHANNEL
-        ).setMethodCallHandler { call, result ->
+        )
+        homeWidgetChannel = widgetChannel
+        widgetChannel.setMethodCallHandler { call, result ->
             when (call.method) {
                 "updateDueTodayWidget" -> {
                     val payload = call.arguments as? Map<*, *>
                     if (payload != null) {
                         LeafiaDueTodayWidgetProvider.saveAndRefresh(applicationContext, payload)
+                        result.success(true)
+                    } else {
+                        result.success(false)
+                    }
+                }
+                "updateAllHomeWidgets" -> {
+                    val bundle = call.arguments as? Map<*, *>
+                    if (bundle != null) {
+                        LeafiaWidgetCoordinator.saveBundleAndRefreshAll(applicationContext, bundle)
                         result.success(true)
                     } else {
                         result.success(false)

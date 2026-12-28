@@ -3,9 +3,12 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:leafia/app/router.dart';
 import 'package:leafia/app/theme.dart';
+import 'package:leafia/core/services/adaptive_watering_scheduler.dart';
 import 'package:leafia/core/services/home_widget_service.dart';
 import 'package:leafia/core/services/notification_service.dart';
+import 'package:leafia/data/db/app_database.dart';
 import 'package:leafia/data/db/daos/care_dao.dart';
+import 'package:leafia/data/db/daos/plants_dao.dart';
 import 'package:leafia/data/providers/database_providers.dart';
 import 'package:leafia/data/providers/settings_providers.dart';
 import 'package:material_ui/material_ui.dart';
@@ -46,13 +49,23 @@ class _LeafiaAppState extends ConsumerState<LeafiaApp> {
     }
   }
 
+  void _navigateWidgetRoute(String route) {
+    if (!mounted) return;
+    final router = ref.read(routerProvider);
+    if (route.startsWith('/plants/') || route.startsWith('/tools/')) {
+      router.push(route);
+    } else {
+      router.go(route);
+    }
+  }
+
   Future<void> _wireNotificationDeepLinks() async {
     try {
-      final widgetRoute = await ref
-          .read(homeWidgetServiceProvider)
-          .consumePendingWidgetRoute();
+      final widgetService = ref.read(homeWidgetServiceProvider);
+      widgetService.setRouteHandler(_navigateWidgetRoute);
+      final widgetRoute = await widgetService.consumePendingWidgetRoute();
       if (mounted && widgetRoute != null) {
-        ref.read(routerProvider).go(widgetRoute);
+        _navigateWidgetRoute(widgetRoute);
       }
     } catch (_) {
       // Safe no-op on non-Android platforms or headless tests.
@@ -74,7 +87,11 @@ class _LeafiaAppState extends ConsumerState<LeafiaApp> {
   void _syncHomeWidget({
     List<DueCareTask>? dueTasks,
     int? completedCount,
+    List<Propagation>? cuttings,
+    List<PlantSummary>? plants,
+    SeasonalRhythm? rhythm,
   }) {
+    final now = ref.read(todayClockProvider)();
     final resolvedDue =
         dueTasks ??
         ref.read(allDueSchedulesStreamProvider).asData?.value ??
@@ -83,13 +100,42 @@ class _LeafiaAppState extends ConsumerState<LeafiaApp> {
         completedCount ??
         ref.read(completedTodayStreamProvider).asData?.value.length ??
         0;
-    final snapshot = HomeWidgetSnapshot.fromTodayQueue(
-      dueTasks: resolvedDue,
-      completedTodayCount: resolvedCompleted,
-      now: ref.read(todayClockProvider)(),
+    final resolvedCuttings =
+        cuttings ??
+        ref.read(propagationsStreamProvider).asData?.value ??
+        const <Propagation>[];
+    final resolvedPlants =
+        plants ??
+        ref.read(plantSummariesStreamProvider).asData?.value ??
+        const <PlantSummary>[];
+    final resolvedRhythm =
+        rhythm ??
+        ref.read(seasonalRhythmProvider).asData?.value ??
+        SeasonalRhythm.springFall;
+    final weather = ref.read(todayWeatherProvider);
+
+    final bundle = HomeWidgetBundleSnapshot(
+      dueToday: HomeWidgetSnapshot.fromTodayQueue(
+        dueTasks: resolvedDue,
+        completedTodayCount: resolvedCompleted,
+        now: now,
+      ),
+      propagation: PropagationWidgetSnapshot.fromCuttings(
+        activeCuttings: resolvedCuttings,
+        now: now,
+      ),
+      spotlight: SpotlightPlantWidgetSnapshot.fromCollection(
+        dueTasks: resolvedDue,
+        plants: resolvedPlants,
+        now: now,
+      ),
+      daylight: DaylightWidgetSnapshot.fromContext(
+        weather: weather,
+        rhythm: resolvedRhythm,
+      ),
     );
     unawaited(
-      ref.read(homeWidgetServiceProvider).syncDueTodayWidget(snapshot),
+      ref.read(homeWidgetServiceProvider).syncAllHomeWidgets(bundle),
     );
   }
 
@@ -119,6 +165,33 @@ class _LeafiaAppState extends ConsumerState<LeafiaApp> {
         final completed = next.asData?.value;
         if (completed == null) return;
         _syncHomeWidget(completedCount: completed.length);
+      },
+    );
+
+    ref.listen<AsyncValue<List<Propagation>>>(
+      propagationsStreamProvider,
+      (previous, next) {
+        final cuttings = next.asData?.value;
+        if (cuttings == null) return;
+        _syncHomeWidget(cuttings: cuttings);
+      },
+    );
+
+    ref.listen<AsyncValue<List<PlantSummary>>>(
+      plantSummariesStreamProvider,
+      (previous, next) {
+        final plants = next.asData?.value;
+        if (plants == null) return;
+        _syncHomeWidget(plants: plants);
+      },
+    );
+
+    ref.listen<AsyncValue<SeasonalRhythm>>(
+      seasonalRhythmProvider,
+      (previous, next) {
+        final rhythm = next.asData?.value;
+        if (rhythm == null) return;
+        _syncHomeWidget(rhythm: rhythm);
       },
     );
 

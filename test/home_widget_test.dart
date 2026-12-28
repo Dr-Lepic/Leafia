@@ -5,6 +5,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:leafia/core/services/adaptive_watering_scheduler.dart';
 import 'package:leafia/core/services/home_widget_service.dart';
 import 'package:leafia/data/db/app_database.dart';
 import 'package:leafia/data/db/daos/care_dao.dart';
@@ -119,6 +120,70 @@ void main() {
       expect(quiet.badgeLabel, '0 due');
       expect(quiet.headline, 'Your conservatory is quiet');
     });
+
+    test('formats Propagation, Spotlight Plant, and Daylight snapshots accurately', () {
+      final propEmpty = PropagationWidgetSnapshot.fromCuttings(
+        activeCuttings: const [],
+        now: fixedMorning,
+      );
+      expect(propEmpty.badgeLabel, '0 active');
+      expect(propEmpty.headline, 'No active cuttings yet');
+
+      final propActive = PropagationWidgetSnapshot.fromCuttings(
+        activeCuttings: [
+          Propagation(
+            id: 1,
+            name: 'Monstera Node',
+            medium: PropagationMedium.water,
+            stage: PropagationStage.rooting,
+            startedAt: DateTime(2026, 12, 1),
+            waterRefreshIntervalDays: 5,
+            nextWaterRefreshAt: DateTime(2026, 12, 9),
+          ),
+          Propagation(
+            id: 2,
+            name: 'Spider Runner',
+            medium: PropagationMedium.sphagnumMoss,
+            stage: PropagationStage.rooted,
+            startedAt: DateTime(2026, 11, 15),
+          ),
+        ],
+        now: fixedMorning,
+      );
+      expect(propActive.activeCount, 2);
+      expect(propActive.waterRefreshDueCount, 1);
+      expect(propActive.rootedCount, 1);
+      expect(propActive.badgeLabel, '1 refresh due');
+      expect(propActive.subtitle, 'Refresh water: Monstera Node');
+
+      final spotlightDue = SpotlightPlantWidgetSnapshot.fromCollection(
+        dueTasks: [
+          makeTask(
+            nickname: 'Calathea Makoyana',
+            taskType: CareTaskType.water,
+            nextDueAt: DateTime(2026, 12, 10),
+          ),
+        ],
+        plants: const [],
+        now: fixedMorning,
+      );
+      expect(spotlightDue.plantName, 'Calathea Makoyana');
+      expect(spotlightDue.countdownLabel, 'Due today · Water');
+      expect(spotlightDue.route, '/plants/1');
+
+      final daylight = DaylightWidgetSnapshot.fromContext(
+        weather: TodayWeatherContext(
+          temperatureC: 24,
+          humidityPercent: 68,
+          sunrise: DateTime(2026, 12, 10, 6, 15),
+          sunset: DateTime(2026, 12, 10, 17, 45),
+        ),
+        rhythm: SeasonalRhythm.monsoonWinter,
+      );
+      expect(daylight.daylightWindow, '06:15 – 17:45 Daylight');
+      expect(daylight.weatherLine, '24°C · 68% humidity');
+      expect(daylight.rhythmLabel, 'Monsoon–Winter');
+    });
   });
 
   group('HomeWidgetService MethodChannel bridge', () {
@@ -182,7 +247,7 @@ void main() {
       WidgetTester tester,
     ) async {
       final db = createMemoryDb();
-      final synced = <HomeWidgetSnapshot>[];
+      final synced = <HomeWidgetBundleSnapshot>[];
       final fakeService = _RecordingHomeWidgetService(synced);
 
       try {
@@ -207,10 +272,13 @@ void main() {
 
         expect(synced, isNotEmpty);
         final latest = synced.last;
-        expect(latest.dueCount, 3);
-        expect(latest.completedTodayCount, 2);
-        expect(latest.totalTodayCount, 5);
-        expect(latest.headline, '3 plants need care');
+        expect(latest.dueToday.dueCount, 3);
+        expect(latest.dueToday.completedTodayCount, 2);
+        expect(latest.dueToday.totalTodayCount, 5);
+        expect(latest.dueToday.headline, '3 plants need care');
+        expect(latest.propagation.activeCount, greaterThan(0));
+        expect(latest.spotlight.plantId, isNotNull);
+        expect(latest.daylight.daylightWindow, contains('Daylight'));
       } finally {
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pump();
@@ -218,22 +286,42 @@ void main() {
       }
     });
 
-    test('Android manifest, Kotlin provider, and light/dark widget XML assets exist', () {
+    test('Android manifest, Kotlin providers, and light/dark XML assets exist for all 6 widgets', () {
       final manifest = File(
         'android/app/src/main/AndroidManifest.xml',
       ).readAsStringSync();
-      expect(manifest, contains('LeafiaDueTodayWidgetProvider'));
-      expect(manifest, contains('android.appwidget.action.APPWIDGET_UPDATE'));
-      expect(manifest, contains('@xml/leafia_due_today_widget_info'));
+      for (final receiver in const [
+        'LeafiaDueTodayWidgetProvider',
+        'LeafiaPropagationWidgetProvider',
+        'LeafiaSpotlightPlantWidgetProvider',
+        'LeafiaCompactDueWidgetProvider',
+        'LeafiaQuickToolsWidgetProvider',
+        'LeafiaDaylightWidgetProvider',
+      ]) {
+        expect(manifest, contains(receiver), reason: 'Missing $receiver');
+      }
 
       for (final path in const [
         'android/app/src/main/kotlin/com/leafia/leafia/LeafiaDueTodayWidgetProvider.kt',
+        'android/app/src/main/kotlin/com/leafia/leafia/LeafiaAdditionalWidgetProviders.kt',
         'android/app/src/main/res/layout/widget_due_today.xml',
+        'android/app/src/main/res/layout/widget_propagation_pulse.xml',
+        'android/app/src/main/res/layout/widget_spotlight_plant.xml',
+        'android/app/src/main/res/layout/widget_compact_due.xml',
+        'android/app/src/main/res/layout/widget_quick_tools.xml',
+        'android/app/src/main/res/layout/widget_daylight_strip.xml',
         'android/app/src/main/res/xml/leafia_due_today_widget_info.xml',
+        'android/app/src/main/res/xml/leafia_propagation_widget_info.xml',
+        'android/app/src/main/res/xml/leafia_spotlight_widget_info.xml',
+        'android/app/src/main/res/xml/leafia_compact_due_widget_info.xml',
+        'android/app/src/main/res/xml/leafia_quick_tools_widget_info.xml',
+        'android/app/src/main/res/xml/leafia_daylight_widget_info.xml',
         'android/app/src/main/res/values/widget_colors.xml',
         'android/app/src/main/res/values-night/widget_colors.xml',
         'android/app/src/main/res/drawable/widget_due_today_bg.xml',
         'android/app/src/main/res/drawable/widget_due_today_badge_bg.xml',
+        'android/app/src/main/res/drawable/widget_sage_badge_bg.xml',
+        'android/app/src/main/res/drawable/widget_tool_pill_bg.xml',
       ]) {
         expect(File(path).existsSync(), isTrue, reason: 'Missing $path');
       }
@@ -245,11 +333,11 @@ class _RecordingHomeWidgetService extends HomeWidgetService {
   _RecordingHomeWidgetService(this.recorded)
     : super(forceSupportedForTest: true);
 
-  final List<HomeWidgetSnapshot> recorded;
+  final List<HomeWidgetBundleSnapshot> recorded;
 
   @override
-  Future<bool> syncDueTodayWidget(HomeWidgetSnapshot snapshot) async {
-    recorded.add(snapshot);
+  Future<bool> syncAllHomeWidgets(HomeWidgetBundleSnapshot bundle) async {
+    recorded.add(bundle);
     return true;
   }
 

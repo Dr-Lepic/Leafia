@@ -1,10 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="leafia_widget_bg">#1C221F</color>
+    <color name="leafia_widget_surface">#252D29</color>
     <color name="leafia_widget_border">#3E4D45</color>
     <color name="leafia_widget_ink">#F2F1EC</color>
     <color name="leafia_widget_muted">#A8B3AC</color>
     <color name="leafia_widget_forest">#68B48B</color>
+    <color name="leafia_widget_sage_bg">#213B2E</color>
+    <color name="leafia_widget_sage_ink">#D5EFE0</color>
     <color name="leafia_widget_badge_bg">#19364A</color>
     <color name="leafia_widget_badge_ink">#D0ECFC</color>
+    <color name="leafia_widget_terracotta">#E08A6E</color>
+    <color name="leafia_widget_amber">#F0AC42</color>
 </resources>

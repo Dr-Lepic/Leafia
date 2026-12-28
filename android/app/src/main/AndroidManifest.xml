@@ -59,6 +59,61 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/leafia_due_today_widget_info" />
         </receiver>
+        <receiver
+            android:name=".LeafiaPropagationWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_propagation_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/leafia_propagation_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".LeafiaSpotlightPlantWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_spotlight_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/leafia_spotlight_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".LeafiaCompactDueWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_compact_due_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/leafia_compact_due_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".LeafiaQuickToolsWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_quick_tools_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/leafia_quick_tools_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".LeafiaDaylightWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_daylight_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/leafia_daylight_widget_info" />
+        </receiver>
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and
