@@ -47,184 +47,195 @@ class _CompletedTodayAccordionState extends State<CompletedTodayAccordion> {
       return const SizedBox.shrink();
     }
 
+    final palette = context.leafia;
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final duration = disableAnimations
+        ? Duration.zero
+        : LeafiaMotion.accordionToggleDuration;
+
     return Container(
       decoration: BoxDecoration(
-        color: LeafiaColors.surfaceCard,
+        color: palette.surfaceCard,
         borderRadius: LeafiaRadii.borderLg,
-        border: Border.all(color: LeafiaColors.outlineSubtle),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0A1B1C19),
-            blurRadius: 10,
-            spreadRadius: -2,
-            offset: Offset(0, 2),
-          ),
-        ],
+        border: Border.all(color: palette.outlineSubtle),
+        boxShadow: palette.subtleShadow,
       ),
       clipBehavior: Clip.antiAlias,
-      child: Column(
-        children: [
-          InkWell(
-            onTap: () => setState(() => _isExpanded = !_isExpanded),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: LeafiaSpacing.gutterLg,
-                vertical: LeafiaSpacing.gutterMd,
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(
+          children: [
+            InkWell(
+              onTap: () => setState(() => _isExpanded = !_isExpanded),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: LeafiaSpacing.gutterLg,
+                    vertical: LeafiaSpacing.gutterMd,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Icon(
-                              Icons.check_circle_rounded,
-                              size: 18,
-                              color: LeafiaColors.successLeaf,
-                            ),
-                            const SizedBox(width: LeafiaSpacing.gutterSm),
-                            Text(
-                              'Completed Today (${widget.items.length})',
-                              style: LeafiaTypography.tabular(
-                                LeafiaTypography.labelLg,
-                              ),
-                            ),
-                          ],
-                        ),
-                        if (!_isExpanded) ...[
-                          const SizedBox(height: LeafiaSpacing.gutterXs),
-                          Wrap(
-                            spacing: LeafiaSpacing.gutterMd,
-                            runSpacing: LeafiaSpacing.gutterXs,
-                            children: widget.items.take(3).map((item) {
-                              return Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Icon(
-                                    Icons.check_rounded,
-                                    size: 14,
-                                    color: LeafiaColors.successLeaf,
-                                  ),
-                                  const SizedBox(width: LeafiaSpacing.gutterXs),
-                                  Text(
-                                    item.plant.nickname,
-                                    style: LeafiaTypography.bodySm,
-                                  ),
-                                ],
-                              );
-                            }).toList(),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                  AnimatedRotation(
-                    turns: _isExpanded ? 0.5 : 0.0,
-                    duration: LeafiaMotion.accordionToggleDuration,
-                    curve: LeafiaMotion.accordionToggleCurve,
-                    child: const Icon(
-                      Icons.expand_more_rounded,
-                      color: LeafiaColors.textMuted,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          AnimatedSize(
-            duration: LeafiaMotion.accordionToggleDuration,
-            curve: LeafiaMotion.accordionToggleCurve,
-            alignment: Alignment.topCenter,
-            child: _isExpanded
-                ? Container(
-                    decoration: const BoxDecoration(
-                      border: Border(
-                        top: BorderSide(color: LeafiaColors.outlineSubtle),
-                      ),
-                    ),
-                    padding: const EdgeInsets.fromLTRB(
-                      LeafiaSpacing.gutterLg,
-                      LeafiaSpacing.gutterSm,
-                      LeafiaSpacing.gutterLg,
-                      LeafiaSpacing.gutterMd,
-                    ),
-                    child: Column(
-                      children: widget.items.map((item) {
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: LeafiaSpacing.gutterXs,
-                          ),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 36,
-                                height: 36,
-                                decoration: BoxDecoration(
-                                  color: LeafiaColors.sageTint,
-                                  borderRadius: LeafiaRadii.borderSm,
-                                ),
-                                child: const Icon(
-                                  Icons.local_florist_rounded,
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.check_circle_rounded,
                                   size: 18,
-                                  color: LeafiaColors.forestGreen,
+                                  color: palette.successLeaf,
                                 ),
-                              ),
-                              const SizedBox(width: LeafiaSpacing.gutterSm),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      item.plant.nickname,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: LeafiaTypography.labelSm.copyWith(
-                                        color: LeafiaColors.onSurfaceCard,
+                                const SizedBox(width: LeafiaSpacing.gutterSm),
+                                Text(
+                                  'Completed Today (${widget.items.length})',
+                                  style: LeafiaTypography.tabular(
+                                    LeafiaTypography.labelLg,
+                                  ).copyWith(color: palette.onSurfaceCard),
+                                ),
+                              ],
+                            ),
+                            if (!_isExpanded) ...[
+                              const SizedBox(height: LeafiaSpacing.gutterXs),
+                              Wrap(
+                                spacing: LeafiaSpacing.gutterMd,
+                                runSpacing: LeafiaSpacing.gutterXs,
+                                children: widget.items.take(3).map((item) {
+                                  return Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.check_rounded,
+                                        size: 14,
+                                        color: palette.successLeaf,
                                       ),
-                                    ),
-                                    Text(
-                                      '${item.space.name} • ${_pastTenseAction(item.log.taskType)} ${_formatTime12h(item.log.loggedAt)}',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: LeafiaTypography.tabular(
-                                        LeafiaTypography.bodySm,
+                                      const SizedBox(
+                                        width: LeafiaSpacing.gutterXs,
                                       ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              TextButton(
-                                onPressed: () => widget.onUndoItem(item),
-                                style: TextButton.styleFrom(
-                                  foregroundColor: LeafiaColors.forestGreen,
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: LeafiaSpacing.gutterSm,
-                                  ),
-                                  minimumSize: const Size(48, 36),
-                                ),
-                                child: Text(
-                                  'Undo',
-                                  style: LeafiaTypography.labelSm.copyWith(
-                                    color: LeafiaColors.forestGreen,
-                                  ),
-                                ),
-                              ),
-                              const Icon(
-                                Icons.check_circle_rounded,
-                                size: 18,
-                                color: LeafiaColors.successLeaf,
+                                      Text(
+                                        item.plant.nickname,
+                                        style: LeafiaTypography.bodySm.copyWith(
+                                          color: palette.textMuted,
+                                        ),
+                                      ),
+                                    ],
+                                  );
+                                }).toList(),
                               ),
                             ],
-                          ),
-                        );
-                      }).toList(),
-                    ),
-                  )
-                : const SizedBox.shrink(),
-          ),
-        ],
+                          ],
+                        ),
+                      ),
+                      AnimatedRotation(
+                        turns: _isExpanded ? 0.5 : 0.0,
+                        duration: duration,
+                        curve: LeafiaMotion.accordionToggleCurve,
+                        child: Icon(
+                          Icons.expand_more_rounded,
+                          color: palette.textMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            AnimatedSize(
+              duration: duration,
+              curve: LeafiaMotion.accordionToggleCurve,
+              alignment: Alignment.topCenter,
+              child: _isExpanded
+                  ? Container(
+                      decoration: BoxDecoration(
+                        border: Border(
+                          top: BorderSide(color: palette.outlineSubtle),
+                        ),
+                      ),
+                      padding: const EdgeInsets.fromLTRB(
+                        LeafiaSpacing.gutterLg,
+                        LeafiaSpacing.gutterSm,
+                        LeafiaSpacing.gutterLg,
+                        LeafiaSpacing.gutterMd,
+                      ),
+                      child: Column(
+                        children: widget.items.map((item) {
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: LeafiaSpacing.gutterXs,
+                            ),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 36,
+                                  height: 36,
+                                  decoration: BoxDecoration(
+                                    color: palette.sageTint,
+                                    borderRadius: LeafiaRadii.borderSm,
+                                  ),
+                                  child: Icon(
+                                    Icons.local_florist_rounded,
+                                    size: 18,
+                                    color: palette.forestGreen,
+                                  ),
+                                ),
+                                const SizedBox(width: LeafiaSpacing.gutterSm),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        item.plant.nickname,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: LeafiaTypography.labelSm
+                                            .copyWith(
+                                              color: palette.onSurfaceCard,
+                                            ),
+                                      ),
+                                      Text(
+                                        '${item.space.name} • ${_pastTenseAction(item.log.taskType)} ${_formatTime12h(item.log.loggedAt)}',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: LeafiaTypography.tabular(
+                                          LeafiaTypography.bodySm,
+                                        ).copyWith(color: palette.textMuted),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                TextButton(
+                                  onPressed: () => widget.onUndoItem(item),
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: palette.forestGreen,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: LeafiaSpacing.gutterSm,
+                                    ),
+                                    minimumSize: const Size(48, 48),
+                                  ),
+                                  child: Text(
+                                    'Undo',
+                                    style: LeafiaTypography.labelSm.copyWith(
+                                      color: palette.forestGreen,
+                                    ),
+                                  ),
+                                ),
+                                Icon(
+                                  Icons.check_circle_rounded,
+                                  size: 18,
+                                  color: palette.successLeaf,
+                                ),
+                              ],
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                    )
+                  : const SizedBox.shrink(),
+            ),
+          ],
+        ),
       ),
     );
   }

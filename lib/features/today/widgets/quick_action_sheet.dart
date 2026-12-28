@@ -7,9 +7,12 @@ import 'package:leafia/data/db/enums.dart';
 import 'package:leafia/data/providers/database_providers.dart';
 import 'package:leafia/data/seed/demo_seed.dart';
 import 'package:leafia/features/plants/widgets/add_edit_plant_sheet.dart';
+import 'package:leafia/features/propagate/widgets/add_edit_cutting_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Quick action bottom sheet opened from the Today Dashboard `+` button.
+///
+/// Focused on 4 core quick-capture actions to stay within working-memory limits.
 class QuickActionSheet extends ConsumerStatefulWidget {
   const QuickActionSheet({super.key});
 
@@ -52,7 +55,6 @@ class _QuickActionSheetState extends ConsumerState<QuickActionSheet> {
             ),
             action: SnackBarAction(
               label: 'Undo',
-              textColor: LeafiaColors.sageTint,
               onPressed: () {
                 careDao.undoCompletedLogById(logId, now: now);
               },
@@ -68,6 +70,7 @@ class _QuickActionSheetState extends ConsumerState<QuickActionSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.leafia;
     final plants = ref.watch(plantsStreamProvider).asData?.value ?? const [];
     final activePlantId =
         _selectedPlantId != null && plants.any((p) => p.id == _selectedPlantId)
@@ -92,18 +95,23 @@ class _QuickActionSheetState extends ConsumerState<QuickActionSheet> {
                 width: 36,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: LeafiaColors.outlineSubtle,
+                  color: palette.outlineSubtle,
                   borderRadius: LeafiaRadii.borderFull,
                 ),
               ),
             ),
             const SizedBox(height: LeafiaSpacing.gutterLg),
-            const Text('Quick Actions', style: LeafiaTypography.headlineMd),
+            Text(
+              'Quick Actions',
+              style: LeafiaTypography.headlineMd.copyWith(
+                color: palette.onSurfaceCard,
+              ),
+            ),
             const SizedBox(height: LeafiaSpacing.gutterMd),
             _QuickSheetTile(
               icon: Icons.local_florist_rounded,
-              iconBg: LeafiaColors.sageTint,
-              iconColor: LeafiaColors.forestGreen,
+              iconBg: palette.sageTint,
+              iconColor: palette.forestGreen,
               title: 'Add Plant',
               subtitle: 'Add a new houseplant to your collection',
               onTap: () {
@@ -115,21 +123,22 @@ class _QuickActionSheetState extends ConsumerState<QuickActionSheet> {
             const SizedBox(height: LeafiaSpacing.gutterSm),
             _QuickSheetTile(
               icon: Icons.content_cut_rounded,
-              iconBg: LeafiaColors.waterTint,
-              iconColor: LeafiaColors.onWaterTint,
+              iconBg: palette.waterTint,
+              iconColor: palette.onWaterTint,
               title: 'Add Cutting',
-              subtitle: 'Track a new propagation cutting',
+              subtitle: 'Track a new propagation cutting right away',
               onTap: () {
+                final hostContext = Navigator.of(context).context;
                 Navigator.of(context).pop();
-                context.go('/propagate');
+                showAddEditCuttingSheet(hostContext);
               },
             ),
             if (plants.isNotEmpty) ...[
               const SizedBox(height: LeafiaSpacing.gutterSm),
               _QuickSheetTile(
                 icon: Icons.water_drop_rounded,
-                iconBg: LeafiaColors.terracottaTint,
-                iconColor: LeafiaColors.onTerracottaTint,
+                iconBg: palette.terracottaTint,
+                iconColor: palette.onTerracottaTint,
                 title: 'Log Ad-hoc Care',
                 subtitle: 'Choose a plant and care task to log',
                 trailingIcon: _showAdHocPicker
@@ -148,18 +157,24 @@ class _QuickActionSheetState extends ConsumerState<QuickActionSheet> {
                   key: const ValueKey('adhoc-care-picker'),
                   padding: const EdgeInsets.all(LeafiaSpacing.gutterMd),
                   decoration: BoxDecoration(
-                    color: LeafiaColors.surfaceCard,
+                    color: palette.surfaceCard,
                     borderRadius: LeafiaRadii.borderLg,
-                    border: Border.all(color: LeafiaColors.sageBorder),
+                    border: Border.all(color: palette.sageBorder),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Plant', style: LeafiaTypography.labelSm),
+                      Text(
+                        'Plant',
+                        style: LeafiaTypography.labelSm.copyWith(
+                          color: palette.textMuted,
+                        ),
+                      ),
                       const SizedBox(height: LeafiaSpacing.gutterXs),
                       DropdownButtonFormField<int>(
                         key: const ValueKey('adhoc-plant-dropdown'),
                         initialValue: activePlantId,
+                        dropdownColor: palette.surfaceCard,
                         items: plants
                             .map(
                               (plant) => DropdownMenuItem<int>(
@@ -179,7 +194,12 @@ class _QuickActionSheetState extends ConsumerState<QuickActionSheet> {
                         },
                       ),
                       const SizedBox(height: LeafiaSpacing.gutterMd),
-                      const Text('Care Task', style: LeafiaTypography.labelSm),
+                      Text(
+                        'Care Task',
+                        style: LeafiaTypography.labelSm.copyWith(
+                          color: palette.textMuted,
+                        ),
+                      ),
                       const SizedBox(height: LeafiaSpacing.gutterXs),
                       Wrap(
                         spacing: LeafiaSpacing.gutterSm,
@@ -189,17 +209,17 @@ class _QuickActionSheetState extends ConsumerState<QuickActionSheet> {
                           return ChoiceChip(
                             label: Text(type.displayName),
                             selected: selected,
-                            selectedColor: LeafiaColors.sageTint,
-                            backgroundColor: LeafiaColors.surfaceSubtle,
+                            selectedColor: palette.sageTint,
+                            backgroundColor: palette.surfaceSubtle,
                             side: BorderSide(
                               color: selected
-                                  ? LeafiaColors.forestGreen
-                                  : LeafiaColors.outlineSubtle,
+                                  ? palette.forestGreen
+                                  : palette.outlineSubtle,
                             ),
                             labelStyle: LeafiaTypography.labelSm.copyWith(
                               color: selected
-                                  ? LeafiaColors.onSageTint
-                                  : LeafiaColors.onSurfaceSubtle,
+                                  ? palette.onSageTint
+                                  : palette.onSurfaceSubtle,
                             ),
                             showCheckmark: false,
                             onSelected: (_) {
@@ -213,9 +233,9 @@ class _QuickActionSheetState extends ConsumerState<QuickActionSheet> {
                         key: const ValueKey('adhoc-care-submit'),
                         label: 'Log ${_selectedTaskType.displayName}',
                         icon: Icons.check_rounded,
-                        backgroundColor: LeafiaColors.forestGreen,
-                        foregroundColor: LeafiaColors.onForestGreen,
-                        lipColor: LeafiaColors.forestGreenLip,
+                        backgroundColor: palette.forestGreen,
+                        foregroundColor: palette.onForestGreen,
+                        lipColor: palette.forestGreenLip,
                         expand: true,
                         onPressed:
                             _loggingAdHoc ? null : () => _submitAdHocCare(plants),
@@ -228,8 +248,8 @@ class _QuickActionSheetState extends ConsumerState<QuickActionSheet> {
               const SizedBox(height: LeafiaSpacing.gutterSm),
               _QuickSheetTile(
                 icon: Icons.auto_awesome_rounded,
-                iconBg: LeafiaColors.sageTint,
-                iconColor: LeafiaColors.forestGreen,
+                iconBg: palette.sageTint,
+                iconColor: palette.forestGreen,
                 title: 'Load Sample Garden',
                 subtitle: 'Add starter spaces, plants, and care tasks',
                 onTap: () async {
@@ -244,63 +264,15 @@ class _QuickActionSheetState extends ConsumerState<QuickActionSheet> {
             ],
             const SizedBox(height: LeafiaSpacing.gutterSm),
             _QuickSheetTile(
-              icon: Icons.center_focus_weak_rounded,
-              iconBg: LeafiaColors.sageTint,
-              iconColor: LeafiaColors.forestGreen,
-              title: 'Identify Plant',
-              subtitle: 'Scan a leaf photo or match visually offline',
-              onTap: () {
-                Navigator.of(context).pop();
-                context.push('/tools/identify');
-              },
-            ),
-            const SizedBox(height: LeafiaSpacing.gutterSm),
-            _QuickSheetTile(
-              key: const ValueKey('quick-action-sick-plant-doctor'),
-              icon: Icons.healing_rounded,
-              iconBg: LeafiaColors.terracottaTint,
-              iconColor: LeafiaColors.terracottaDeep,
-              title: 'Sick Plant Doctor',
-              subtitle: 'Diagnose leaf issues, pests & start treatment',
-              onTap: () {
-                Navigator.of(context).pop();
-                context.push('/tools/doctor');
-              },
-            ),
-            const SizedBox(height: LeafiaSpacing.gutterSm),
-            _QuickSheetTile(
-              icon: Icons.wb_sunny_rounded,
-              iconBg: LeafiaColors.terracottaTint,
-              iconColor: LeafiaColors.terracottaDeep,
-              title: 'Light Meter',
-              subtitle: 'Measure window Lux & match thriving plants',
-              onTap: () {
-                Navigator.of(context).pop();
-                context.push('/tools/light-meter');
-              },
-            ),
-            const SizedBox(height: LeafiaSpacing.gutterSm),
-            _QuickSheetTile(
+              key: const ValueKey('quick-action-tools-hub'),
               icon: Icons.auto_fix_high_rounded,
-              iconBg: LeafiaColors.sageTint,
-              iconColor: LeafiaColors.forestGreen,
-              title: 'Botanical Tools Hub',
-              subtitle: 'Light meter, encyclopedia & smart plant tools',
+              iconBg: palette.sageTint,
+              iconColor: palette.forestGreen,
+              title: 'Botanical Tools & Lens',
+              subtitle: 'Identify, Plant Doctor, Light Meter & Encyclopedia',
               onTap: () {
                 Navigator.of(context).pop();
                 context.push('/tools');
-              },
-            ),
-            const SizedBox(height: LeafiaSpacing.gutterSm),
-            _QuickSheetTile(
-              icon: Icons.menu_book_rounded,
-              iconBg: LeafiaColors.sageTint,
-              iconColor: LeafiaColors.forestGreen,
-              title: 'Plant Encyclopedia',
-              subtitle: 'Explore species care, toxicity & side-by-side compare',
-              onTap: () {
-                Navigator.of(context).pop();
-                context.push('/explore');
               },
             ),
           ],
@@ -332,8 +304,9 @@ class _QuickSheetTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.leafia;
     return Material(
-      color: LeafiaColors.surfaceCard,
+      color: palette.surfaceCard,
       borderRadius: LeafiaRadii.borderLg,
       child: InkWell(
         onTap: onTap,
@@ -342,7 +315,7 @@ class _QuickSheetTile extends StatelessWidget {
           padding: const EdgeInsets.all(LeafiaSpacing.gutterMd),
           decoration: BoxDecoration(
             borderRadius: LeafiaRadii.borderLg,
-            border: Border.all(color: LeafiaColors.outlineSubtle),
+            border: Border.all(color: palette.outlineSubtle),
           ),
           child: Row(
             children: [
@@ -360,14 +333,24 @@ class _QuickSheetTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: LeafiaTypography.titleMd),
-                    Text(subtitle, style: LeafiaTypography.bodySm),
+                    Text(
+                      title,
+                      style: LeafiaTypography.titleMd.copyWith(
+                        color: palette.onSurfaceCard,
+                      ),
+                    ),
+                    Text(
+                      subtitle,
+                      style: LeafiaTypography.bodySm.copyWith(
+                        color: palette.textMuted,
+                      ),
+                    ),
                   ],
                 ),
               ),
               Icon(
                 trailingIcon,
-                color: LeafiaColors.textMuted,
+                color: palette.textMuted,
               ),
             ],
           ),

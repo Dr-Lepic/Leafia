@@ -45,7 +45,8 @@ String formatTodayMetaLine(DateTime now, TodayWeatherContext weather) {
 }
 
 /// Top header for the Today Dashboard: weather/date + floating daylight arc,
-/// dynamic greeting, circular progress pill, and quick-add `+` button.
+/// dynamic greeting, circular progress pill, optional settings shortcut, and
+/// quick-add `+` button.
 class TodayHeader extends StatelessWidget {
   const TodayHeader({
     super.key,
@@ -54,6 +55,8 @@ class TodayHeader extends StatelessWidget {
     required this.completedCount,
     required this.totalCount,
     required this.onQuickAddPressed,
+    this.onSettingsPressed,
+    this.seasonalBadgeLabel,
   });
 
   final DateTime now;
@@ -61,9 +64,12 @@ class TodayHeader extends StatelessWidget {
   final int completedCount;
   final int totalCount;
   final VoidCallback onQuickAddPressed;
+  final VoidCallback? onSettingsPressed;
+  final String? seasonalBadgeLabel;
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.leafia;
     final progress = totalCount <= 0
         ? 0.0
         : (completedCount / totalCount).clamp(0.0, 1.0);
@@ -72,38 +78,64 @@ class TodayHeader extends StatelessWidget {
       3.0,
     );
 
-    final quickAddButton = Semantics(
-      button: true,
-      label: 'Quick add',
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onQuickAddPressed,
-          customBorder: const CircleBorder(),
-          child: SizedBox(
-            width: 48,
-            height: 48,
-            child: Center(
-              child: Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: LeafiaColors.surfaceCard,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: LeafiaColors.outlineSubtle),
-                  boxShadow: LeafiaShadows.pill,
-                ),
-                child: const Icon(
-                  Icons.add,
-                  color: LeafiaColors.forestGreen,
-                  size: 22,
+    Widget buildCircleAction({
+      Key? key,
+      required String label,
+      required IconData icon,
+      required VoidCallback onTap,
+    }) {
+      return Semantics(
+        button: true,
+        label: label,
+        child: Tooltip(
+          message: label,
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              key: key,
+              onTap: onTap,
+              customBorder: const CircleBorder(),
+              child: SizedBox(
+                width: 48,
+                height: 48,
+                child: Center(
+                  child: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: palette.surfaceCard,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: palette.outlineSubtle),
+                      boxShadow: palette.pillShadow,
+                    ),
+                    child: Icon(
+                      icon,
+                      color: palette.forestGreen,
+                      size: 21,
+                    ),
+                  ),
                 ),
               ),
             ),
           ),
         ),
-      ),
+      );
+    }
+
+    final quickAddButton = buildCircleAction(
+      label: 'Quick add',
+      icon: Icons.add,
+      onTap: onQuickAddPressed,
     );
+
+    final settingsButton = onSettingsPressed == null
+        ? null
+        : buildCircleAction(
+            key: const ValueKey('today-settings-button'),
+            label: 'Settings',
+            icon: Icons.settings_outlined,
+            onTap: onSettingsPressed!,
+          );
 
     final progressPill = _ProgressPill(
       progress: progress,
@@ -111,10 +143,42 @@ class TodayHeader extends StatelessWidget {
       totalCount: totalCount,
     );
 
+    final seasonalPill = seasonalBadgeLabel == null
+        ? null
+        : Container(
+            key: const ValueKey('today-seasonal-badge'),
+            padding: const EdgeInsets.symmetric(
+              horizontal: LeafiaSpacing.gutterSm,
+              vertical: LeafiaSpacing.gutterXs,
+            ),
+            decoration: BoxDecoration(
+              color: palette.sageTint,
+              borderRadius: LeafiaRadii.borderFull,
+              border: Border.all(color: palette.sageBorder),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.eco_outlined,
+                  size: 13,
+                  color: palette.onSageTint,
+                ),
+                const SizedBox(width: LeafiaSpacing.gutterXs),
+                Text(
+                  seasonalBadgeLabel!,
+                  style: LeafiaTypography.tabular(
+                    LeafiaTypography.labelSm,
+                  ).copyWith(color: palette.onSageTint),
+                ),
+              ],
+            ),
+          );
+
     return LayoutBuilder(
       builder: (context, constraints) {
         final isCompactHeader =
-            constraints.maxWidth < 380 || textScale > 1.15;
+            constraints.maxWidth < 400 || textScale > 1.15;
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -131,10 +195,10 @@ class TodayHeader extends StatelessWidget {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.wb_sunny_rounded,
                         size: 15,
-                        color: LeafiaColors.sunAmber,
+                        color: palette.sunAmber,
                       ),
                       const SizedBox(width: LeafiaSpacing.gutterXs),
                       Flexible(
@@ -144,7 +208,7 @@ class TodayHeader extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: LeafiaTypography.tabular(
                             LeafiaTypography.labelSm,
-                          ),
+                          ).copyWith(color: palette.textMuted),
                         ),
                       ),
                     ],
@@ -158,7 +222,7 @@ class TodayHeader extends StatelessWidget {
               ),
             ),
             const SizedBox(height: LeafiaSpacing.gutterSm),
-            // Row 2: Greeting + Circular Progress Pill + Quick-Add "+"
+            // Row 2: Greeting + Circular Progress Pill + Settings + Quick-Add "+"
             if (isCompactHeader) ...[
               Row(
                 children: [
@@ -167,16 +231,30 @@ class TodayHeader extends StatelessWidget {
                       greetingForHour(now.hour),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: LeafiaTypography.headlineLgMobile,
+                      style: LeafiaTypography.headlineLgMobile.copyWith(
+                        color: palette.onCanvas,
+                      ),
                     ),
                   ),
+                  if (settingsButton != null) ...[
+                    const SizedBox(width: LeafiaSpacing.gutterXs),
+                    settingsButton,
+                  ],
                   const SizedBox(width: LeafiaSpacing.gutterXs),
                   quickAddButton,
                 ],
               ),
               const SizedBox(height: LeafiaSpacing.gutterXs),
-              progressPill,
-            ] else
+              Wrap(
+                spacing: LeafiaSpacing.gutterSm,
+                runSpacing: LeafiaSpacing.gutterXs,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  progressPill,
+                  ?seasonalPill,
+                ],
+              ),
+            ] else ...[
               Row(
                 children: [
                   Expanded(
@@ -184,15 +262,26 @@ class TodayHeader extends StatelessWidget {
                       greetingForHour(now.hour),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: LeafiaTypography.headlineLgMobile,
+                      style: LeafiaTypography.headlineLgMobile.copyWith(
+                        color: palette.onCanvas,
+                      ),
                     ),
                   ),
                   const SizedBox(width: LeafiaSpacing.gutterSm),
                   progressPill,
+                  if (settingsButton != null) ...[
+                    const SizedBox(width: LeafiaSpacing.gutterXs),
+                    settingsButton,
+                  ],
                   const SizedBox(width: LeafiaSpacing.gutterXs),
                   quickAddButton,
                 ],
               ),
+              if (seasonalPill != null) ...[
+                const SizedBox(height: LeafiaSpacing.gutterXs),
+                seasonalPill,
+              ],
+            ],
           ],
         );
       },
@@ -213,16 +302,17 @@ class _ProgressPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.leafia;
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: LeafiaSpacing.gutterMd,
         vertical: LeafiaSpacing.gutterSm,
       ),
       decoration: BoxDecoration(
-        color: LeafiaColors.surfaceCard,
+        color: palette.surfaceCard,
         borderRadius: LeafiaRadii.borderFull,
-        border: Border.all(color: LeafiaColors.outlineSubtle),
-        boxShadow: LeafiaShadows.pill,
+        border: Border.all(color: palette.outlineSubtle),
+        boxShadow: palette.pillShadow,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -236,7 +326,11 @@ class _ProgressPill extends StatelessWidget {
             builder: (context, animatedValue, _) {
               return CustomPaint(
                 size: const Size(24, 24),
-                painter: _RingPainter(progress: animatedValue),
+                painter: _RingPainter(
+                  progress: animatedValue,
+                  trackColor: palette.waterTint,
+                  arcColor: palette.waterBlue,
+                ),
               );
             },
           ),
@@ -245,7 +339,7 @@ class _ProgressPill extends StatelessWidget {
             '$completedCount of $totalCount tasks done',
             style: LeafiaTypography.tabular(
               LeafiaTypography.labelSm,
-            ).copyWith(color: LeafiaColors.onSurfaceCard),
+            ).copyWith(color: palette.onSurfaceCard),
           ),
         ],
       ),
@@ -254,9 +348,15 @@ class _ProgressPill extends StatelessWidget {
 }
 
 class _RingPainter extends CustomPainter {
-  const _RingPainter({required this.progress});
+  const _RingPainter({
+    required this.progress,
+    required this.trackColor,
+    required this.arcColor,
+  });
 
   final double progress;
+  final Color trackColor;
+  final Color arcColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -265,7 +365,7 @@ class _RingPainter extends CustomPainter {
     final radius = (math.min(size.width, size.height) - strokeWidth) / 2;
 
     final trackPaint = Paint()
-      ..color = LeafiaColors.waterTint
+      ..color = trackColor
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth;
     canvas.drawCircle(center, radius, trackPaint);
@@ -273,7 +373,7 @@ class _RingPainter extends CustomPainter {
     final clamped = progress.clamp(0.0, 1.0);
     if (clamped > 0) {
       final arcPaint = Paint()
-        ..color = LeafiaColors.waterBlue
+        ..color = arcColor
         ..style = PaintingStyle.stroke
         ..strokeWidth = strokeWidth
         ..strokeCap = StrokeCap.round;
@@ -289,6 +389,8 @@ class _RingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _RingPainter oldDelegate) {
-    return oldDelegate.progress != progress;
+    return oldDelegate.progress != progress ||
+        oldDelegate.trackColor != trackColor ||
+        oldDelegate.arcColor != arcColor;
   }
 }

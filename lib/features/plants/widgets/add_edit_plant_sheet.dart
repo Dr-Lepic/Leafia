@@ -11,6 +11,7 @@ import 'package:leafia/data/db/daos/recipes_dao.dart';
 import 'package:leafia/data/db/enums.dart';
 import 'package:leafia/data/providers/database_providers.dart';
 import 'package:leafia/data/seed/plant_encyclopedia.dart';
+import 'package:leafia/features/plant_passport/widgets/plant_photo_box.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Opens the multi-section modal bottom sheet to create a new plant or edit
@@ -1212,39 +1213,14 @@ class _SheetPhotoPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final path = photoPath;
-    if (path == null || path.trim().isEmpty) {
-      return Container(
-        color: LeafiaColors.sageTint,
-        child: const Icon(
-          Icons.local_florist_rounded,
-          size: 32,
-          color: LeafiaColors.forestGreen,
-        ),
-      );
-    }
-
-    return FutureBuilder<File>(
-      future: photoService.resolveFile(path),
-      builder: (context, snapshot) {
-        final file = snapshot.data;
-        if (file != null && file.existsSync()) {
-          return Image.file(
-            file,
-            fit: BoxFit.cover,
-            width: 72,
-            height: 72,
-          );
-        }
-        return Container(
-          color: LeafiaColors.sageTint,
-          child: const Icon(
-            Icons.local_florist_rounded,
-            size: 32,
-            color: LeafiaColors.forestGreen,
-          ),
-        );
-      },
+    final palette = context.leafia;
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    return PlantPhotoBox(
+      photoPath: photoPath,
+      cacheWidth: (72 * dpr).round(),
+      fallbackColor: palette.sageTint,
+      fallbackIconColor: palette.forestGreen,
+      fallbackIconSize: 32,
     );
   }
 }

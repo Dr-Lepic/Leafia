@@ -14,8 +14,8 @@ class PlantPhotoBox extends ConsumerStatefulWidget {
     super.key,
     required this.photoPath,
     this.fit = BoxFit.cover,
-    this.fallbackColor = LeafiaColors.sageTint,
-    this.fallbackIconColor = LeafiaColors.forestGreen,
+    this.fallbackColor,
+    this.fallbackIconColor,
     this.fallbackIconSize = 36,
     this.fallbackLabel,
     this.cacheWidth,
@@ -23,8 +23,8 @@ class PlantPhotoBox extends ConsumerStatefulWidget {
 
   final String? photoPath;
   final BoxFit fit;
-  final Color fallbackColor;
-  final Color fallbackIconColor;
+  final Color? fallbackColor;
+  final Color? fallbackIconColor;
   final double fallbackIconSize;
   final String? fallbackLabel;
   final int? cacheWidth;
@@ -96,8 +96,11 @@ class _PlantPhotoBoxState extends ConsumerState<PlantPhotoBox> {
   }
 
   Widget _buildFallback() {
+    final palette = context.leafia;
+    final bgColor = widget.fallbackColor ?? palette.sageTint;
+    final iconColor = widget.fallbackIconColor ?? palette.forestGreen;
     return Container(
-      color: widget.fallbackColor,
+      color: bgColor,
       alignment: Alignment.center,
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -105,7 +108,7 @@ class _PlantPhotoBoxState extends ConsumerState<PlantPhotoBox> {
           Icon(
             Icons.local_florist_rounded,
             size: widget.fallbackIconSize,
-            color: widget.fallbackIconColor.withValues(alpha: 0.72),
+            color: iconColor.withValues(alpha: 0.72),
           ),
           if (widget.fallbackLabel != null) ...[
             const SizedBox(height: LeafiaSpacing.gutterXs),
@@ -117,9 +120,7 @@ class _PlantPhotoBoxState extends ConsumerState<PlantPhotoBox> {
                 widget.fallbackLabel!,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: LeafiaTypography.labelSm.copyWith(
-                  color: widget.fallbackIconColor,
-                ),
+                style: LeafiaTypography.labelSm.copyWith(color: iconColor),
               ),
             ),
           ],

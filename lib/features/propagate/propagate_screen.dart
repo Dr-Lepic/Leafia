@@ -109,10 +109,11 @@ class _PropagateScreenState extends ConsumerState<PropagateScreen> {
         .where((c) => c.stage == PropagationStage.rooted)
         .length;
 
+    final palette = context.leafia;
     final filteredCuttings = _applyFilter(activeCuttings, selectedFilter);
 
     return ColoredBox(
-      color: LeafiaColors.creamCanvas,
+      color: palette.canvas,
       child: SafeArea(
         bottom: false,
         child: CustomScrollView(
@@ -149,11 +150,11 @@ class _PropagateScreenState extends ConsumerState<PropagateScreen> {
               ),
             ),
             if (activeAsync.isLoading && !activeAsync.hasValue)
-              const SliverFillRemaining(
+              SliverFillRemaining(
                 hasScrollBody: false,
                 child: Center(
                   child: CircularProgressIndicator(
-                    color: LeafiaColors.forestGreen,
+                    color: palette.forestGreen,
                   ),
                 ),
               )
@@ -163,9 +164,33 @@ class _PropagateScreenState extends ConsumerState<PropagateScreen> {
                   horizontal: LeafiaSpacing.pageMargin,
                 ),
                 sliver: SliverToBoxAdapter(
-                  child: Text(
-                    'Unable to load cuttings: ${activeAsync.error}',
-                    style: LeafiaTypography.bodyMd,
+                  child: Container(
+                    padding: const EdgeInsets.all(LeafiaSpacing.gutterLg),
+                    decoration: BoxDecoration(
+                      color: palette.terracottaTint,
+                      borderRadius: LeafiaRadii.borderLg,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Could not load your cuttings right now. Please try again.',
+                          style: LeafiaTypography.bodyMd.copyWith(
+                            color: palette.onTerracottaTint,
+                          ),
+                        ),
+                        const SizedBox(height: LeafiaSpacing.gutterSm),
+                        TactileButton.subtle(
+                          label: 'Retry',
+                          icon: Icons.refresh_rounded,
+                          compact: true,
+                          onPressed: () {
+                            ref.invalidate(propagationsStreamProvider);
+                            ref.invalidate(allPropagationsStreamProvider);
+                          },
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               )
@@ -279,15 +304,18 @@ class _PropagateHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.leafia;
     final titleGroup = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Flexible(
+        Flexible(
           child: Text(
             'Propagation Station',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: LeafiaTypography.headlineLgMobile,
+            style: LeafiaTypography.headlineLgMobile.copyWith(
+              color: palette.onCanvas,
+            ),
           ),
         ),
         const SizedBox(width: LeafiaSpacing.gutterSm),
@@ -298,14 +326,14 @@ class _PropagateHeader extends StatelessWidget {
             vertical: LeafiaSpacing.gutterXs,
           ),
           decoration: BoxDecoration(
-            color: LeafiaColors.sageTint,
+            color: palette.sageTint,
             borderRadius: LeafiaRadii.borderFull,
           ),
           child: Text(
             '$activeCount Active',
             style: LeafiaTypography.tabular(
               LeafiaTypography.labelSm,
-            ).copyWith(color: LeafiaColors.onSageTint),
+            ).copyWith(color: palette.onSageTint),
           ),
         ),
       ],
@@ -325,9 +353,9 @@ class _PropagateHeader extends StatelessWidget {
             label: 'New Cutting',
             icon: Icons.add_rounded,
             compact: true,
-            backgroundColor: LeafiaColors.forestGreen,
-            foregroundColor: LeafiaColors.onForestGreen,
-            lipColor: LeafiaColors.forestGreenLip,
+            backgroundColor: palette.forestGreen,
+            foregroundColor: palette.onForestGreen,
+            lipColor: palette.forestGreenLip,
             onPressed: onAddCutting,
           ),
         ],
@@ -397,6 +425,7 @@ class _FilterPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.leafia;
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
     return Semantics(
       button: true,
@@ -424,22 +453,20 @@ class _FilterPill extends StatelessWidget {
                   vertical: LeafiaSpacing.gutterSm,
                 ),
                 decoration: BoxDecoration(
-                  color: selected
-                      ? LeafiaColors.forestGreen
-                      : LeafiaColors.surfaceCard,
+                  color: selected ? palette.forestGreen : palette.surfaceCard,
                   borderRadius: LeafiaRadii.borderFull,
                   border: selected
                       ? null
-                      : Border.all(color: LeafiaColors.outlineSubtle),
-                  boxShadow: selected ? const [] : LeafiaShadows.pill,
+                      : Border.all(color: palette.outlineSubtle),
+                  boxShadow: selected ? const [] : palette.pillShadow,
                 ),
                 child: Text(
                   label,
                   style: LeafiaTypography.tabular(LeafiaTypography.labelLg)
                       .copyWith(
                         color: selected
-                            ? LeafiaColors.onForestGreen
-                            : LeafiaColors.onSurfaceSubtle,
+                            ? palette.onForestGreen
+                            : palette.onSurfaceSubtle,
                       ),
                 ),
               ),
@@ -458,39 +485,42 @@ class _EmptyStationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.leafia;
     return Container(
       padding: const EdgeInsets.all(LeafiaSpacing.gutterXl),
       decoration: BoxDecoration(
-        color: LeafiaColors.surfaceCard,
+        color: palette.surfaceCard,
         borderRadius: LeafiaRadii.borderXl,
-        border: Border.all(color: LeafiaColors.sageBorder),
-        boxShadow: LeafiaShadows.card,
+        border: Border.all(color: palette.sageBorder),
+        boxShadow: palette.cardShadow,
       ),
       child: Column(
         children: [
           Container(
             width: 56,
             height: 56,
-            decoration: const BoxDecoration(
-              color: LeafiaColors.sageTint,
+            decoration: BoxDecoration(
+              color: palette.sageTint,
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.content_cut_rounded,
               size: 28,
-              color: LeafiaColors.forestGreen,
+              color: palette.forestGreen,
             ),
           ),
           const SizedBox(height: LeafiaSpacing.gutterMd),
-          const Text(
+          Text(
             'No active cuttings yet',
-            style: LeafiaTypography.headlineMd,
+            style: LeafiaTypography.headlineMd.copyWith(
+              color: palette.onSurfaceCard,
+            ),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: LeafiaSpacing.gutterXs),
-          const Text(
+          Text(
             'Track water tubes, moss boxes, and rooting milestones until your cuttings are ready to pot.',
-            style: LeafiaTypography.bodyMd,
+            style: LeafiaTypography.bodyMd.copyWith(color: palette.textMuted),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: LeafiaSpacing.gutterLg),
@@ -498,9 +528,9 @@ class _EmptyStationCard extends StatelessWidget {
             key: const ValueKey('start-cutting-empty-cta'),
             label: 'Start a Cutting',
             icon: Icons.add_rounded,
-            backgroundColor: LeafiaColors.forestGreen,
-            foregroundColor: LeafiaColors.onForestGreen,
-            lipColor: LeafiaColors.forestGreenLip,
+            backgroundColor: palette.forestGreen,
+            foregroundColor: palette.onForestGreen,
+            lipColor: palette.forestGreenLip,
             expand: true,
             onPressed: onStartCutting,
           ),
@@ -517,31 +547,34 @@ class _EmptyFilterCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.leafia;
     return Container(
       padding: const EdgeInsets.all(LeafiaSpacing.gutterXl),
       decoration: BoxDecoration(
-        color: LeafiaColors.surfaceCard,
+        color: palette.surfaceCard,
         borderRadius: LeafiaRadii.borderXl,
-        border: Border.all(color: LeafiaColors.outlineSubtle),
-        boxShadow: LeafiaShadows.card,
+        border: Border.all(color: palette.outlineSubtle),
+        boxShadow: palette.cardShadow,
       ),
       child: Column(
         children: [
-          const Icon(
+          Icon(
             Icons.filter_list_off_rounded,
             size: 32,
-            color: LeafiaColors.textMuted,
+            color: palette.textMuted,
           ),
           const SizedBox(height: LeafiaSpacing.gutterSm),
-          const Text(
+          Text(
             'No cuttings match this filter',
-            style: LeafiaTypography.titleMd,
+            style: LeafiaTypography.titleMd.copyWith(
+              color: palette.onSurfaceCard,
+            ),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: LeafiaSpacing.gutterXs),
-          const Text(
+          Text(
             'Switch back to All to view your active propagation station.',
-            style: LeafiaTypography.bodySm,
+            style: LeafiaTypography.bodySm.copyWith(color: palette.textMuted),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: LeafiaSpacing.gutterMd),
@@ -571,6 +604,7 @@ class _GraduatedCuttingsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.leafia;
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
     final duration = disableAnimations
         ? Duration.zero
@@ -578,10 +612,10 @@ class _GraduatedCuttingsSection extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: LeafiaColors.surfaceCard,
+        color: palette.surfaceCard,
         borderRadius: LeafiaRadii.borderLg,
-        border: Border.all(color: LeafiaColors.outlineSubtle),
-        boxShadow: LeafiaShadows.pill,
+        border: Border.all(color: palette.outlineSubtle),
+        boxShadow: palette.pillShadow,
       ),
       clipBehavior: Clip.antiAlias,
       child: Material(
@@ -600,10 +634,10 @@ class _GraduatedCuttingsSection extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.check_circle_rounded,
                       size: 18,
-                      color: LeafiaColors.successLeaf,
+                      color: palette.successLeaf,
                     ),
                     const SizedBox(width: LeafiaSpacing.gutterSm),
                     Expanded(
@@ -611,16 +645,16 @@ class _GraduatedCuttingsSection extends StatelessWidget {
                         'Graduated to My Plants (${cuttings.length})',
                         style: LeafiaTypography.tabular(
                           LeafiaTypography.labelLg,
-                        ),
+                        ).copyWith(color: palette.onSurfaceCard),
                       ),
                     ),
                     AnimatedRotation(
                       turns: isExpanded ? 0.5 : 0.0,
                       duration: duration,
                       curve: LeafiaMotion.accordionToggleCurve,
-                      child: const Icon(
+                      child: Icon(
                         Icons.expand_more_rounded,
-                        color: LeafiaColors.textMuted,
+                        color: palette.textMuted,
                       ),
                     ),
                   ],
@@ -634,9 +668,9 @@ class _GraduatedCuttingsSection extends StatelessWidget {
             alignment: Alignment.topCenter,
             child: isExpanded
                 ? Container(
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       border: Border(
-                        top: BorderSide(color: LeafiaColors.outlineSubtle),
+                        top: BorderSide(color: palette.outlineSubtle),
                       ),
                     ),
                     padding: const EdgeInsets.fromLTRB(
@@ -662,9 +696,8 @@ class _GraduatedCuttingsSection extends StatelessWidget {
                                     child: PlantPhotoBox(
                                       photoPath: cutting.photoPath,
                                       cacheWidth: 120,
-                                      fallbackColor: LeafiaColors.sageTint,
-                                      fallbackIconColor:
-                                          LeafiaColors.forestGreen,
+                                      fallbackColor: palette.sageTint,
+                                      fallbackIconColor: palette.forestGreen,
                                       fallbackIconSize: 20,
                                     ),
                                   ),
@@ -679,13 +712,18 @@ class _GraduatedCuttingsSection extends StatelessWidget {
                                         cutting.name,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: LeafiaTypography.labelLg,
+                                        style: LeafiaTypography.labelLg
+                                            .copyWith(
+                                              color: palette.onSurfaceCard,
+                                            ),
                                       ),
                                       Text(
                                         '${cutting.medium.displayName} • Potted',
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: LeafiaTypography.bodySm,
+                                        style: LeafiaTypography.bodySm.copyWith(
+                                          color: palette.textMuted,
+                                        ),
                                       ),
                                     ],
                                   ),
@@ -697,10 +735,10 @@ class _GraduatedCuttingsSection extends StatelessWidget {
                                     minHeight: 48,
                                   ),
                                   onPressed: () => onEditCutting(cutting),
-                                  icon: const Icon(
+                                  icon: Icon(
                                     Icons.edit_outlined,
                                     size: 18,
-                                    color: LeafiaColors.textMuted,
+                                    color: palette.textMuted,
                                   ),
                                 ),
                               ],
@@ -723,12 +761,13 @@ class _PropagationTipCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.leafia;
     return Container(
       padding: const EdgeInsets.all(LeafiaSpacing.gutterLg),
       decoration: BoxDecoration(
-        color: LeafiaColors.sageTint,
+        color: palette.sageTint,
         borderRadius: LeafiaRadii.borderLg,
-        border: Border.all(color: LeafiaColors.sageBorder),
+        border: Border.all(color: palette.sageBorder),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -736,14 +775,14 @@ class _PropagationTipCard extends StatelessWidget {
           Container(
             width: 36,
             height: 36,
-            decoration: const BoxDecoration(
-              color: LeafiaColors.surfaceCard,
+            decoration: BoxDecoration(
+              color: palette.surfaceCard,
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.tips_and_updates_outlined,
               size: 18,
-              color: LeafiaColors.forestGreen,
+              color: palette.forestGreen,
             ),
           ),
           const SizedBox(width: LeafiaSpacing.gutterMd),
@@ -754,14 +793,14 @@ class _PropagationTipCard extends StatelessWidget {
                 Text(
                   'Propagation Tip',
                   style: LeafiaTypography.labelLg.copyWith(
-                    color: LeafiaColors.onSageTint,
+                    color: palette.onSageTint,
                   ),
                 ),
                 const SizedBox(height: LeafiaSpacing.gutterXs),
                 Text(
                   'Refresh water cuttings every 5 days with room-temperature water and keep them in bright, indirect light until secondary roots reach 3–5 cm.',
                   style: LeafiaTypography.bodySm.copyWith(
-                    color: LeafiaColors.onSageTint,
+                    color: palette.onSageTint,
                   ),
                 ),
               ],

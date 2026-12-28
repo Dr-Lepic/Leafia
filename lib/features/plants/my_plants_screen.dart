@@ -87,6 +87,8 @@ class _MyPlantsScreenState extends ConsumerState<MyPlantsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.leafia;
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
     final summariesAsync = ref.watch(plantSummariesStreamProvider);
     final spacesAsync = ref.watch(spacesWithCountsStreamProvider);
     final selectedSpaceId = ref.watch(myPlantsSpaceFilterProvider);
@@ -123,11 +125,12 @@ class _MyPlantsScreenState extends ConsumerState<MyPlantsScreen> {
                     isSearchActive: _isSearchExpanded,
                     onToggleSearch: _toggleSearch,
                     onOpenTools: () => context.push('/tools'),
-                    onOpenEncyclopedia: () => context.push('/explore'),
                     onAddPlant: () => showAddEditPlantSheet(context),
                   ),
                   AnimatedSize(
-                    duration: LeafiaMotion.accordionToggleDuration,
+                    duration: disableAnimations
+                        ? Duration.zero
+                        : LeafiaMotion.accordionToggleDuration,
                     curve: LeafiaMotion.accordionToggleCurve,
                     alignment: Alignment.topCenter,
                     child: _isSearchExpanded
@@ -147,9 +150,9 @@ class _MyPlantsScreenState extends ConsumerState<MyPlantsScreen> {
                               decoration: InputDecoration(
                                 hintText:
                                     'Search by name, species, space, or soil mix...',
-                                prefixIcon: const Icon(
+                                prefixIcon: Icon(
                                   Icons.search_rounded,
-                                  color: LeafiaColors.forestGreen,
+                                  color: palette.forestGreen,
                                 ),
                                 suffixIcon: searchQuery.isNotEmpty
                                     ? IconButton(
@@ -192,11 +195,11 @@ class _MyPlantsScreenState extends ConsumerState<MyPlantsScreen> {
             ),
           ),
           if (summariesAsync.isLoading && !summariesAsync.hasValue)
-            const SliverFillRemaining(
+            SliverFillRemaining(
               hasScrollBody: false,
               child: Center(
                 child: CircularProgressIndicator(
-                  color: LeafiaColors.forestGreen,
+                  color: palette.forestGreen,
                 ),
               ),
             )
@@ -273,7 +276,7 @@ class _MyPlantsScreenState extends ConsumerState<MyPlantsScreen> {
               LeafiaSpacing.pageMargin,
               0,
               LeafiaSpacing.pageMargin,
-              LeafiaSpacing.section + 88,
+              LeafiaSpacing.section,
             ),
             sliver: SliverToBoxAdapter(
               child: WishlistSection(),
@@ -291,7 +294,6 @@ class _MyPlantsHeader extends StatelessWidget {
     required this.isSearchActive,
     required this.onToggleSearch,
     required this.onOpenTools,
-    required this.onOpenEncyclopedia,
     required this.onAddPlant,
   });
 
@@ -299,21 +301,23 @@ class _MyPlantsHeader extends StatelessWidget {
   final bool isSearchActive;
   final VoidCallback onToggleSearch;
   final VoidCallback onOpenTools;
-  final VoidCallback onOpenEncyclopedia;
   final VoidCallback onAddPlant;
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.leafia;
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
     final titleGroup = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Flexible(
+        Flexible(
           child: Text(
             'My Plants',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: LeafiaTypography.headlineLgMobile,
+            style: LeafiaTypography.headlineLgMobile.copyWith(
+              color: palette.onCanvas,
+            ),
           ),
         ),
         const SizedBox(width: LeafiaSpacing.gutterSm),
@@ -323,14 +327,14 @@ class _MyPlantsHeader extends StatelessWidget {
             vertical: LeafiaSpacing.gutterXs,
           ),
           decoration: BoxDecoration(
-            color: LeafiaColors.sageTint,
+            color: palette.sageTint,
             borderRadius: LeafiaRadii.borderFull,
           ),
           child: Text(
             '$totalCount Potted',
             style: LeafiaTypography.tabular(
               LeafiaTypography.labelSm,
-            ).copyWith(color: LeafiaColors.onSageTint),
+            ).copyWith(color: palette.onSageTint),
           ),
         ),
       ],
@@ -343,113 +347,44 @@ class _MyPlantsHeader extends StatelessWidget {
       children: [
         Semantics(
           button: true,
-          label: 'Botanical Tools',
-          child: Tooltip(
-            message: 'Botanical Tools & Lens',
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                key: const ValueKey('my-plants-tools-button'),
-                customBorder: const CircleBorder(),
-                onTap: onOpenTools,
-                child: SizedBox(
-                  width: 48,
-                  height: 48,
-                  child: Center(
-                    child: Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: LeafiaColors.sageTint,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: LeafiaColors.sageBorder),
-                        boxShadow: LeafiaShadows.pill,
-                      ),
-                      child: const Icon(
-                        Icons.center_focus_weak_rounded,
-                        size: 20,
-                        color: LeafiaColors.forestGreen,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-        Semantics(
-          button: true,
-          label: 'Plant Encyclopedia',
-          child: Tooltip(
-            message: 'Plant Encyclopedia',
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                key: const ValueKey('my-plants-explore-button'),
-                customBorder: const CircleBorder(),
-                onTap: onOpenEncyclopedia,
-                child: SizedBox(
-                  width: 48,
-                  height: 48,
-                  child: Center(
-                    child: Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: LeafiaColors.surfaceCard,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: LeafiaColors.outlineSubtle),
-                        boxShadow: LeafiaShadows.pill,
-                      ),
-                      child: const Icon(
-                        Icons.menu_book_rounded,
-                        size: 20,
-                        color: LeafiaColors.forestGreen,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-        Semantics(
-          button: true,
           label: 'Search plants',
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              customBorder: const CircleBorder(),
-              onTap: onToggleSearch,
-              child: SizedBox(
-                width: 48,
-                height: 48,
-                child: Center(
-                  child: AnimatedContainer(
-                    duration: disableAnimations
-                        ? Duration.zero
-                        : LeafiaMotion.tapPressDuration,
-                    curve: LeafiaMotion.tapPressCurve,
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: isSearchActive
-                          ? LeafiaColors.sageTint
-                          : LeafiaColors.surfaceCard,
-                      shape: BoxShape.circle,
-                      border: Border.all(
+          child: Tooltip(
+            message: isSearchActive ? 'Close search' : 'Search plants',
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: onToggleSearch,
+                child: SizedBox(
+                  width: 48,
+                  height: 48,
+                  child: Center(
+                    child: AnimatedContainer(
+                      duration: disableAnimations
+                          ? Duration.zero
+                          : LeafiaMotion.tapPressDuration,
+                      curve: LeafiaMotion.tapPressCurve,
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
                         color: isSearchActive
-                            ? LeafiaColors.forestGreen
-                            : LeafiaColors.outlineSubtle,
+                            ? palette.sageTint
+                            : palette.surfaceCard,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: isSearchActive
+                              ? palette.forestGreen
+                              : palette.outlineSubtle,
+                        ),
+                        boxShadow: palette.pillShadow,
                       ),
-                      boxShadow: LeafiaShadows.pill,
-                    ),
-                    child: Icon(
-                      isSearchActive
-                          ? Icons.close_rounded
-                          : Icons.search_rounded,
-                      size: 20,
-                      color: LeafiaColors.forestGreen,
+                      child: Icon(
+                        isSearchActive
+                            ? Icons.close_rounded
+                            : Icons.search_rounded,
+                        size: 20,
+                        color: palette.forestGreen,
+                      ),
                     ),
                   ),
                 ),
@@ -458,12 +393,22 @@ class _MyPlantsHeader extends StatelessWidget {
           ),
         ),
         TactileButton(
+          key: const ValueKey('my-plants-tools-button'),
+          label: 'Tools',
+          icon: Icons.auto_fix_high_rounded,
+          compact: true,
+          backgroundColor: palette.sageTint,
+          foregroundColor: palette.onSageTint,
+          borderColor: palette.sageBorder,
+          onPressed: onOpenTools,
+        ),
+        TactileButton(
           label: 'Add Plant',
           icon: Icons.add_rounded,
           compact: true,
-          backgroundColor: LeafiaColors.forestGreen,
-          foregroundColor: LeafiaColors.onForestGreen,
-          lipColor: LeafiaColors.forestGreenLip,
+          backgroundColor: palette.forestGreen,
+          foregroundColor: palette.onForestGreen,
+          lipColor: palette.forestGreenLip,
           onPressed: onAddPlant,
         ),
       ],
@@ -493,47 +438,51 @@ class _EmptyCollectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.leafia;
     return Container(
       padding: const EdgeInsets.all(LeafiaSpacing.gutterXl),
       decoration: BoxDecoration(
-        color: LeafiaColors.surfaceCard,
+        color: palette.surfaceCard,
         borderRadius: LeafiaRadii.borderXl,
-        boxShadow: LeafiaShadows.card,
+        border: palette.cardBorder,
+        boxShadow: palette.cardShadow,
       ),
       child: Column(
         children: [
           Container(
             width: 56,
             height: 56,
-            decoration: const BoxDecoration(
-              color: LeafiaColors.sageTint,
+            decoration: BoxDecoration(
+              color: palette.sageTint,
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.local_florist_rounded,
               size: 28,
-              color: LeafiaColors.forestGreen,
+              color: palette.forestGreen,
             ),
           ),
           const SizedBox(height: LeafiaSpacing.gutterMd),
-          const Text(
+          Text(
             'Your indoor jungle starts here',
-            style: LeafiaTypography.headlineMd,
+            style: LeafiaTypography.headlineMd.copyWith(
+              color: palette.onSurfaceCard,
+            ),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: LeafiaSpacing.gutterXs),
-          const Text(
+          Text(
             'Add your first potted houseplant from our offline Plant Encyclopedia, or load a sample veranda collection to explore.',
-            style: LeafiaTypography.bodyMd,
+            style: LeafiaTypography.bodyMd.copyWith(color: palette.textMuted),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: LeafiaSpacing.gutterLg),
           TactileButton(
             label: 'Add Plant',
             icon: Icons.add_rounded,
-            backgroundColor: LeafiaColors.forestGreen,
-            foregroundColor: LeafiaColors.onForestGreen,
-            lipColor: LeafiaColors.forestGreenLip,
+            backgroundColor: palette.forestGreen,
+            foregroundColor: palette.onForestGreen,
+            lipColor: palette.forestGreenLip,
             expand: true,
             onPressed: onAddPlant,
           ),
@@ -557,30 +506,34 @@ class _NoMatchingPlantsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.leafia;
     return Container(
       padding: const EdgeInsets.all(LeafiaSpacing.gutterXl),
       decoration: BoxDecoration(
-        color: LeafiaColors.surfaceCard,
+        color: palette.surfaceCard,
         borderRadius: LeafiaRadii.borderXl,
-        boxShadow: LeafiaShadows.card,
+        border: palette.cardBorder,
+        boxShadow: palette.cardShadow,
       ),
       child: Column(
         children: [
-          const Icon(
+          Icon(
             Icons.search_off_rounded,
             size: 36,
-            color: LeafiaColors.textMuted,
+            color: palette.textMuted,
           ),
           const SizedBox(height: LeafiaSpacing.gutterSm),
-          const Text(
+          Text(
             'No matching potted plants',
-            style: LeafiaTypography.titleMd,
+            style: LeafiaTypography.titleMd.copyWith(
+              color: palette.onSurfaceCard,
+            ),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: LeafiaSpacing.gutterXs),
-          const Text(
+          Text(
             'Try another search term or clear your space filter.',
-            style: LeafiaTypography.bodySm,
+            style: LeafiaTypography.bodySm.copyWith(color: palette.textMuted),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: LeafiaSpacing.gutterMd),

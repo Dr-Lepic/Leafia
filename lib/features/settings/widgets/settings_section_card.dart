@@ -49,7 +49,7 @@ String formatByteSize(int bytes) {
   return '${mb.toStringAsFixed(mb >= 100 ? 0 : 1)} MB';
 }
 
-/// Shared Leafwise Botanical elevated white section card for Settings.
+/// Shared Leafwise Botanical elevated section card for Settings.
 class SettingsSectionCard extends StatelessWidget {
   const SettingsSectionCard({
     super.key,
@@ -58,27 +58,30 @@ class SettingsSectionCard extends StatelessWidget {
     required this.child,
     this.subtitle,
     this.trailing,
-    this.iconBackground = LeafiaColors.sageTint,
-    this.iconColor = LeafiaColors.forestGreen,
+    this.iconBackground,
+    this.iconColor,
   });
 
   final IconData icon;
   final String title;
   final String? subtitle;
   final Widget? trailing;
-  final Color iconBackground;
-  final Color iconColor;
+  final Color? iconBackground;
+  final Color? iconColor;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.leafia;
+    final resolvedIconBg = iconBackground ?? palette.sageTint;
+    final resolvedIconFg = iconColor ?? palette.forestGreen;
     return Container(
       padding: const EdgeInsets.all(LeafiaSpacing.gutterXl),
       decoration: BoxDecoration(
-        color: LeafiaColors.surfaceCard,
+        color: palette.surfaceCard,
         borderRadius: LeafiaRadii.borderXl,
-        border: Border.all(color: LeafiaColors.outlineSubtle),
-        boxShadow: LeafiaShadows.card,
+        border: Border.all(color: palette.outlineSubtle),
+        boxShadow: palette.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -90,10 +93,10 @@ class SettingsSectionCard extends StatelessWidget {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: iconBackground,
+                  color: resolvedIconBg,
                   shape: BoxShape.circle,
                 ),
-                child: Icon(icon, size: 20, color: iconColor),
+                child: Icon(icon, size: 20, color: resolvedIconFg),
               ),
               const SizedBox(width: LeafiaSpacing.gutterMd),
               Expanded(
@@ -102,13 +105,17 @@ class SettingsSectionCard extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: LeafiaTypography.titleMd,
+                      style: LeafiaTypography.titleMd.copyWith(
+                        color: palette.onSurfaceCard,
+                      ),
                     ),
                     if (subtitle != null) ...[
                       const SizedBox(height: 2),
                       Text(
                         subtitle!,
-                        style: LeafiaTypography.bodySm,
+                        style: LeafiaTypography.bodySm.copyWith(
+                          color: palette.textMuted,
+                        ),
                       ),
                     ],
                   ],

@@ -294,15 +294,30 @@ class HealthDiagnosticsCard extends ConsumerWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(LeafiaSpacing.gutterLg),
             decoration: BoxDecoration(
-              color: LeafiaColors.surfaceCard,
+              color: context.leafia.surfaceCard,
               borderRadius: LeafiaRadii.borderXl,
-              boxShadow: LeafiaShadows.card,
+              border: context.leafia.cardBorder,
+              boxShadow: context.leafia.cardShadow,
             ),
-            child: Text(
-              'Could not load health history: ${diagnosesAsync.error}',
-              style: LeafiaTypography.bodySm.copyWith(
-                color: LeafiaColors.terracottaDeep,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Could not load health history right now. Please try again.',
+                  style: LeafiaTypography.bodySm.copyWith(
+                    color: context.leafia.terracottaDeep,
+                  ),
+                ),
+                const SizedBox(height: LeafiaSpacing.gutterSm),
+                TactileButton.subtle(
+                  label: 'Retry',
+                  icon: Icons.refresh_rounded,
+                  compact: true,
+                  onPressed: () => ref.invalidate(
+                    plantHealthDiagnosesStreamProvider(plant.id),
+                  ),
+                ),
+              ],
             ),
           )
         else if (diagnoses.isEmpty)

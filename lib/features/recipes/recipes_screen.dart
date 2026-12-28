@@ -37,11 +37,12 @@ class RecipesScreen extends ConsumerWidget {
     final feedingLogsAsync = ref.watch(recentFeedingLogsStreamProvider);
     final now = ref.watch(todayClockProvider)();
 
+    final palette = context.leafia;
     final feedingLogs =
         feedingLogsAsync.asData?.value ?? const <FeedingLogEntry>[];
 
     return ColoredBox(
-      color: LeafiaColors.creamCanvas,
+      color: palette.canvas,
       child: SafeArea(
         bottom: false,
         child: CustomScrollView(
@@ -74,9 +75,9 @@ class RecipesScreen extends ConsumerWidget {
                         key: const ValueKey('new-soil-recipe-button'),
                         label: 'New Soil Recipe',
                         icon: Icons.add_rounded,
-                        backgroundColor: LeafiaColors.forestGreen,
-                        foregroundColor: LeafiaColors.onForestGreen,
-                        lipColor: LeafiaColors.forestGreenLip,
+                        backgroundColor: palette.forestGreen,
+                        foregroundColor: palette.onForestGreen,
+                        lipColor: palette.forestGreenLip,
                         expand: true,
                         onPressed: () => showSoilMixEditorSheet(context),
                       )
@@ -85,9 +86,9 @@ class RecipesScreen extends ConsumerWidget {
                         key: const ValueKey('new-fertilizer-button'),
                         label: 'New Fertilizer',
                         icon: Icons.add_rounded,
-                        backgroundColor: LeafiaColors.forestGreen,
-                        foregroundColor: LeafiaColors.onForestGreen,
-                        lipColor: LeafiaColors.forestGreenLip,
+                        backgroundColor: palette.forestGreen,
+                        foregroundColor: palette.onForestGreen,
+                        lipColor: palette.forestGreenLip,
                         expand: true,
                         onPressed: () => showFertilizerEditorSheet(context),
                       ),
@@ -106,6 +107,7 @@ class RecipesScreen extends ConsumerWidget {
             else
               ..._buildFertilizersSlivers(
                 context: context,
+                ref: ref,
                 fertilizersAsync: fertilizersAsync,
                 feedingLogs: feedingLogs,
                 now: now,
@@ -123,14 +125,15 @@ class RecipesScreen extends ConsumerWidget {
     required List<FeedingLogEntry> feedingLogs,
     required DateTime now,
   }) {
+    final palette = context.leafia;
     return [
       if (mixesAsync.isLoading && !mixesAsync.hasValue)
-        const SliverPadding(
-          padding: EdgeInsets.symmetric(vertical: LeafiaSpacing.section),
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(vertical: LeafiaSpacing.section),
           sliver: SliverToBoxAdapter(
             child: Center(
               child: CircularProgressIndicator(
-                color: LeafiaColors.forestGreen,
+                color: palette.forestGreen,
               ),
             ),
           ),
@@ -142,7 +145,8 @@ class RecipesScreen extends ConsumerWidget {
           ),
           sliver: SliverToBoxAdapter(
             child: _ErrorStateCard(
-              message: 'Unable to load soil mixes: ${mixesAsync.error}',
+              message: 'Could not load soil mixes right now. Please try again.',
+              onRetry: () => ref.invalidate(soilMixesStreamProvider),
             ),
           ),
         )
@@ -213,18 +217,20 @@ class RecipesScreen extends ConsumerWidget {
 
   List<Widget> _buildFertilizersSlivers({
     required BuildContext context,
+    required WidgetRef ref,
     required AsyncValue<List<FertilizerSummary>> fertilizersAsync,
     required List<FeedingLogEntry> feedingLogs,
     required DateTime now,
   }) {
+    final palette = context.leafia;
     return [
       if (fertilizersAsync.isLoading && !fertilizersAsync.hasValue)
-        const SliverPadding(
-          padding: EdgeInsets.symmetric(vertical: LeafiaSpacing.section),
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(vertical: LeafiaSpacing.section),
           sliver: SliverToBoxAdapter(
             child: Center(
               child: CircularProgressIndicator(
-                color: LeafiaColors.forestGreen,
+                color: palette.forestGreen,
               ),
             ),
           ),
@@ -236,7 +242,9 @@ class RecipesScreen extends ConsumerWidget {
           ),
           sliver: SliverToBoxAdapter(
             child: _ErrorStateCard(
-              message: 'Unable to load fertilizers: ${fertilizersAsync.error}',
+              message:
+                  'Could not load fertilizers right now. Please try again.',
+              onRetry: () => ref.invalidate(fertilizerSummariesStreamProvider),
             ),
           ),
         )
@@ -308,14 +316,17 @@ class _RecipesHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.leafia;
     return Row(
       children: [
-        const Expanded(
+        Expanded(
           child: Text(
             'Mixes & Nutrition',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: LeafiaTypography.headlineLgMobile,
+            style: LeafiaTypography.headlineLgMobile.copyWith(
+              color: palette.onCanvas,
+            ),
           ),
         ),
         const SizedBox(width: LeafiaSpacing.gutterSm),
@@ -336,15 +347,15 @@ class _RecipesHeader extends StatelessWidget {
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
-                      color: LeafiaColors.surfaceCard,
+                      color: palette.surfaceCard,
                       shape: BoxShape.circle,
-                      border: Border.all(color: LeafiaColors.outlineSubtle),
-                      boxShadow: LeafiaShadows.pill,
+                      border: Border.all(color: palette.outlineSubtle),
+                      boxShadow: palette.pillShadow,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.settings_outlined,
                       size: 20,
-                      color: LeafiaColors.forestGreen,
+                      color: palette.forestGreen,
                     ),
                   ),
                 ),
@@ -368,13 +379,14 @@ class _RecipesSegmentedToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.leafia;
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
     return Container(
       padding: const EdgeInsets.all(LeafiaSpacing.gutterXs),
       decoration: BoxDecoration(
-        color: LeafiaColors.surfaceSubtle,
+        color: palette.surfaceSubtle,
         borderRadius: LeafiaRadii.borderFull,
-        border: Border.all(color: LeafiaColors.outlineSubtle),
+        border: Border.all(color: palette.outlineSubtle),
       ),
       child: Row(
         children: [
@@ -423,6 +435,7 @@ class _SegmentOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.leafia;
     return Semantics(
       button: true,
       selected: isSelected,
@@ -443,11 +456,9 @@ class _SegmentOption extends StatelessWidget {
               vertical: LeafiaSpacing.gutterSm,
             ),
             decoration: BoxDecoration(
-              color: isSelected
-                  ? LeafiaColors.surfaceCard
-                  : Colors.transparent,
+              color: isSelected ? palette.surfaceCard : Colors.transparent,
               borderRadius: LeafiaRadii.borderFull,
-              boxShadow: isSelected ? LeafiaShadows.pill : const [],
+              boxShadow: isSelected ? palette.pillShadow : const [],
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -455,9 +466,7 @@ class _SegmentOption extends StatelessWidget {
                 Icon(
                   icon,
                   size: 18,
-                  color: isSelected
-                      ? LeafiaColors.forestGreen
-                      : LeafiaColors.textMuted,
+                  color: isSelected ? palette.forestGreen : palette.textMuted,
                 ),
                 const SizedBox(width: LeafiaSpacing.gutterXs),
                 Flexible(
@@ -467,8 +476,8 @@ class _SegmentOption extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: LeafiaTypography.labelLg.copyWith(
                       color: isSelected
-                          ? LeafiaColors.forestGreen
-                          : LeafiaColors.textMuted,
+                          ? palette.forestGreen
+                          : palette.textMuted,
                     ),
                   ),
                 ),
@@ -498,39 +507,42 @@ class _EmptyRecipesCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.leafia;
     return Container(
       padding: const EdgeInsets.all(LeafiaSpacing.gutterXl),
       decoration: BoxDecoration(
-        color: LeafiaColors.surfaceCard,
+        color: palette.surfaceCard,
         borderRadius: LeafiaRadii.borderXl,
-        border: Border.all(color: LeafiaColors.outlineSubtle),
-        boxShadow: LeafiaShadows.card,
+        border: Border.all(color: palette.outlineSubtle),
+        boxShadow: palette.cardShadow,
       ),
       child: Column(
         children: [
           Container(
             width: 56,
             height: 56,
-            decoration: const BoxDecoration(
-              color: LeafiaColors.sageTint,
+            decoration: BoxDecoration(
+              color: palette.sageTint,
               shape: BoxShape.circle,
             ),
             child: Icon(
               icon,
               size: 28,
-              color: LeafiaColors.forestGreen,
+              color: palette.forestGreen,
             ),
           ),
           const SizedBox(height: LeafiaSpacing.gutterMd),
           Text(
             title,
-            style: LeafiaTypography.headlineMd,
+            style: LeafiaTypography.headlineMd.copyWith(
+              color: palette.onSurfaceCard,
+            ),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: LeafiaSpacing.gutterXs),
           Text(
             subtitle,
-            style: LeafiaTypography.bodyMd,
+            style: LeafiaTypography.bodyMd.copyWith(color: palette.textMuted),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: LeafiaSpacing.gutterLg),
@@ -546,23 +558,39 @@ class _EmptyRecipesCard extends StatelessWidget {
 }
 
 class _ErrorStateCard extends StatelessWidget {
-  const _ErrorStateCard({required this.message});
+  const _ErrorStateCard({required this.message, this.onRetry});
 
   final String message;
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.leafia;
     return Container(
       padding: const EdgeInsets.all(LeafiaSpacing.gutterLg),
       decoration: BoxDecoration(
-        color: LeafiaColors.terracottaTint,
+        color: palette.terracottaTint,
         borderRadius: LeafiaRadii.borderLg,
       ),
-      child: Text(
-        message,
-        style: LeafiaTypography.bodyMd.copyWith(
-          color: LeafiaColors.onTerracottaTint,
-        ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            message,
+            style: LeafiaTypography.bodyMd.copyWith(
+              color: palette.onTerracottaTint,
+            ),
+          ),
+          if (onRetry != null) ...[
+            const SizedBox(height: LeafiaSpacing.gutterSm),
+            TactileButton.subtle(
+              label: 'Retry',
+              icon: Icons.refresh_rounded,
+              compact: true,
+              onPressed: onRetry,
+            ),
+          ],
+        ],
       ),
     );
   }

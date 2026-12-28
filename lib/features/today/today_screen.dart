@@ -1,11 +1,15 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:leafia/app/theme.dart';
+import 'package:leafia/core/services/adaptive_watering_scheduler.dart';
 import 'package:leafia/core/widgets/queue_complete_celebration.dart';
 import 'package:leafia/core/widgets/tactile_button.dart';
 import 'package:leafia/data/db/daos/care_dao.dart';
 import 'package:leafia/data/providers/database_providers.dart';
+import 'package:leafia/data/providers/settings_providers.dart';
 import 'package:leafia/data/seed/demo_seed.dart';
+import 'package:leafia/features/settings/settings_screen.dart';
 import 'package:leafia/features/today/widgets/batch_zone_banner.dart';
 import 'package:leafia/features/today/widgets/care_task_card.dart';
 import 'package:leafia/features/today/widgets/completed_today_accordion.dart';
@@ -52,6 +56,19 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   int? _previousAllDueCount;
   int _celebrationTrigger = 0;
 
+  SeasonalRhythm _activeSeasonalRhythm() {
+    return ref.read(seasonalRhythmProvider).asData?.value ??
+        SeasonalRhythm.springFall;
+  }
+
+  String? _seasonalBadgeLabel(SeasonalRhythm rhythm) {
+    return switch (rhythm) {
+      SeasonalRhythm.summer => 'Summer • ~15% sooner',
+      SeasonalRhythm.springFall => null,
+      SeasonalRhythm.monsoonWinter => 'Monsoon–Winter • +25% stretch',
+    };
+  }
+
   _ZoneBatchCandidate? _resolveBatchCandidate(List<DueCareTask> visibleTasks) {
     if (visibleTasks.length < 2) return null;
 
@@ -80,7 +97,11 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final now = ref.read(todayClockProvider)();
     final receipt = await ref
         .read(careDaoProvider)
-        .completeScheduleTaskWithReceipt(task.schedule.id, now: now);
+        .completeScheduleTaskWithReceipt(
+          task.schedule.id,
+          now: now,
+          seasonalRhythm: _activeSeasonalRhythm(),
+        );
     if (receipt == null || !mounted) return;
 
     ref.read(todayUndoStoreProvider.notifier).record(receipt.undoSnapshot);
@@ -94,7 +115,6 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           ),
           action: SnackBarAction(
             label: 'Undo',
-            textColor: LeafiaColors.sageTint,
             onPressed: () {
               final snapshot = ref
                   .read(todayUndoStoreProvider.notifier)
@@ -122,7 +142,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
 
   Future<void> _handleStillDamp(DueCareTask task) async {
     final now = ref.read(todayClockProvider)();
-    await ref.read(careDaoProvider).markStillDamp(task.schedule.id, now: now);
+    final careDao = ref.read(careDaoProvider);
+    final snapshot = await careDao.markStillDamp(task.schedule.id, now: now);
     if (!mounted) return;
 
     ScaffoldMessenger.of(context)
@@ -132,21 +153,42 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           content: Text(
             'Still damp — ${task.plant.nickname} snoozed for 2 days',
           ),
+          action: snapshot != null
+              ? SnackBarAction(
+                  label: 'Undo',
+                  onPressed: () {
+                    careDao.undoCompletedTasks([snapshot]);
+                  },
+                )
+              : null,
         ),
       );
   }
 
   Future<void> _handleSnooze(DueCareTask task) async {
     final now = ref.read(todayClockProvider)();
-    await ref
-        .read(careDaoProvider)
-        .snoozeSchedule(task.schedule.id, now: now, days: 1);
+    final careDao = ref.read(careDaoProvider);
+    final snapshot = await careDao.snoozeSchedule(
+      task.schedule.id,
+      now: now,
+      days: 1,
+    );
     if (!mounted) return;
 
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(content: Text('Snoozed ${task.plant.nickname} until tomorrow')),
+        SnackBar(
+          content: Text('Snoozed ${task.plant.nickname} until tomorrow'),
+          action: snapshot != null
+              ? SnackBarAction(
+                  label: 'Undo',
+                  onPressed: () {
+                    careDao.undoCompletedTasks([snapshot]);
+                  },
+                )
+              : null,
+        ),
       );
   }
 
@@ -154,7 +196,11 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     final now = ref.read(todayClockProvider)();
     final receipts = await ref
         .read(careDaoProvider)
-        .completeZoneTasksWithReceipts(candidate.spaceId, now: now);
+        .completeZoneTasksWithReceipts(
+          candidate.spaceId,
+          now: now,
+          seasonalRhythm: _activeSeasonalRhythm(),
+        );
     if (receipts.isEmpty || !mounted) return;
 
     final snapshots = receipts.map((r) => r.undoSnapshot).toList();
@@ -169,7 +215,6 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           ),
           action: SnackBarAction(
             label: 'Undo',
-            textColor: LeafiaColors.sageTint,
             onPressed: () {
               ref.read(careDaoProvider).undoCompletedTasks(snapshots);
             },
@@ -200,6 +245,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           prompt.scheduleId,
           accept: accept,
           now: now,
+          seasonalRhythm: _activeSeasonalRhythm(),
         );
     if (!mounted) return;
     setState(() => _adaptivePrompt = null);
@@ -213,10 +259,25 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
     );
   }
 
+  void _openSettings() {
+    HapticFeedback.selectionClick();
+    if (GoRouter.maybeOf(context) != null) {
+      context.push('/settings');
+    } else {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final palette = context.leafia;
     final now = ref.watch(todayClockProvider)();
     final weather = ref.watch(todayWeatherProvider);
+    final seasonalRhythm =
+        ref.watch(seasonalRhythmProvider).asData?.value ??
+        SeasonalRhythm.springFall;
     final selectedSpaceId = ref.watch(selectedSpaceFilterProvider);
     final spaces = ref.watch(spacesStreamProvider).asData?.value ?? const [];
     final plants = ref.watch(plantsStreamProvider).asData?.value ?? const [];
@@ -265,6 +326,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                 completedCount: completedToday.length,
                 totalCount: totalTodayTasks,
                 onQuickAddPressed: _openQuickActionSheet,
+                onSettingsPressed: _openSettings,
+                seasonalBadgeLabel: _seasonalBadgeLabel(seasonalRhythm),
               ),
               if (spaces.isNotEmpty) ...[
                 const SizedBox(height: LeafiaSpacing.gutterMd),
@@ -296,11 +359,13 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
               ],
               const SizedBox(height: LeafiaSpacing.gutterMd),
               if (visibleDueAsync.isLoading && !visibleDueAsync.hasValue)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: LeafiaSpacing.section),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: LeafiaSpacing.section,
+                  ),
                   child: Center(
                     child: CircularProgressIndicator(
-                      color: LeafiaColors.forestGreen,
+                      color: palette.forestGreen,
                     ),
                   ),
                 )
@@ -363,13 +428,14 @@ class _AdaptiveSuggestionBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.leafia;
     return Container(
       padding: const EdgeInsets.all(LeafiaSpacing.gutterLg),
       decoration: BoxDecoration(
-        color: LeafiaColors.waterTint,
+        color: palette.waterTint,
         borderRadius: LeafiaRadii.borderLg,
         border: Border.all(
-          color: LeafiaColors.waterBlue.withValues(alpha: 0.35),
+          color: palette.waterBlue.withValues(alpha: 0.35),
         ),
       ),
       child: Column(
@@ -377,10 +443,10 @@ class _AdaptiveSuggestionBanner extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.water_drop_rounded,
                 size: 18,
-                color: LeafiaColors.waterBlueDeep,
+                color: palette.waterBlueDeep,
               ),
               const SizedBox(width: LeafiaSpacing.gutterSm),
               Expanded(
@@ -388,7 +454,7 @@ class _AdaptiveSuggestionBanner extends StatelessWidget {
                   "Still damp often — extend ${prompt.plantName}'s watering interval from ${prompt.currentIntervalDays} to ${prompt.suggestedIntervalDays} days?",
                   style: LeafiaTypography.tabular(
                     LeafiaTypography.bodyMd,
-                  ).copyWith(color: LeafiaColors.onWaterTint),
+                  ).copyWith(color: palette.onWaterTint),
                 ),
               ),
             ],
@@ -406,8 +472,8 @@ class _AdaptiveSuggestionBanner extends StatelessWidget {
               TactileButton(
                 label: 'Update',
                 compact: true,
-                backgroundColor: LeafiaColors.waterBlueDeep,
-                foregroundColor: LeafiaColors.onWaterBlueDeep,
+                backgroundColor: palette.waterBlueDeep,
+                foregroundColor: palette.onWaterBlueDeep,
                 onPressed: onUpdate,
               ),
             ],
@@ -425,47 +491,51 @@ class _EmptyGardenCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.leafia;
     return Container(
       padding: const EdgeInsets.all(LeafiaSpacing.gutterXl),
       decoration: BoxDecoration(
-        color: LeafiaColors.surfaceCard,
+        color: palette.surfaceCard,
         borderRadius: LeafiaRadii.borderXl,
-        boxShadow: LeafiaShadows.card,
+        border: palette.cardBorder,
+        boxShadow: palette.cardShadow,
       ),
       child: Column(
         children: [
           Container(
             width: 56,
             height: 56,
-            decoration: const BoxDecoration(
-              color: LeafiaColors.sageTint,
+            decoration: BoxDecoration(
+              color: palette.sageTint,
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.eco_rounded,
-              color: LeafiaColors.forestGreen,
+              color: palette.forestGreen,
               size: 28,
             ),
           ),
           const SizedBox(height: LeafiaSpacing.gutterMd),
-          const Text(
+          Text(
             'Your conservatory is quiet',
-            style: LeafiaTypography.headlineMd,
+            style: LeafiaTypography.headlineMd.copyWith(
+              color: palette.onSurfaceCard,
+            ),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: LeafiaSpacing.gutterXs),
-          const Text(
+          Text(
             'Load a sample veranda & indoor collection to try adaptive watering and care logging right away.',
-            style: LeafiaTypography.bodyMd,
+            style: LeafiaTypography.bodyMd.copyWith(color: palette.textMuted),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: LeafiaSpacing.gutterLg),
           TactileButton(
             label: 'Load Sample Garden',
             icon: Icons.auto_awesome_rounded,
-            backgroundColor: LeafiaColors.forestGreen,
-            foregroundColor: LeafiaColors.onForestGreen,
-            lipColor: LeafiaColors.forestGreenLip,
+            backgroundColor: palette.forestGreen,
+            foregroundColor: palette.onForestGreen,
+            lipColor: palette.forestGreenLip,
             expand: true,
             onPressed: onLoadSample,
           ),
@@ -482,25 +552,27 @@ class _AllCaughtUpCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.leafia;
     return Container(
       padding: const EdgeInsets.all(LeafiaSpacing.gutterXl),
       decoration: BoxDecoration(
-        color: LeafiaColors.surfaceCard,
+        color: palette.surfaceCard,
         borderRadius: LeafiaRadii.borderXl,
-        boxShadow: LeafiaShadows.card,
+        border: palette.cardBorder,
+        boxShadow: palette.cardShadow,
       ),
       child: Row(
         children: [
           Container(
             width: 48,
             height: 48,
-            decoration: const BoxDecoration(
-              color: LeafiaColors.sageTint,
+            decoration: BoxDecoration(
+              color: palette.sageTint,
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.check_circle_rounded,
-              color: LeafiaColors.successLeaf,
+              color: palette.successLeaf,
               size: 26,
             ),
           ),
@@ -513,12 +585,16 @@ class _AllCaughtUpCard extends StatelessWidget {
                   isFiltered
                       ? 'All caught up in this space'
                       : 'All caught up for today!',
-                  style: LeafiaTypography.titleMd,
+                  style: LeafiaTypography.titleMd.copyWith(
+                    color: palette.onSurfaceCard,
+                  ),
                 ),
                 const SizedBox(height: LeafiaSpacing.gutterXs),
-                const Text(
+                Text(
                   'Every potted plant in this queue is happy and tended.',
-                  style: LeafiaTypography.bodySm,
+                  style: LeafiaTypography.bodySm.copyWith(
+                    color: palette.textMuted,
+                  ),
                 ),
               ],
             ),

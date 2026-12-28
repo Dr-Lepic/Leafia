@@ -62,105 +62,133 @@ class CareTaskCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.leafia;
     final plant = task.plant;
     final space = task.space;
     final mood = plantMoodFromStatus(plant.status);
 
-    return GestureDetector(
-      onTap: onTapCard,
-      child: Container(
-        padding: const EdgeInsets.all(LeafiaSpacing.gutterLg),
-        decoration: BoxDecoration(
-          color: LeafiaColors.surfaceCard,
-          borderRadius: LeafiaRadii.borderXl,
-          boxShadow: LeafiaShadows.card,
-        ),
+    return Container(
+      decoration: BoxDecoration(
+        color: palette.surfaceCard,
+        borderRadius: LeafiaRadii.borderXl,
+        border: palette.cardBorder,
+        boxShadow: palette.cardShadow,
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        borderRadius: LeafiaRadii.borderXl,
+        clipBehavior: Clip.antiAlias,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // 64x64 rounded thumbnail + corner PlantMoodAvatar
-                SizedBox(
-                  width: 68,
-                  height: 68,
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Container(
-                        width: 64,
-                        height: 64,
-                        decoration: BoxDecoration(
-                          borderRadius: LeafiaRadii.borderMd,
-                          border: Border.all(color: LeafiaColors.outlineSubtle),
-                        ),
-                        child: ClipRRect(
-                          borderRadius: LeafiaRadii.borderMd,
-                          child: PlantPhotoBox(
-                            photoPath: plant.coverPhotoPath,
-                            fallbackIconSize: 30,
-                            cacheWidth:
-                                (64 * MediaQuery.devicePixelRatioOf(context))
-                                    .round(),
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        right: 0,
-                        bottom: 0,
-                        child: PlantMoodAvatar(mood: mood, size: 24),
-                      ),
-                    ],
+            Semantics(
+              button: onTapCard != null,
+              label:
+                  'Open ${plant.nickname} passport, ${space.name}, ${_formatPotChipText()}',
+              child: InkWell(
+                onTap: onTapCard,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    LeafiaSpacing.gutterLg,
+                    LeafiaSpacing.gutterLg,
+                    LeafiaSpacing.gutterLg,
+                    LeafiaSpacing.gutterMd,
                   ),
-                ),
-                const SizedBox(width: LeafiaSpacing.gutterMd),
-                Expanded(
-                  child: Column(
+                  child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        plant.nickname,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: LeafiaTypography.titleMd,
-                      ),
-                      const SizedBox(height: LeafiaSpacing.gutterXs),
-                      Text(
-                        '${space.name} • ${space.lightLevel.displayName}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: LeafiaTypography.bodySm,
-                      ),
-                      const SizedBox(height: LeafiaSpacing.gutterSm),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: LeafiaSpacing.gutterMd,
-                          vertical: LeafiaSpacing.gutterXs,
-                        ),
-                        decoration: BoxDecoration(
-                          color: LeafiaColors.terracottaTint,
-                          borderRadius: LeafiaRadii.borderFull,
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
+                      // 64x64 rounded thumbnail + corner PlantMoodAvatar
+                      SizedBox(
+                        width: 68,
+                        height: 68,
+                        child: Stack(
+                          clipBehavior: Clip.none,
                           children: [
-                            Icon(
-                              _taskChipIcon(),
-                              size: 14,
-                              color: LeafiaColors.onTerracottaTint,
-                            ),
-                            const SizedBox(width: LeafiaSpacing.gutterXs),
-                            Flexible(
-                              child: Text(
-                                _formatPotChipText(),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: LeafiaTypography.tabular(
-                                  LeafiaTypography.labelSm,
-                                ).copyWith(
-                                  color: LeafiaColors.onTerracottaTint,
+                            Container(
+                              width: 64,
+                              height: 64,
+                              decoration: BoxDecoration(
+                                borderRadius: LeafiaRadii.borderMd,
+                                border: Border.all(
+                                  color: palette.outlineSubtle,
                                 ),
+                              ),
+                              child: ClipRRect(
+                                borderRadius: LeafiaRadii.borderMd,
+                                child: PlantPhotoBox(
+                                  photoPath: plant.coverPhotoPath,
+                                  fallbackIconSize: 30,
+                                  cacheWidth:
+                                      (64 *
+                                              MediaQuery.devicePixelRatioOf(
+                                                context,
+                                              ))
+                                          .round(),
+                                ),
+                              ),
+                            ),
+                            Positioned(
+                              right: 0,
+                              bottom: 0,
+                              child: PlantMoodAvatar(mood: mood, size: 24),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: LeafiaSpacing.gutterMd),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              plant.nickname,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: LeafiaTypography.titleMd.copyWith(
+                                color: palette.onSurfaceCard,
+                              ),
+                            ),
+                            const SizedBox(height: LeafiaSpacing.gutterXs),
+                            Text(
+                              '${space.name} • ${space.lightLevel.displayName}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: LeafiaTypography.bodySm.copyWith(
+                                color: palette.textMuted,
+                              ),
+                            ),
+                            const SizedBox(height: LeafiaSpacing.gutterSm),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: LeafiaSpacing.gutterMd,
+                                vertical: LeafiaSpacing.gutterXs,
+                              ),
+                              decoration: BoxDecoration(
+                                color: palette.terracottaTint,
+                                borderRadius: LeafiaRadii.borderFull,
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    _taskChipIcon(),
+                                    size: 14,
+                                    color: palette.onTerracottaTint,
+                                  ),
+                                  const SizedBox(width: LeafiaSpacing.gutterXs),
+                                  Flexible(
+                                    child: Text(
+                                      _formatPotChipText(),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: LeafiaTypography.tabular(
+                                        LeafiaTypography.labelSm,
+                                      ).copyWith(
+                                        color: palette.onTerracottaTint,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ],
@@ -169,81 +197,88 @@ class CareTaskCard extends StatelessWidget {
                     ],
                   ),
                 ),
-              ],
+              ),
             ),
-            const SizedBox(height: LeafiaSpacing.gutterMd),
-            _buildActionFooter(),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                LeafiaSpacing.gutterLg,
+                0,
+                LeafiaSpacing.gutterLg,
+                LeafiaSpacing.gutterLg,
+              ),
+              child: _buildActionFooter(palette),
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildActionFooter() {
+  Widget _buildActionFooter(LeafiaPalette palette) {
     final taskType = task.schedule.taskType;
     final Widget primaryButton = switch (taskType) {
       CareTaskType.water => HoldToActButton(
         label: 'Hold to Water',
         completedLabel: 'Watered',
         icon: Icons.water_drop_rounded,
-        backgroundColor: LeafiaColors.waterBlueDeep,
-        foregroundColor: LeafiaColors.onWaterBlueDeep,
-        lipColor: LeafiaColors.waterBlueLip,
-        fillColor: LeafiaColors.waterTint.withValues(alpha: 0.35),
+        backgroundColor: palette.waterBlueDeep,
+        foregroundColor: palette.onWaterBlueDeep,
+        lipColor: palette.waterBlueLip,
+        fillColor: palette.waterTint.withValues(alpha: 0.35),
         onCompleted: onComplete,
       ),
       CareTaskType.fertilize => HoldToActButton(
         label: 'Hold to Feed',
         completedLabel: 'Fed',
         icon: Icons.science_rounded,
-        backgroundColor: LeafiaColors.forestGreen,
-        foregroundColor: LeafiaColors.onForestGreen,
-        lipColor: LeafiaColors.forestGreenLip,
-        fillColor: LeafiaColors.sageTint.withValues(alpha: 0.28),
+        backgroundColor: palette.forestGreen,
+        foregroundColor: palette.onForestGreen,
+        lipColor: palette.forestGreenLip,
+        fillColor: palette.sageTint.withValues(alpha: 0.28),
         onCompleted: onComplete,
       ),
       CareTaskType.rotate => TactileButton(
         label: 'Mark Rotated',
         icon: Icons.rotate_right_rounded,
-        backgroundColor: LeafiaColors.terracottaDeep,
-        foregroundColor: LeafiaColors.onTerracottaDeep,
-        lipColor: LeafiaColors.terracottaLip,
+        backgroundColor: palette.terracottaDeep,
+        foregroundColor: palette.onTerracottaDeep,
+        lipColor: palette.terracottaLip,
         expand: true,
         onPressed: onComplete,
       ),
       CareTaskType.mist => TactileButton(
         label: 'Mark Misted',
         icon: Icons.grain_rounded,
-        backgroundColor: LeafiaColors.waterBlueDeep,
-        foregroundColor: LeafiaColors.onWaterBlueDeep,
-        lipColor: LeafiaColors.waterBlueLip,
+        backgroundColor: palette.waterBlueDeep,
+        foregroundColor: palette.onWaterBlueDeep,
+        lipColor: palette.waterBlueLip,
         expand: true,
         onPressed: onComplete,
       ),
       CareTaskType.wipeLeaves => TactileButton(
         label: 'Mark Wiped',
         icon: Icons.cleaning_services_rounded,
-        backgroundColor: LeafiaColors.forestGreen,
-        foregroundColor: LeafiaColors.onForestGreen,
-        lipColor: LeafiaColors.forestGreenLip,
+        backgroundColor: palette.forestGreen,
+        foregroundColor: palette.onForestGreen,
+        lipColor: palette.forestGreenLip,
         expand: true,
         onPressed: onComplete,
       ),
       CareTaskType.repot => TactileButton(
         label: 'Mark Repotted',
         icon: Icons.yard_rounded,
-        backgroundColor: LeafiaColors.terracottaDeep,
-        foregroundColor: LeafiaColors.onTerracottaDeep,
-        lipColor: LeafiaColors.terracottaLip,
+        backgroundColor: palette.terracottaDeep,
+        foregroundColor: palette.onTerracottaDeep,
+        lipColor: palette.terracottaLip,
         expand: true,
         onPressed: onComplete,
       ),
       CareTaskType.treatment => TactileButton(
         label: 'Log Treatment',
         icon: Icons.healing_rounded,
-        backgroundColor: LeafiaColors.terracottaDeep,
-        foregroundColor: LeafiaColors.onTerracottaDeep,
-        lipColor: LeafiaColors.terracottaLip,
+        backgroundColor: palette.terracottaDeep,
+        foregroundColor: palette.onTerracottaDeep,
+        lipColor: palette.terracottaLip,
         expand: true,
         onPressed: onComplete,
       ),
