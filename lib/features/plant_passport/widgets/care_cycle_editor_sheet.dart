@@ -160,7 +160,7 @@ class _CareCycleEditorSheetState extends ConsumerState<CareCycleEditorSheet> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: LeafiaColors.surfaceCard,
+        backgroundColor: context.leafia.surfaceCard,
         title: const Text(
           'Delete Care Cycle?',
           style: LeafiaTypography.headlineMd,
@@ -177,7 +177,7 @@ class _CareCycleEditorSheetState extends ConsumerState<CareCycleEditorSheet> {
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
             style: TextButton.styleFrom(
-              foregroundColor: LeafiaColors.terracottaDeep,
+              foregroundColor: context.leafia.terracottaDeep,
             ),
             child: const Text('Delete'),
           ),
@@ -225,7 +225,7 @@ class _CareCycleEditorSheetState extends ConsumerState<CareCycleEditorSheet> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: LeafiaColors.outlineSubtle,
+                    color: context.leafia.outlineSubtle,
                     borderRadius: LeafiaRadii.borderFull,
                   ),
                 ),
@@ -242,15 +242,15 @@ class _CareCycleEditorSheetState extends ConsumerState<CareCycleEditorSheet> {
                   if (_isEditing)
                     TextButton.icon(
                       onPressed: _saving ? null : _delete,
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.delete_outline_rounded,
                         size: 18,
-                        color: LeafiaColors.terracottaDeep,
+                        color: context.leafia.terracottaDeep,
                       ),
                       label: Text(
                         'Delete',
                         style: LeafiaTypography.labelLg.copyWith(
-                          color: LeafiaColors.terracottaDeep,
+                          color: context.leafia.terracottaDeep,
                         ),
                       ),
                     ),
@@ -271,23 +271,23 @@ class _CareCycleEditorSheetState extends ConsumerState<CareCycleEditorSheet> {
                       _iconForTaskType(type),
                       size: 16,
                       color: selected
-                          ? LeafiaColors.onForestGreen
-                          : LeafiaColors.onSurfaceSubtle,
+                          ? context.leafia.onForestGreen
+                          : context.leafia.onSurfaceSubtle,
                     ),
                     label: Text(
                       type.displayName,
                       style: LeafiaTypography.labelSm.copyWith(
                         color: selected
-                            ? LeafiaColors.onForestGreen
-                            : LeafiaColors.onSurfaceCard,
+                            ? context.leafia.onForestGreen
+                            : context.leafia.onSurfaceCard,
                       ),
                     ),
-                    selectedColor: LeafiaColors.forestGreen,
-                    backgroundColor: LeafiaColors.surfaceCard,
+                    selectedColor: context.leafia.forestGreen,
+                    backgroundColor: context.leafia.surfaceCard,
                     side: BorderSide(
                       color: selected
-                          ? LeafiaColors.forestGreen
-                          : LeafiaColors.outlineSubtle,
+                          ? context.leafia.forestGreen
+                          : context.leafia.outlineSubtle,
                     ),
                     shape: RoundedRectangleBorder(
                       borderRadius: LeafiaRadii.borderFull,
@@ -309,7 +309,7 @@ class _CareCycleEditorSheetState extends ConsumerState<CareCycleEditorSheet> {
                     'Every $_intervalDays ${_intervalDays == 1 ? 'day' : 'days'}',
                     style: LeafiaTypography.tabular(
                       LeafiaTypography.titleMd,
-                    ).copyWith(color: LeafiaColors.forestGreen),
+                    ).copyWith(color: context.leafia.forestGreen),
                   ),
                 ],
               ),
@@ -330,8 +330,8 @@ class _CareCycleEditorSheetState extends ConsumerState<CareCycleEditorSheet> {
                       max: AdaptiveWateringScheduler.maxIntervalDays.toDouble(),
                       divisions: AdaptiveWateringScheduler.maxIntervalDays -
                           AdaptiveWateringScheduler.minIntervalDays,
-                      activeColor: LeafiaColors.forestGreen,
-                      inactiveColor: LeafiaColors.outlineSubtle,
+                      activeColor: context.leafia.forestGreen,
+                      inactiveColor: context.leafia.outlineSubtle,
                       onChanged: (v) =>
                           setState(() => _intervalDays = v.round()),
                     ),
@@ -359,16 +359,16 @@ class _CareCycleEditorSheetState extends ConsumerState<CareCycleEditorSheet> {
                         LeafiaTypography.labelSm,
                       ).copyWith(
                         color: selected
-                            ? LeafiaColors.onSageTint
-                            : LeafiaColors.textMuted,
+                            ? context.leafia.onSageTint
+                            : context.leafia.textMuted,
                       ),
                     ),
-                    selectedColor: LeafiaColors.sageTint,
-                    backgroundColor: LeafiaColors.surfaceCard,
+                    selectedColor: context.leafia.sageTint,
+                    backgroundColor: context.leafia.surfaceCard,
                     side: BorderSide(
                       color: selected
-                          ? LeafiaColors.sageBorder
-                          : LeafiaColors.outlineSubtle,
+                          ? context.leafia.sageBorder
+                          : context.leafia.outlineSubtle,
                     ),
                     showCheckmark: false,
                   );
@@ -377,16 +377,16 @@ class _CareCycleEditorSheetState extends ConsumerState<CareCycleEditorSheet> {
               if (_taskType == CareTaskType.water) ...[
                 const SizedBox(height: LeafiaSpacing.gutterMd),
                 Material(
-                  color: LeafiaColors.surfaceCard,
+                  color: context.leafia.surfaceCard,
                   shape: RoundedRectangleBorder(
                     borderRadius: LeafiaRadii.borderMd,
-                    side: const BorderSide(color: LeafiaColors.outlineSubtle),
+                    side: BorderSide(color: context.leafia.outlineSubtle),
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: SwitchListTile(
                     value: _adaptiveEnabled,
                     onChanged: (v) => setState(() => _adaptiveEnabled = v),
-                    activeTrackColor: LeafiaColors.waterBlueDeep,
+                    activeTrackColor: context.leafia.waterBlueDeep,
                     title: const Text(
                       'Adaptive Scheduling',
                       style: LeafiaTypography.labelLg,
@@ -442,16 +442,16 @@ class _CareCycleEditorSheetState extends ConsumerState<CareCycleEditorSheet> {
               ),
               const SizedBox(height: LeafiaSpacing.gutterMd),
               Material(
-                color: LeafiaColors.surfaceCard,
+                color: context.leafia.surfaceCard,
                 shape: RoundedRectangleBorder(
                   borderRadius: LeafiaRadii.borderMd,
-                  side: const BorderSide(color: LeafiaColors.outlineSubtle),
+                  side: BorderSide(color: context.leafia.outlineSubtle),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: SwitchListTile(
                   value: _isActive,
                   onChanged: (v) => setState(() => _isActive = v),
-                  activeTrackColor: LeafiaColors.forestGreen,
+                  activeTrackColor: context.leafia.forestGreen,
                   title: const Text(
                     'Active Schedule',
                     style: LeafiaTypography.labelLg,
@@ -466,9 +466,9 @@ class _CareCycleEditorSheetState extends ConsumerState<CareCycleEditorSheet> {
               TactileButton(
                 label: _isEditing ? 'Save Changes' : 'Save Care Cycle',
                 icon: Icons.check_rounded,
-                backgroundColor: LeafiaColors.forestGreen,
-                foregroundColor: LeafiaColors.onForestGreen,
-                lipColor: LeafiaColors.forestGreenLip,
+                backgroundColor: context.leafia.forestGreen,
+                foregroundColor: context.leafia.onForestGreen,
+                lipColor: context.leafia.forestGreenLip,
                 expand: true,
                 onPressed: _saving ? null : _save,
               ),
@@ -506,16 +506,16 @@ class _IntervalStepButton extends StatelessWidget {
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: LeafiaColors.surfaceCard,
+                color: context.leafia.surfaceCard,
                 shape: BoxShape.circle,
-                border: Border.all(color: LeafiaColors.outlineSubtle),
+                border: Border.all(color: context.leafia.outlineSubtle),
               ),
               child: Icon(
                 icon,
                 size: 18,
                 color: onTap != null
-                    ? LeafiaColors.forestGreen
-                    : LeafiaColors.outlineSubtle,
+                    ? context.leafia.forestGreen
+                    : context.leafia.outlineSubtle,
               ),
             ),
           ),

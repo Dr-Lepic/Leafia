@@ -1,12 +1,10 @@
-import 'dart:io';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:leafia/app/theme.dart';
 import 'package:leafia/core/services/adaptive_watering_scheduler.dart';
-import 'package:leafia/core/services/photo_storage_service.dart';
 import 'package:leafia/data/db/daos/plants_dao.dart';
 import 'package:leafia/data/db/enums.dart';
 import 'package:leafia/data/providers/database_providers.dart';
+import 'package:leafia/features/plant_passport/widgets/plant_photo_box.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 2-column visual card for a potted houseplant matching Stitch `my_plants/code.html`.
@@ -22,27 +20,31 @@ class PlantGridCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final palette = context.leafia;
     final plant = summary.plant;
     final now = ref.watch(todayClockProvider)();
-    final photoService = ref.watch(photoStorageServiceProvider);
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final cacheWidth = (240 * dpr).round();
 
     final microLabel =
         '${plant.potMaterial.displayName} • ${summary.soilMix?.name ?? plant.wateringMethod.displayName}';
     final countdown = _resolveWaterCountdown(
       summary: summary,
       now: now,
+      palette: palette,
     );
 
     return Container(
       decoration: BoxDecoration(
-        color: LeafiaColors.surfaceCard,
+        color: palette.surfaceCard,
         borderRadius: LeafiaRadii.borderXl,
-        boxShadow: LeafiaShadows.card,
+        border: palette.cardBorder,
+        boxShadow: palette.cardShadow,
       ),
       child: ClipRRect(
         borderRadius: LeafiaRadii.borderXl,
         child: Material(
-          color: LeafiaColors.surfaceCard,
+          color: palette.surfaceCard,
           child: InkWell(
             onTap: onTap,
             child: Column(
@@ -60,9 +62,12 @@ class PlantGridCard extends ConsumerWidget {
                         children: [
                           Hero(
                             tag: 'plant-photo-${plant.id}',
-                            child: _PlantCoverImage(
+                            child: PlantPhotoBox(
                               photoPath: plant.coverPhotoPath,
-                              photoService: photoService,
+                              cacheWidth: cacheWidth,
+                              fallbackColor: palette.sageTint,
+                              fallbackIconColor: palette.forestGreen,
+                              fallbackIconSize: 28,
                             ),
                           ),
                           Positioned(
@@ -78,7 +83,7 @@ class PlantGridCard extends ConsumerWidget {
                                     end: Alignment.topCenter,
                                     colors: [
                                       LeafiaColors.onCreamCanvas.withValues(
-                                        alpha: 0.22,
+                                        alpha: 0.24,
                                       ),
                                       LeafiaColors.onCreamCanvas.withValues(
                                         alpha: 0.0,
@@ -89,10 +94,14 @@ class PlantGridCard extends ConsumerWidget {
                               ),
                             ),
                           ),
-                          Positioned(
+                          PositionedDirectional(
                             top: LeafiaSpacing.gutterSm,
-                            left: LeafiaSpacing.gutterSm,
-                            child: _PlantStatusChip(status: plant.status),
+                            start: LeafiaSpacing.gutterSm,
+                            end: LeafiaSpacing.gutterSm,
+                            child: Align(
+                              alignment: AlignmentDirectional.topStart,
+                              child: _PlantStatusChip(status: plant.status),
+                            ),
                           ),
                         ],
                       ),
@@ -111,14 +120,18 @@ class PlantGridCard extends ConsumerWidget {
                             plant.nickname,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: LeafiaTypography.titleMd,
+                            style: LeafiaTypography.titleMd.copyWith(
+                              color: palette.onSurfaceCard,
+                            ),
                           ),
                           const SizedBox(height: LeafiaSpacing.gutterXs),
                           Text(
                             microLabel,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: LeafiaTypography.bodySm,
+                            style: LeafiaTypography.bodySm.copyWith(
+                              color: palette.textMuted,
+                            ),
                           ),
                         ],
                       ),
@@ -187,13 +200,14 @@ class _WaterCountdownStyle {
 _WaterCountdownStyle _resolveWaterCountdown({
   required PlantSummary summary,
   required DateTime now,
+  required LeafiaPalette palette,
 }) {
   final schedule = summary.nextWaterSchedule;
   if (schedule == null) {
-    return const _WaterCountdownStyle(
+    return _WaterCountdownStyle(
       label: 'No schedule',
-      backgroundColor: LeafiaColors.surfaceSubtle,
-      foregroundColor: LeafiaColors.onSurfaceSubtle,
+      backgroundColor: palette.surfaceSubtle,
+      foregroundColor: palette.onSurfaceSubtle,
     );
   }
 
@@ -202,18 +216,18 @@ _WaterCountdownStyle _resolveWaterCountdown({
   final daysUntil = due.difference(today).inDays;
 
   if (daysUntil < 0) {
-    return const _WaterCountdownStyle(
+    return _WaterCountdownStyle(
       label: 'Overdue',
-      backgroundColor: LeafiaColors.terracottaTint,
-      foregroundColor: LeafiaColors.onTerracottaTint,
+      backgroundColor: palette.terracottaTint,
+      foregroundColor: palette.onTerracottaTint,
     );
   }
 
   if (daysUntil == 0) {
-    return const _WaterCountdownStyle(
+    return _WaterCountdownStyle(
       label: 'Water today',
-      backgroundColor: LeafiaColors.terracottaTint,
-      foregroundColor: LeafiaColors.onTerracottaTint,
+      backgroundColor: palette.terracottaTint,
+      foregroundColor: palette.onTerracottaTint,
     );
   }
 
@@ -225,15 +239,15 @@ _WaterCountdownStyle _resolveWaterCountdown({
   if (mutedStatus) {
     return _WaterCountdownStyle(
       label: label,
-      backgroundColor: LeafiaColors.surfaceSubtle,
-      foregroundColor: LeafiaColors.onSurfaceSubtle,
+      backgroundColor: palette.surfaceSubtle,
+      foregroundColor: palette.onSurfaceSubtle,
     );
   }
 
   return _WaterCountdownStyle(
     label: label,
-    backgroundColor: LeafiaColors.waterTint,
-    foregroundColor: LeafiaColors.onWaterTint,
+    backgroundColor: palette.waterTint,
+    foregroundColor: palette.onWaterTint,
   );
 }
 
@@ -244,31 +258,32 @@ class _PlantStatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.leafia;
     final (bg, fg, border) = switch (status) {
       PlantStatus.thriving => (
-        LeafiaColors.sageTint,
-        LeafiaColors.onSageTint,
+        palette.sageTint,
+        palette.onSageTint,
         null,
       ),
       PlantStatus.thirsty => (
-        LeafiaColors.terracottaTint,
-        LeafiaColors.onTerracottaTint,
+        palette.terracottaTint,
+        palette.onTerracottaTint,
         null,
       ),
       PlantStatus.needsAttention => (
-        LeafiaColors.terracottaTint,
-        LeafiaColors.onTerracottaTint,
+        palette.terracottaTint,
+        palette.onTerracottaTint,
         null,
       ),
       PlantStatus.quarantined => (
-        LeafiaColors.surfaceCard,
-        LeafiaColors.onSurfaceCard,
-        LeafiaColors.sunAmber,
+        palette.surfaceCard,
+        palette.onSurfaceCard,
+        palette.sunAmber,
       ),
       PlantStatus.dormant => (
-        LeafiaColors.surfaceSubtle,
-        LeafiaColors.onSurfaceSubtle,
-        LeafiaColors.outlineSubtle,
+        palette.surfaceSubtle,
+        palette.onSurfaceSubtle,
+        palette.outlineSubtle,
       ),
     };
 
@@ -285,109 +300,6 @@ class _PlantStatusChip extends StatelessWidget {
       child: Text(
         status.displayName,
         style: LeafiaTypography.labelSm.copyWith(color: fg),
-      ),
-    );
-  }
-}
-
-class _PlantCoverImage extends StatefulWidget {
-  const _PlantCoverImage({
-    required this.photoPath,
-    required this.photoService,
-  });
-
-  final String? photoPath;
-  final PhotoStorageService photoService;
-
-  @override
-  State<_PlantCoverImage> createState() => _PlantCoverImageState();
-}
-
-class _PlantCoverImageState extends State<_PlantCoverImage> {
-  Future<File?>? _resolvedFileFuture;
-
-  @override
-  void initState() {
-    super.initState();
-    _resolve();
-  }
-
-  @override
-  void didUpdateWidget(covariant _PlantCoverImage oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.photoPath != widget.photoPath ||
-        oldWidget.photoService != widget.photoService) {
-      _resolve();
-    }
-  }
-
-  void _resolve() {
-    final path = widget.photoPath;
-    if (path == null || path.trim().isEmpty) {
-      _resolvedFileFuture = null;
-      return;
-    }
-    _resolvedFileFuture = widget.photoService.resolveFile(path).then((file) {
-      return file.existsSync() ? file : null;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final future = _resolvedFileFuture;
-    if (future == null) {
-      return const _BotanicalPhotoFallback();
-    }
-
-    return FutureBuilder<File?>(
-      future: future,
-      builder: (context, snapshot) {
-        final file = snapshot.data;
-        if (file != null) {
-          return Image.file(
-            file,
-            fit: BoxFit.cover,
-            width: double.infinity,
-            height: double.infinity,
-            errorBuilder: (_, _, _) => const _BotanicalPhotoFallback(),
-          );
-        }
-        return const _BotanicalPhotoFallback();
-      },
-    );
-  }
-}
-
-class _BotanicalPhotoFallback extends StatelessWidget {
-  const _BotanicalPhotoFallback();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            LeafiaColors.sageTint,
-            LeafiaColors.creamCanvas,
-          ],
-        ),
-      ),
-      child: Center(
-        child: Container(
-          width: 48,
-          height: 48,
-          decoration: const BoxDecoration(
-            color: LeafiaColors.surfaceCard,
-            shape: BoxShape.circle,
-          ),
-          child: const Icon(
-            Icons.local_florist_rounded,
-            size: 26,
-            color: LeafiaColors.forestGreen,
-          ),
-        ),
       ),
     );
   }

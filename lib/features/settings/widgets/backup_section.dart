@@ -8,6 +8,25 @@ import 'package:leafia/core/widgets/tactile_button.dart';
 import 'package:leafia/data/providers/settings_providers.dart';
 import 'package:leafia/features/settings/widgets/settings_section_card.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
+
+/// Handler that shares a local `.zip` backup file via the OS share sheet.
+typedef BackupShareHandler = Future<void> Function(File zipFile);
+
+/// Provider for 1-tap sharing of local Leafia `.zip` backups via `share_plus`.
+///
+/// Overridable in widget tests for deterministic verification without platform
+/// channels.
+final backupShareHandlerProvider = Provider<BackupShareHandler>((ref) {
+  return (File zipFile) async {
+    await SharePlus.instance.share(
+      ShareParams(
+        files: <XFile>[XFile(zipFile.path)],
+        text: 'Leafia plant backup',
+      ),
+    );
+  };
+});
 
 /// Section 3 of Settings: Local ZIP Backup export, file_selector import,
 /// recent local backups list, inspected restore confirmation, and safe delete.
@@ -24,15 +43,26 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
 
   bool get _isBusy => _isExporting || _isRestoring;
 
-  void _showSnackBar(String message) {
+  void _showSnackBar(String message, {SnackBarAction? action}) {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+      ..showSnackBar(SnackBar(content: Text(message), action: action));
   }
 
   String _pluralize(int count, String singular, String plural) {
     return count == 1 ? '$count $singular' : '$count $plural';
+  }
+
+  Future<void> _handleShareBackup(File zipFile) async {
+    if (_isBusy) return;
+    HapticFeedback.selectionClick();
+    try {
+      final shareHandler = ref.read(backupShareHandlerProvider);
+      await shareHandler(zipFile);
+    } catch (_) {
+      _showSnackBar('Could not share backup archive.');
+    }
   }
 
   Future<void> _handleExportBackup() async {
@@ -46,7 +76,15 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
       final plants = _pluralize(result.plantCount, 'plant', 'plants');
       final photos = _pluralize(result.photoCount, 'photo', 'photos');
       final size = formatByteSize(result.byteSize);
-      _showSnackBar('Backup saved • $plants, $photos ($size)');
+      _showSnackBar(
+        'Backup saved • $plants, $photos ($size)',
+        action: SnackBarAction(
+          label: 'Share',
+          onPressed: () {
+            _handleShareBackup(result.zipFile);
+          },
+        ),
+      );
     } on BackupException catch (e) {
       _showSnackBar(e.message);
     } catch (_) {
@@ -101,7 +139,7 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          backgroundColor: LeafiaColors.surfaceCard,
+          backgroundColor: context.leafia.surfaceCard,
           shape: RoundedRectangleBorder(borderRadius: LeafiaRadii.borderXl),
           title: const Text(
             'Replace current garden with this backup?',
@@ -114,9 +152,9 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
               Container(
                 padding: const EdgeInsets.all(LeafiaSpacing.gutterMd),
                 decoration: BoxDecoration(
-                  color: LeafiaColors.surfaceSubtle,
+                  color: context.leafia.surfaceSubtle,
                   borderRadius: LeafiaRadii.borderMd,
-                  border: Border.all(color: LeafiaColors.outlineSubtle),
+                  border: Border.all(color: context.leafia.outlineSubtle),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -159,7 +197,7 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
             TextButton(
               key: const ValueKey('confirm-restore-button'),
               style: TextButton.styleFrom(
-                foregroundColor: LeafiaColors.terracottaDeep,
+                foregroundColor: context.leafia.terracottaDeep,
               ),
               onPressed: () => Navigator.of(dialogContext).pop(true),
               child: const Text('Restore Garden'),
@@ -201,7 +239,7 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          backgroundColor: LeafiaColors.surfaceCard,
+          backgroundColor: context.leafia.surfaceCard,
           shape: RoundedRectangleBorder(borderRadius: LeafiaRadii.borderXl),
           title: const Text(
             'Delete Local Backup?',
@@ -220,7 +258,7 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
             TextButton(
               key: const ValueKey('confirm-delete-backup-button'),
               style: TextButton.styleFrom(
-                foregroundColor: LeafiaColors.terracottaDeep,
+                foregroundColor: context.leafia.terracottaDeep,
               ),
               onPressed: () => Navigator.of(dialogContext).pop(true),
               child: const Text('Delete'),
@@ -260,9 +298,9 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
                 ? 'Exporting Backup...'
                 : 'Export Backup (.zip)',
             icon: Icons.archive_outlined,
-            backgroundColor: LeafiaColors.forestGreen,
-            foregroundColor: LeafiaColors.onForestGreen,
-            lipColor: LeafiaColors.forestGreenLip,
+            backgroundColor: context.leafia.forestGreen,
+            foregroundColor: context.leafia.onForestGreen,
+            lipColor: context.leafia.forestGreenLip,
             expand: true,
             onPressed: _isBusy ? null : _handleExportBackup,
           ),
@@ -292,7 +330,7 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
                     vertical: 2,
                   ),
                   decoration: BoxDecoration(
-                    color: LeafiaColors.surfaceSubtle,
+                    color: context.leafia.surfaceSubtle,
                     borderRadius: LeafiaRadii.borderFull,
                   ),
                   child: Text(
@@ -304,19 +342,19 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
           ),
           const SizedBox(height: LeafiaSpacing.gutterSm),
           backupsAsync.when(
-            loading: () => const Padding(
+            loading: () => Padding(
               padding: EdgeInsets.symmetric(vertical: LeafiaSpacing.gutterLg),
               child: Center(
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  color: LeafiaColors.forestGreen,
+                  color: context.leafia.forestGreen,
                 ),
               ),
             ),
             error: (_, _) => Container(
               padding: const EdgeInsets.all(LeafiaSpacing.gutterMd),
               decoration: BoxDecoration(
-                color: LeafiaColors.terracottaTint,
+                color: context.leafia.terracottaTint,
                 borderRadius: LeafiaRadii.borderMd,
               ),
               child: Row(
@@ -325,7 +363,7 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
                     child: Text(
                       'Local backup storage is currently unavailable.',
                       style: LeafiaTypography.bodySm.copyWith(
-                        color: LeafiaColors.onTerracottaTint,
+                        color: context.leafia.onTerracottaTint,
                       ),
                     ),
                   ),
@@ -342,9 +380,9 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
                   key: const ValueKey('empty-local-backups'),
                   padding: const EdgeInsets.all(LeafiaSpacing.gutterMd),
                   decoration: BoxDecoration(
-                    color: LeafiaColors.surfaceSubtle,
+                    color: context.leafia.surfaceSubtle,
                     borderRadius: LeafiaRadii.borderMd,
-                    border: Border.all(color: LeafiaColors.outlineSubtle),
+                    border: Border.all(color: context.leafia.outlineSubtle),
                   ),
                   child: const Text(
                     'No local backups yet. Export a ZIP archive to keep an offline copy on this device.',
@@ -361,6 +399,7 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
                       key: ValueKey('local-backup-item-${entries[i].fileName}'),
                       entry: entries[i],
                       disabled: _isBusy,
+                      onShare: () => _handleShareBackup(entries[i].zipFile),
                       onRestore: () =>
                           _inspectAndConfirmRestore(entries[i].zipFile),
                       onDelete: () => _confirmDeleteBackup(entries[i]),
@@ -381,12 +420,14 @@ class _LocalBackupRow extends StatelessWidget {
     super.key,
     required this.entry,
     required this.disabled,
+    required this.onShare,
     required this.onRestore,
     required this.onDelete,
   });
 
   final LocalBackupEntry entry;
   final bool disabled;
+  final VoidCallback onShare;
   final VoidCallback onRestore;
   final VoidCallback onDelete;
 
@@ -403,9 +444,9 @@ class _LocalBackupRow extends StatelessWidget {
         LeafiaSpacing.gutterSm,
       ),
       decoration: BoxDecoration(
-        color: LeafiaColors.surfaceSubtle,
+        color: context.leafia.surfaceSubtle,
         borderRadius: LeafiaRadii.borderMd,
-        border: Border.all(color: LeafiaColors.outlineSubtle),
+        border: Border.all(color: context.leafia.outlineSubtle),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -419,7 +460,7 @@ class _LocalBackupRow extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: LeafiaTypography.tabular(LeafiaTypography.labelSm)
-                      .copyWith(color: LeafiaColors.onSurfaceCard),
+                      .copyWith(color: context.leafia.onSurfaceCard),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -432,6 +473,21 @@ class _LocalBackupRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: LeafiaSpacing.gutterXs),
+          Semantics(
+            button: true,
+            label: 'Share ${entry.fileName}',
+            child: IconButton(
+              key: ValueKey('backup-share-${entry.fileName}'),
+              tooltip: 'Share backup',
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              icon: Icon(
+                Icons.share_outlined,
+                size: 20,
+                color: context.leafia.forestGreen,
+              ),
+              onPressed: disabled ? null : onShare,
+            ),
+          ),
           TactileButton.subtle(
             key: ValueKey('restore-backup-${entry.fileName}'),
             label: 'Restore',
@@ -445,10 +501,10 @@ class _LocalBackupRow extends StatelessWidget {
               key: ValueKey('delete-backup-${entry.fileName}'),
               tooltip: 'Delete backup',
               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-              icon: const Icon(
+              icon: Icon(
                 Icons.delete_outline_rounded,
                 size: 20,
-                color: LeafiaColors.terracottaDeep,
+                color: context.leafia.terracottaDeep,
               ),
               onPressed: disabled ? null : onDelete,
             ),
@@ -476,7 +532,7 @@ class _InspectionRow extends StatelessWidget {
         Text(
           value,
           style: LeafiaTypography.tabular(LeafiaTypography.labelSm).copyWith(
-            color: LeafiaColors.onSurfaceCard,
+            color: context.leafia.onSurfaceCard,
           ),
         ),
       ],

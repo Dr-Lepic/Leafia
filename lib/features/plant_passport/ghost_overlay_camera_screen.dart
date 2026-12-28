@@ -266,9 +266,9 @@ class _GhostOverlayCameraScreenState
                 context.go('/plants/${widget.plantId}');
               }
             },
-            icon: const Icon(
+            icon: Icon(
               Icons.arrow_back_rounded,
-              color: LeafiaColors.forestGreen,
+              color: context.leafia.forestGreen,
             ),
           ),
           Expanded(
@@ -294,14 +294,14 @@ class _GhostOverlayCameraScreenState
               vertical: LeafiaSpacing.gutterXs,
             ),
             decoration: BoxDecoration(
-              color: LeafiaColors.sageTint,
+              color: context.leafia.sageTint,
               borderRadius: LeafiaRadii.borderFull,
             ),
             child: Text(
               '$opacityPercent%',
               style: LeafiaTypography.tabular(
                 LeafiaTypography.labelSm,
-              ).copyWith(color: LeafiaColors.onSageTint),
+              ).copyWith(color: context.leafia.onSageTint),
             ),
           ),
         ],
@@ -331,8 +331,8 @@ class _GhostOverlayCameraScreenState
                   opacity: _ghostOpacity,
                   child: PlantPhotoBox(
                     photoPath: ghostPath,
-                    fallbackColor: LeafiaColors.sageTint,
-                    fallbackIconColor: LeafiaColors.forestGreen,
+                    fallbackColor: context.leafia.sageTint,
+                    fallbackIconColor: context.leafia.forestGreen,
                     fallbackIconSize: 72,
                     fallbackLabel: latestGrowthPhoto != null
                         ? 'Align with ${formatShortMonthDay(latestGrowthPhoto.takenAt)}'
@@ -353,7 +353,7 @@ class _GhostOverlayCameraScreenState
                   vertical: LeafiaSpacing.gutterXs,
                 ),
                 decoration: BoxDecoration(
-                  color: LeafiaColors.onCreamCanvas.withValues(alpha: 0.72),
+                  color: context.leafia.onCanvas.withValues(alpha: 0.72),
                   borderRadius: LeafiaRadii.borderFull,
                 ),
                 child: Text(
@@ -362,7 +362,7 @@ class _GhostOverlayCameraScreenState
                       : 'First growth snapshot',
                   style: LeafiaTypography.tabular(
                     LeafiaTypography.labelSm,
-                  ).copyWith(color: LeafiaColors.surfaceCard),
+                  ).copyWith(color: context.leafia.surfaceCard),
                 ),
               ),
             ),
@@ -375,9 +375,9 @@ class _GhostOverlayCameraScreenState
       margin: const EdgeInsets.all(LeafiaSpacing.pageMargin),
       padding: const EdgeInsets.all(LeafiaSpacing.gutterLg),
       decoration: BoxDecoration(
-        color: LeafiaColors.surfaceCard,
+        color: context.leafia.surfaceCard,
         borderRadius: LeafiaRadii.borderXl,
-        boxShadow: LeafiaShadows.card,
+        boxShadow: context.leafia.cardShadow,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -385,10 +385,10 @@ class _GhostOverlayCameraScreenState
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.opacity_rounded,
                 size: 18,
-                color: LeafiaColors.forestGreen,
+                color: context.leafia.forestGreen,
               ),
               const SizedBox(width: LeafiaSpacing.gutterSm),
               const Expanded(
@@ -401,7 +401,7 @@ class _GhostOverlayCameraScreenState
                 '$opacityPercent%',
                 style: LeafiaTypography.tabular(
                   LeafiaTypography.labelLg,
-                ).copyWith(color: LeafiaColors.forestGreen),
+                ).copyWith(color: context.leafia.forestGreen),
               ),
             ],
           ),
@@ -419,8 +419,8 @@ class _GhostOverlayCameraScreenState
                   value: _ghostOpacity,
                   min: _minOpacity,
                   max: _maxOpacity,
-                  activeColor: LeafiaColors.forestGreen,
-                  inactiveColor: LeafiaColors.outlineSubtle,
+                  activeColor: context.leafia.forestGreen,
+                  inactiveColor: context.leafia.outlineSubtle,
                   onChanged: (value) {
                     setState(() => _ghostOpacity = value);
                   },
@@ -447,9 +447,9 @@ class _GhostOverlayCameraScreenState
             TactileButton(
               label: _capturing ? 'Saving...' : 'Snap Growth Photo',
               icon: Icons.camera_alt_rounded,
-              backgroundColor: LeafiaColors.forestGreen,
-              foregroundColor: LeafiaColors.onForestGreen,
-              lipColor: LeafiaColors.forestGreenLip,
+              backgroundColor: context.leafia.forestGreen,
+              foregroundColor: context.leafia.onForestGreen,
+              lipColor: context.leafia.forestGreenLip,
               expand: true,
               onPressed: _capturing ? null : _captureFromCamera,
             ),
@@ -476,9 +476,9 @@ class _GhostOverlayCameraScreenState
                   child: TactileButton(
                     label: _capturing ? 'Saving...' : 'Capture Placeholder',
                     icon: Icons.add_a_photo_rounded,
-                    backgroundColor: LeafiaColors.forestGreen,
-                    foregroundColor: LeafiaColors.onForestGreen,
-                    lipColor: LeafiaColors.forestGreenLip,
+                    backgroundColor: context.leafia.forestGreen,
+                    foregroundColor: context.leafia.onForestGreen,
+                    lipColor: context.leafia.forestGreenLip,
                     expand: true,
                     onPressed: _capturing ? null : _capturePlaceholder,
                   ),
@@ -491,7 +491,7 @@ class _GhostOverlayCameraScreenState
     );
 
     return Scaffold(
-      backgroundColor: LeafiaColors.creamCanvas,
+      backgroundColor: context.leafia.canvas,
       resizeToAvoidBottomInset: true,
       body: SafeArea(
         child: LayoutBuilder(
@@ -540,7 +540,7 @@ class _CameraFallbackViewfinder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: LeafiaColors.onCreamCanvas,
+      color: context.leafia.onCanvas,
       alignment: Alignment.center,
       padding: const EdgeInsets.all(LeafiaSpacing.section),
       child: SingleChildScrollView(
@@ -548,18 +548,18 @@ class _CameraFallbackViewfinder extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
           if (isInitializing)
-            const CircularProgressIndicator(color: LeafiaColors.sageTint)
+            CircularProgressIndicator(color: context.leafia.sageTint)
           else ...[
             Container(
               width: 56,
               height: 56,
               decoration: BoxDecoration(
-                color: LeafiaColors.surfaceCard.withValues(alpha: 0.14),
+                color: context.leafia.surfaceCard.withValues(alpha: 0.14),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.videocam_off_rounded,
-                color: LeafiaColors.sageTint,
+                color: context.leafia.sageTint,
                 size: 28,
               ),
             ),
@@ -569,7 +569,7 @@ class _CameraFallbackViewfinder extends StatelessWidget {
                   ? 'Camera preview unavailable'
                   : 'Preparing camera...',
               style: LeafiaTypography.titleMd.copyWith(
-                color: LeafiaColors.surfaceCard,
+                color: context.leafia.surfaceCard,
               ),
               textAlign: TextAlign.center,
             ),
@@ -577,7 +577,7 @@ class _CameraFallbackViewfinder extends StatelessWidget {
             Text(
               'Pick a photo from your gallery or capture a placeholder snapshot below.',
               style: LeafiaTypography.bodySm.copyWith(
-                color: LeafiaColors.sageTint,
+                color: context.leafia.sageTint,
               ),
               textAlign: TextAlign.center,
             ),

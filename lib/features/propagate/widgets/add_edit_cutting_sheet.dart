@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:leafia/app/theme.dart';
 import 'package:leafia/core/services/adaptive_watering_scheduler.dart';
 import 'package:leafia/core/widgets/tactile_button.dart';
+import 'package:leafia/core/widgets/unsaved_changes_dialog.dart';
 import 'package:leafia/data/db/app_database.dart';
 import 'package:leafia/data/db/enums.dart';
 import 'package:leafia/data/providers/database_providers.dart';
@@ -51,8 +52,54 @@ class _AddEditCuttingSheetState extends ConsumerState<AddEditCuttingSheet> {
   int _waterRefreshIntervalDays = 5;
   String? _photoPath;
   bool _isSaving = false;
+  bool _allowPop = false;
+  bool _isPromptingDiscard = false;
+  bool _wasDirty = false;
+  late String _initialDraftSignature;
 
   bool get _isEditing => widget.existingCutting != null;
+
+  String _currentDraftSignature() {
+    return [
+      _nameController.text,
+      _speciesController.text,
+      _containerController.text,
+      _notesController.text,
+      '${_parentPlantId ?? ''}',
+      _medium.name,
+      _stage.name,
+      '$_waterRefreshIntervalDays',
+      _photoPath ?? '',
+    ].join('\u001f');
+  }
+
+  bool get _hasUnsavedChanges =>
+      _currentDraftSignature() != _initialDraftSignature;
+
+  void _syncDirtyState() {
+    final dirty = _hasUnsavedChanges;
+    if (dirty != _wasDirty && mounted) {
+      setState(() => _wasDirty = dirty);
+    }
+  }
+
+  Future<void> _handleRequestClose() async {
+    if (_isSaving || _isPromptingDiscard) return;
+    if (!_hasUnsavedChanges) {
+      Navigator.of(context).pop();
+      return;
+    }
+    _isPromptingDiscard = true;
+    try {
+      final shouldDiscard = await confirmDiscardUnsavedChanges(context);
+      if (shouldDiscard && mounted) {
+        setState(() => _allowPop = true);
+        Navigator.of(context).pop();
+      }
+    } finally {
+      _isPromptingDiscard = false;
+    }
+  }
 
   @override
   void initState() {
@@ -69,10 +116,19 @@ class _AddEditCuttingSheetState extends ConsumerState<AddEditCuttingSheet> {
       _waterRefreshIntervalDays = existing.waterRefreshIntervalDays ?? 5;
       _photoPath = existing.photoPath;
     }
+    _initialDraftSignature = _currentDraftSignature();
+    _nameController.addListener(_syncDirtyState);
+    _speciesController.addListener(_syncDirtyState);
+    _containerController.addListener(_syncDirtyState);
+    _notesController.addListener(_syncDirtyState);
   }
 
   @override
   void dispose() {
+    _nameController.removeListener(_syncDirtyState);
+    _speciesController.removeListener(_syncDirtyState);
+    _containerController.removeListener(_syncDirtyState);
+    _notesController.removeListener(_syncDirtyState);
     _nameController.dispose();
     _speciesController.dispose();
     _containerController.dispose();
@@ -155,7 +211,10 @@ class _AddEditCuttingSheetState extends ConsumerState<AddEditCuttingSheet> {
             notes: drift.Value(notes),
           ),
         );
-        if (mounted) Navigator.of(context).pop(existing.id);
+        if (mounted) {
+          _allowPop = true;
+          Navigator.of(context).pop(existing.id);
+        }
       } else {
         final nextRefresh = isWater
             ? today.add(Duration(days: _waterRefreshIntervalDays))
@@ -175,7 +234,10 @@ class _AddEditCuttingSheetState extends ConsumerState<AddEditCuttingSheet> {
             notes: drift.Value(notes),
           ),
         );
-        if (mounted) Navigator.of(context).pop(newId);
+        if (mounted) {
+          _allowPop = true;
+          Navigator.of(context).pop(newId);
+        }
       }
     } finally {
       if (mounted) {
@@ -191,7 +253,7 @@ class _AddEditCuttingSheetState extends ConsumerState<AddEditCuttingSheet> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: LeafiaColors.surfaceCard,
+        backgroundColor: context.leafia.surfaceCard,
         shape: RoundedRectangleBorder(borderRadius: LeafiaRadii.borderXl),
         title: const Text(
           'Delete Cutting?',
@@ -207,7 +269,7 @@ class _AddEditCuttingSheetState extends ConsumerState<AddEditCuttingSheet> {
             child: Text(
               'Cancel',
               style: LeafiaTypography.labelLg.copyWith(
-                color: LeafiaColors.onSurfaceSubtle,
+                color: context.leafia.onSurfaceSubtle,
               ),
             ),
           ),
@@ -217,7 +279,7 @@ class _AddEditCuttingSheetState extends ConsumerState<AddEditCuttingSheet> {
             child: Text(
               'Delete',
               style: LeafiaTypography.labelLg.copyWith(
-                color: LeafiaColors.terracottaDeep,
+                color: context.leafia.terracottaDeep,
               ),
             ),
           ),
@@ -233,6 +295,7 @@ class _AddEditCuttingSheetState extends ConsumerState<AddEditCuttingSheet> {
       await ref.read(propagationsDaoProvider).deletePropagation(existing.id);
       if (!mounted) return;
       final messenger = ScaffoldMessenger.maybeOf(context);
+      _allowPop = true;
       Navigator.of(context).pop(null);
       messenger
         ?..hideCurrentSnackBar()
@@ -260,61 +323,69 @@ class _AddEditCuttingSheetState extends ConsumerState<AddEditCuttingSheet> {
         PropagationStage.potted,
     ];
 
-    return Padding(
-      padding: EdgeInsets.only(bottom: bottomInset),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: maxHeight),
-        child: ClipRRect(
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(LeafiaRadii.xl),
-          ),
-          child: Scaffold(
-            backgroundColor: LeafiaColors.creamCanvas,
-            body: SafeArea(
-              top: false,
-              child: Column(
-                children: [
-                  const SizedBox(height: LeafiaSpacing.gutterSm),
-                  Center(
-                    child: Container(
-                      width: 36,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: LeafiaColors.outlineSubtle,
-                        borderRadius: LeafiaRadii.borderFull,
+    final canPop = _allowPop || _isSaving || !_hasUnsavedChanges;
+
+    return PopScope(
+      canPop: canPop,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        _handleRequestClose();
+      },
+      child: Padding(
+        padding: EdgeInsets.only(bottom: bottomInset),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: maxHeight),
+          child: ClipRRect(
+            borderRadius: BorderRadius.vertical(
+              top: Radius.circular(LeafiaRadii.xl),
+            ),
+            child: Scaffold(
+              backgroundColor: context.leafia.canvas,
+              body: SafeArea(
+                top: false,
+                child: Column(
+                  children: [
+                    const SizedBox(height: LeafiaSpacing.gutterSm),
+                    Center(
+                      child: Container(
+                        width: 36,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: context.leafia.outlineSubtle,
+                          borderRadius: LeafiaRadii.borderFull,
+                        ),
                       ),
                     ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      LeafiaSpacing.pageMargin,
-                      LeafiaSpacing.gutterSm,
-                      LeafiaSpacing.gutterSm,
-                      LeafiaSpacing.gutterSm,
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        LeafiaSpacing.pageMargin,
+                        LeafiaSpacing.gutterSm,
+                        LeafiaSpacing.gutterSm,
+                        LeafiaSpacing.gutterSm,
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              _isEditing ? 'Edit Cutting' : 'New Cutting',
+                              style: LeafiaTypography.headlineMd,
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: 'Close',
+                            constraints: const BoxConstraints(
+                              minWidth: 48,
+                              minHeight: 48,
+                            ),
+                            onPressed: _handleRequestClose,
+                            icon: Icon(
+                              Icons.close_rounded,
+                              color: context.leafia.textMuted,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            _isEditing ? 'Edit Cutting' : 'New Cutting',
-                            style: LeafiaTypography.headlineMd,
-                          ),
-                        ),
-                        IconButton(
-                          tooltip: 'Close',
-                          constraints: const BoxConstraints(
-                            minWidth: 48,
-                            minHeight: 48,
-                          ),
-                          onPressed: () => Navigator.of(context).pop(),
-                          icon: const Icon(
-                            Icons.close_rounded,
-                            color: LeafiaColors.textMuted,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
                   Expanded(
                     child: Form(
                       key: _formKey,
@@ -354,19 +425,19 @@ class _AddEditCuttingSheetState extends ConsumerState<AddEditCuttingSheet> {
                       LeafiaSpacing.pageMargin,
                       LeafiaSpacing.gutterLg,
                     ),
-                    decoration: const BoxDecoration(
-                      color: LeafiaColors.surfaceCard,
+                    decoration: BoxDecoration(
+                      color: context.leafia.surfaceCard,
                       border: Border(
-                        top: BorderSide(color: LeafiaColors.outlineSubtle),
+                        top: BorderSide(color: context.leafia.outlineSubtle),
                       ),
                     ),
                     child: TactileButton(
                       key: const ValueKey('save-cutting-button'),
                       label: _isEditing ? 'Save Changes' : 'Save Cutting',
                       icon: Icons.check_rounded,
-                      backgroundColor: LeafiaColors.forestGreen,
-                      foregroundColor: LeafiaColors.onForestGreen,
-                      lipColor: LeafiaColors.forestGreenLip,
+                      backgroundColor: context.leafia.forestGreen,
+                      foregroundColor: context.leafia.onForestGreen,
+                      lipColor: context.leafia.forestGreenLip,
                       expand: true,
                       onPressed: _isSaving ? null : _saveCutting,
                     ),
@@ -377,6 +448,7 @@ class _AddEditCuttingSheetState extends ConsumerState<AddEditCuttingSheet> {
           ),
         ),
       ),
+    ),
     );
   }
 
@@ -393,8 +465,8 @@ class _AddEditCuttingSheetState extends ConsumerState<AddEditCuttingSheet> {
               child: PlantPhotoBox(
                 photoPath: _photoPath,
                 cacheWidth: 192,
-                fallbackColor: LeafiaColors.sageTint,
-                fallbackIconColor: LeafiaColors.forestGreen,
+                fallbackColor: context.leafia.sageTint,
+                fallbackIconColor: context.leafia.forestGreen,
                 fallbackIconSize: 30,
               ),
             ),
@@ -478,17 +550,17 @@ class _AddEditCuttingSheetState extends ConsumerState<AddEditCuttingSheet> {
           ChoiceChip(
             label: const Text('None'),
             selected: _parentPlantId == null,
-            selectedColor: LeafiaColors.sageTint,
-            backgroundColor: LeafiaColors.surfaceSubtle,
+            selectedColor: context.leafia.sageTint,
+            backgroundColor: context.leafia.surfaceSubtle,
             side: BorderSide(
               color: _parentPlantId == null
-                  ? LeafiaColors.forestGreen
-                  : LeafiaColors.outlineSubtle,
+                  ? context.leafia.forestGreen
+                  : context.leafia.outlineSubtle,
             ),
             labelStyle: LeafiaTypography.labelSm.copyWith(
               color: _parentPlantId == null
-                  ? LeafiaColors.onSageTint
-                  : LeafiaColors.onSurfaceSubtle,
+                  ? context.leafia.onSageTint
+                  : context.leafia.onSurfaceSubtle,
             ),
             onSelected: (_) => setState(() => _parentPlantId = null),
           ),
@@ -496,17 +568,17 @@ class _AddEditCuttingSheetState extends ConsumerState<AddEditCuttingSheet> {
             ChoiceChip(
               label: Text(plant.nickname),
               selected: _parentPlantId == plant.id,
-              selectedColor: LeafiaColors.sageTint,
-              backgroundColor: LeafiaColors.surfaceSubtle,
+              selectedColor: context.leafia.sageTint,
+              backgroundColor: context.leafia.surfaceSubtle,
               side: BorderSide(
                 color: _parentPlantId == plant.id
-                    ? LeafiaColors.forestGreen
-                    : LeafiaColors.outlineSubtle,
+                    ? context.leafia.forestGreen
+                    : context.leafia.outlineSubtle,
               ),
               labelStyle: LeafiaTypography.labelSm.copyWith(
                 color: _parentPlantId == plant.id
-                    ? LeafiaColors.onSageTint
-                    : LeafiaColors.onSurfaceSubtle,
+                    ? context.leafia.onSageTint
+                    : context.leafia.onSurfaceSubtle,
               ),
               onSelected: (_) {
                 setState(() {
@@ -538,22 +610,22 @@ class _AddEditCuttingSheetState extends ConsumerState<AddEditCuttingSheet> {
                   label: Text(medium.displayName),
                   selected: _medium == medium,
                   selectedColor: medium == PropagationMedium.water
-                      ? LeafiaColors.waterTint
-                      : LeafiaColors.sageTint,
-                  backgroundColor: LeafiaColors.surfaceSubtle,
+                      ? context.leafia.waterTint
+                      : context.leafia.sageTint,
+                  backgroundColor: context.leafia.surfaceSubtle,
                   side: BorderSide(
                     color: _medium == medium
                         ? (medium == PropagationMedium.water
-                              ? LeafiaColors.waterBlueDeep
-                              : LeafiaColors.forestGreen)
-                        : LeafiaColors.outlineSubtle,
+                              ? context.leafia.waterBlueDeep
+                              : context.leafia.forestGreen)
+                        : context.leafia.outlineSubtle,
                   ),
                   labelStyle: LeafiaTypography.labelSm.copyWith(
                     color: _medium == medium
                         ? (medium == PropagationMedium.water
-                              ? LeafiaColors.onWaterTint
-                              : LeafiaColors.onSageTint)
-                        : LeafiaColors.onSurfaceSubtle,
+                              ? context.leafia.onWaterTint
+                              : context.leafia.onSageTint)
+                        : context.leafia.onSurfaceSubtle,
                   ),
                   onSelected: (_) => setState(() => _medium = medium),
                 ),
@@ -577,15 +649,15 @@ class _AddEditCuttingSheetState extends ConsumerState<AddEditCuttingSheet> {
                 vertical: LeafiaSpacing.gutterXs,
               ),
               decoration: BoxDecoration(
-                color: LeafiaColors.waterTint,
+                color: context.leafia.waterTint,
                 borderRadius: LeafiaRadii.borderMd,
               ),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.water_drop_rounded,
                     size: 18,
-                    color: LeafiaColors.waterBlueDeep,
+                    color: context.leafia.waterBlueDeep,
                   ),
                   const SizedBox(width: LeafiaSpacing.gutterSm),
                   Expanded(
@@ -594,7 +666,7 @@ class _AddEditCuttingSheetState extends ConsumerState<AddEditCuttingSheet> {
                       key: const ValueKey('water-refresh-interval-label'),
                       style: LeafiaTypography.tabular(
                         LeafiaTypography.labelLg,
-                      ).copyWith(color: LeafiaColors.onWaterTint),
+                      ).copyWith(color: context.leafia.onWaterTint),
                     ),
                   ),
                   IconButton(
@@ -606,9 +678,9 @@ class _AddEditCuttingSheetState extends ConsumerState<AddEditCuttingSheet> {
                     onPressed: _waterRefreshIntervalDays > 1
                         ? () => setState(() => _waterRefreshIntervalDays -= 1)
                         : null,
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.remove_circle_outline_rounded,
-                      color: LeafiaColors.waterBlueDeep,
+                      color: context.leafia.waterBlueDeep,
                     ),
                   ),
                   IconButton(
@@ -620,9 +692,9 @@ class _AddEditCuttingSheetState extends ConsumerState<AddEditCuttingSheet> {
                     onPressed: _waterRefreshIntervalDays < 30
                         ? () => setState(() => _waterRefreshIntervalDays += 1)
                         : null,
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.add_circle_outline_rounded,
-                      color: LeafiaColors.waterBlueDeep,
+                      color: context.leafia.waterBlueDeep,
                     ),
                   ),
                 ],
@@ -646,17 +718,17 @@ class _AddEditCuttingSheetState extends ConsumerState<AddEditCuttingSheet> {
               key: ValueKey('cutting-stage-chip-${stage.name}'),
               label: Text(stage.displayName),
               selected: _stage == stage,
-              selectedColor: LeafiaColors.sageTint,
-              backgroundColor: LeafiaColors.surfaceSubtle,
+              selectedColor: context.leafia.sageTint,
+              backgroundColor: context.leafia.surfaceSubtle,
               side: BorderSide(
                 color: _stage == stage
-                    ? LeafiaColors.forestGreen
-                    : LeafiaColors.outlineSubtle,
+                    ? context.leafia.forestGreen
+                    : context.leafia.outlineSubtle,
               ),
               labelStyle: LeafiaTypography.labelSm.copyWith(
                 color: _stage == stage
-                    ? LeafiaColors.onSageTint
-                    : LeafiaColors.onSurfaceSubtle,
+                    ? context.leafia.onSageTint
+                    : context.leafia.onSurfaceSubtle,
               ),
               onSelected: (_) => setState(() => _stage = stage),
             ),
@@ -686,9 +758,9 @@ class _AddEditCuttingSheetState extends ConsumerState<AddEditCuttingSheet> {
       key: const ValueKey('delete-cutting-button'),
       label: 'Delete Cutting',
       icon: Icons.delete_outline_rounded,
-      backgroundColor: LeafiaColors.terracottaTint,
-      foregroundColor: LeafiaColors.onTerracottaTint,
-      borderColor: LeafiaColors.terracottaDeep,
+      backgroundColor: context.leafia.terracottaTint,
+      foregroundColor: context.leafia.onTerracottaTint,
+      borderColor: context.leafia.terracottaDeep,
       expand: true,
       onPressed: _isSaving ? null : _confirmAndDelete,
     );
@@ -710,9 +782,9 @@ class _CuttingFormCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: LeafiaColors.surfaceCard,
+        color: context.leafia.surfaceCard,
         borderRadius: LeafiaRadii.borderXl,
-        boxShadow: LeafiaShadows.card,
+        boxShadow: context.leafia.cardShadow,
       ),
       child: Material(
         type: MaterialType.transparency,

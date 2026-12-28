@@ -9,12 +9,15 @@ import 'package:leafia/data/db/app_database.dart';
 import 'package:leafia/data/db/daos/plants_dao.dart';
 import 'package:leafia/data/db/enums.dart';
 import 'package:leafia/data/providers/database_providers.dart';
+import 'package:leafia/data/providers/settings_providers.dart';
 import 'package:leafia/data/seed/plant_encyclopedia.dart';
 import 'package:leafia/features/explore/widgets/toxicity_breakdown_card.dart';
 import 'package:leafia/features/plant_passport/widgets/care_cycle_editor_sheet.dart';
 import 'package:leafia/features/plant_passport/widgets/care_cycles_card.dart';
+import 'package:leafia/features/plant_passport/widgets/care_history_timeline_card.dart';
 import 'package:leafia/features/plant_passport/widgets/growth_journal_strip.dart';
 import 'package:leafia/features/plant_passport/widgets/growth_timeline_slider_sheet.dart';
+import 'package:leafia/features/plant_passport/widgets/health_diagnostics_card.dart';
 import 'package:leafia/features/plant_passport/widgets/plant_photo_box.dart';
 import 'package:leafia/features/plant_passport/widgets/potted_specs_strip.dart';
 import 'package:leafia/features/plants/widgets/add_edit_plant_sheet.dart';
@@ -57,6 +60,11 @@ class _PlantPassportScreenState extends ConsumerState<PlantPassportScreen> {
     return '$statusLabel • Next water in $diffDays days';
   }
 
+  SeasonalRhythm _activeSeasonalRhythm() {
+    return ref.read(seasonalRhythmProvider).asData?.value ??
+        SeasonalRhythm.springFall;
+  }
+
   Future<void> _handleLogSchedule(
     PlantPassportData data,
     CareSchedule schedule,
@@ -64,7 +72,11 @@ class _PlantPassportScreenState extends ConsumerState<PlantPassportScreen> {
     final now = ref.read(todayClockProvider)();
     final receipt = await ref
         .read(careDaoProvider)
-        .completeScheduleTaskWithReceipt(schedule.id, now: now);
+        .completeScheduleTaskWithReceipt(
+          schedule.id,
+          now: now,
+          seasonalRhythm: _activeSeasonalRhythm(),
+        );
     if (receipt == null || !mounted) return;
 
     ref.read(todayUndoStoreProvider.notifier).record(receipt.undoSnapshot);
@@ -90,7 +102,6 @@ class _PlantPassportScreenState extends ConsumerState<PlantPassportScreen> {
           ),
           action: SnackBarAction(
             label: 'Undo',
-            textColor: LeafiaColors.sageTint,
             onPressed: () {
               final snapshot = ref
                   .read(todayUndoStoreProvider.notifier)
@@ -106,7 +117,8 @@ class _PlantPassportScreenState extends ConsumerState<PlantPassportScreen> {
 
   Future<void> _handleAdHocWater(PlantPassportData data) async {
     final now = ref.read(todayClockProvider)();
-    await ref.read(careDaoProvider).logAdHocCare(
+    final careDao = ref.read(careDaoProvider);
+    final logId = await careDao.logAdHocCare(
       plantId: data.plant.id,
       taskType: CareTaskType.water,
       now: now,
@@ -115,7 +127,15 @@ class _PlantPassportScreenState extends ConsumerState<PlantPassportScreen> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(content: Text('Watered ${data.plant.nickname}')),
+        SnackBar(
+          content: Text('Watered ${data.plant.nickname}'),
+          action: SnackBarAction(
+            label: 'Undo',
+            onPressed: () {
+              careDao.undoCompletedLogById(logId, now: now);
+            },
+          ),
+        ),
       );
   }
 
@@ -124,7 +144,8 @@ class _PlantPassportScreenState extends ConsumerState<PlantPassportScreen> {
     CareSchedule schedule,
   ) async {
     final now = ref.read(todayClockProvider)();
-    await ref.read(careDaoProvider).markStillDamp(schedule.id, now: now);
+    final careDao = ref.read(careDaoProvider);
+    final snapshot = await careDao.markStillDamp(schedule.id, now: now);
     if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -133,6 +154,14 @@ class _PlantPassportScreenState extends ConsumerState<PlantPassportScreen> {
           content: Text(
             'Still damp — ${data.plant.nickname} snoozed for 2 days',
           ),
+          action: snapshot != null
+              ? SnackBarAction(
+                  label: 'Undo',
+                  onPressed: () {
+                    careDao.undoCompletedTasks([snapshot]);
+                  },
+                )
+              : null,
         ),
       );
   }
@@ -145,6 +174,7 @@ class _PlantPassportScreenState extends ConsumerState<PlantPassportScreen> {
       prompt.scheduleId,
       accept: accept,
       now: now,
+      seasonalRhythm: _activeSeasonalRhythm(),
     );
     if (!mounted) return;
     setState(() => _adaptivePrompt = null);
@@ -194,18 +224,19 @@ class _PlantPassportScreenState extends ConsumerState<PlantPassportScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.leafia;
     final passportAsync = ref.watch(plantPassportStreamProvider(widget.plantId));
     final now = ref.watch(todayClockProvider)();
 
     return passportAsync.when(
-      loading: () => const Scaffold(
-        backgroundColor: LeafiaColors.creamCanvas,
+      loading: () => Scaffold(
+        backgroundColor: palette.canvas,
         body: Center(
-          child: CircularProgressIndicator(color: LeafiaColors.forestGreen),
+          child: CircularProgressIndicator(color: palette.forestGreen),
         ),
       ),
-      error: (err, _) => Scaffold(
-        backgroundColor: LeafiaColors.creamCanvas,
+      error: (_, _) => Scaffold(
+        backgroundColor: palette.canvas,
         body: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(LeafiaSpacing.pageMargin),
@@ -214,18 +245,34 @@ class _PlantPassportScreenState extends ConsumerState<PlantPassportScreen> {
               children: [
                 IconButton(
                   onPressed: _navigateBack,
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.arrow_back_rounded,
-                    color: LeafiaColors.forestGreen,
+                    color: palette.forestGreen,
                   ),
                 ),
                 const SizedBox(height: LeafiaSpacing.gutterMd),
                 Text(
                   'Could not load Plant Passport',
-                  style: LeafiaTypography.headlineMd,
+                  style: LeafiaTypography.headlineMd.copyWith(
+                    color: palette.onCanvas,
+                  ),
                 ),
                 const SizedBox(height: LeafiaSpacing.gutterSm),
-                Text('$err', style: LeafiaTypography.bodySm),
+                Text(
+                  'Something went wrong while reading this plant from your local database. Please try again.',
+                  style: LeafiaTypography.bodyMd.copyWith(
+                    color: palette.textMuted,
+                  ),
+                ),
+                const SizedBox(height: LeafiaSpacing.gutterMd),
+                TactileButton.subtle(
+                  label: 'Retry',
+                  icon: Icons.refresh_rounded,
+                  compact: true,
+                  onPressed: () => ref.invalidate(
+                    plantPassportStreamProvider(widget.plantId),
+                  ),
+                ),
               ],
             ),
           ),
@@ -234,7 +281,7 @@ class _PlantPassportScreenState extends ConsumerState<PlantPassportScreen> {
       data: (data) {
         if (data == null) {
           return Scaffold(
-            backgroundColor: LeafiaColors.creamCanvas,
+            backgroundColor: palette.canvas,
             body: SafeArea(
               child: Padding(
                 padding: const EdgeInsets.all(LeafiaSpacing.pageMargin),
@@ -243,20 +290,24 @@ class _PlantPassportScreenState extends ConsumerState<PlantPassportScreen> {
                   children: [
                     IconButton(
                       onPressed: _navigateBack,
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.arrow_back_rounded,
-                        color: LeafiaColors.forestGreen,
+                        color: palette.forestGreen,
                       ),
                     ),
                     const SizedBox(height: LeafiaSpacing.gutterLg),
-                    const Text(
+                    Text(
                       'Plant not found',
-                      style: LeafiaTypography.headlineMd,
+                      style: LeafiaTypography.headlineMd.copyWith(
+                        color: palette.onCanvas,
+                      ),
                     ),
                     const SizedBox(height: LeafiaSpacing.gutterSm),
-                    const Text(
+                    Text(
                       'This plant may have been removed from your collection.',
-                      style: LeafiaTypography.bodyMd,
+                      style: LeafiaTypography.bodyMd.copyWith(
+                        color: palette.textMuted,
+                      ),
                     ),
                   ],
                 ),
@@ -290,7 +341,7 @@ class _PlantPassportScreenState extends ConsumerState<PlantPassportScreen> {
         }
 
         return Scaffold(
-          backgroundColor: LeafiaColors.creamCanvas,
+          backgroundColor: palette.canvas,
           bottomNavigationBar: _StickyPassportActionBar(
             nextSchedule: nextSchedule,
             onTrigger: () {
@@ -321,8 +372,8 @@ class _PlantPassportScreenState extends ConsumerState<PlantPassportScreen> {
                               children: [
                                 PlantPhotoBox(
                                   photoPath: plant.coverPhotoPath,
-                                  fallbackColor: LeafiaColors.sageTint,
-                                  fallbackIconColor: LeafiaColors.forestGreen,
+                                  fallbackColor: palette.sageTint,
+                                  fallbackIconColor: palette.forestGreen,
                                   fallbackIconSize: 64,
                                 ),
                                 // Subtle gradient scrim for overlay controls
@@ -386,9 +437,10 @@ class _PlantPassportScreenState extends ConsumerState<PlantPassportScreen> {
                               vertical: LeafiaSpacing.gutterMd,
                             ),
                             decoration: BoxDecoration(
-                              color: LeafiaColors.surfaceCard,
+                              color: palette.surfaceCard,
                               borderRadius: LeafiaRadii.borderXl,
-                              boxShadow: LeafiaShadows.card,
+                              border: palette.cardBorder,
+                              boxShadow: palette.cardShadow,
                             ),
                             child: Row(
                               children: [
@@ -399,7 +451,7 @@ class _PlantPassportScreenState extends ConsumerState<PlantPassportScreen> {
                                     _formatMoodSummary(data, now),
                                     style: LeafiaTypography.tabular(
                                       LeafiaTypography.titleMd,
-                                    ),
+                                    ).copyWith(color: palette.onSurfaceCard),
                                   ),
                                 ),
                               ],
@@ -423,13 +475,15 @@ class _PlantPassportScreenState extends ConsumerState<PlantPassportScreen> {
                           // Identity Section
                           Text(
                             plant.nickname,
-                            style: LeafiaTypography.headlineLgMobile,
+                            style: LeafiaTypography.headlineLgMobile.copyWith(
+                              color: palette.onCanvas,
+                            ),
                           ),
                           const SizedBox(height: LeafiaSpacing.gutterXs),
                           Text(
                             plant.speciesName,
                             style: LeafiaTypography.bodyMd.copyWith(
-                              color: LeafiaColors.textMuted,
+                              color: palette.textMuted,
                             ),
                           ),
                           const SizedBox(height: LeafiaSpacing.gutterMd),
@@ -441,8 +495,8 @@ class _PlantPassportScreenState extends ConsumerState<PlantPassportScreen> {
                                 icon: Icons.wb_sunny_outlined,
                                 label:
                                     '${space.name} • ${space.lightLevel.displayName}',
-                                backgroundColor: LeafiaColors.sageTint,
-                                foregroundColor: LeafiaColors.onSageTint,
+                                backgroundColor: palette.sageTint,
+                                foregroundColor: palette.onSageTint,
                               ),
                               _PetSafetyChip(
                                 petSafe: plant.petSafe,
@@ -456,7 +510,7 @@ class _PlantPassportScreenState extends ConsumerState<PlantPassportScreen> {
                             Text(
                               plant.notes!.trim(),
                               style: LeafiaTypography.bodyMd.copyWith(
-                                color: LeafiaColors.onSurfaceSubtle,
+                                color: palette.onSurfaceSubtle,
                               ),
                             ),
                           ],
@@ -512,6 +566,21 @@ class _PlantPassportScreenState extends ConsumerState<PlantPassportScreen> {
 
                           const SizedBox(height: LeafiaSpacing.section),
 
+                          // Health & Diagnostics Card
+                          HealthDiagnosticsCard(
+                            key: const ValueKey(
+                              'passport-health-diagnostics-card',
+                            ),
+                            data: data,
+                          ),
+
+                          const SizedBox(height: LeafiaSpacing.section),
+
+                          // Care History Timeline Card
+                          CareHistoryTimelineCard(plantId: data.plant.id),
+
+                          const SizedBox(height: LeafiaSpacing.section),
+
                           // Growth Journal Strip
                           GrowthJournalStrip(
                             photos: data.growthPhotos,
@@ -553,6 +622,7 @@ class _HeroCircleButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.leafia;
     return Tooltip(
       message: tooltip,
       child: Semantics(
@@ -572,13 +642,13 @@ class _HeroCircleButton extends StatelessWidget {
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: LeafiaColors.surfaceCard.withValues(alpha: 0.92),
+                    color: palette.surfaceCard.withValues(alpha: 0.92),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
                     icon,
                     size: 20,
-                    color: LeafiaColors.forestGreen,
+                    color: palette.forestGreen,
                   ),
                 ),
               ),
@@ -647,24 +717,25 @@ class _PetSafetyChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.leafia;
     final (icon, label, bg, fg) = switch (petSafe) {
       true => (
         Icons.pets_rounded,
         'Pet-Safe',
-        LeafiaColors.sageTint,
-        LeafiaColors.onSageTint,
+        palette.sageTint,
+        palette.onSageTint,
       ),
       false => (
         Icons.warning_amber_rounded,
         'Toxic to Pets',
-        LeafiaColors.terracottaTint,
-        LeafiaColors.onTerracottaTint,
+        palette.terracottaTint,
+        palette.onTerracottaTint,
       ),
       null => (
         Icons.pets_rounded,
         'Pet Safety Unknown',
-        LeafiaColors.surfaceSubtle,
-        LeafiaColors.onSurfaceSubtle,
+        palette.surfaceSubtle,
+        palette.onSurfaceSubtle,
       ),
     };
     return Semantics(
@@ -700,6 +771,7 @@ class _StickyPassportActionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.leafia;
     final taskType = nextSchedule?.taskType ?? CareTaskType.water;
     final buttonKey = ValueKey(
       'passport-action-${nextSchedule?.id ?? 0}-${nextSchedule?.lastCompletedAt?.millisecondsSinceEpoch ?? 0}-$taskType',
@@ -711,10 +783,10 @@ class _StickyPassportActionBar extends StatelessWidget {
         label: 'Hold to Water',
         completedLabel: 'Watered',
         icon: Icons.water_drop_rounded,
-        backgroundColor: LeafiaColors.waterBlueDeep,
-        foregroundColor: LeafiaColors.onWaterBlueDeep,
-        lipColor: LeafiaColors.waterBlueLip,
-        fillColor: LeafiaColors.waterTint.withValues(alpha: 0.35),
+        backgroundColor: palette.waterBlueDeep,
+        foregroundColor: palette.onWaterBlueDeep,
+        lipColor: palette.waterBlueLip,
+        fillColor: palette.waterTint.withValues(alpha: 0.35),
         onCompleted: onTrigger,
       ),
       CareTaskType.fertilize => HoldToActButton(
@@ -722,19 +794,19 @@ class _StickyPassportActionBar extends StatelessWidget {
         label: 'Hold to Feed',
         completedLabel: 'Fed',
         icon: Icons.science_rounded,
-        backgroundColor: LeafiaColors.forestGreen,
-        foregroundColor: LeafiaColors.onForestGreen,
-        lipColor: LeafiaColors.forestGreenLip,
-        fillColor: LeafiaColors.sageTint.withValues(alpha: 0.28),
+        backgroundColor: palette.forestGreen,
+        foregroundColor: palette.onForestGreen,
+        lipColor: palette.forestGreenLip,
+        fillColor: palette.sageTint.withValues(alpha: 0.28),
         onCompleted: onTrigger,
       ),
       CareTaskType.rotate => TactileButton(
         key: buttonKey,
         label: 'Mark Rotated',
         icon: Icons.rotate_right_rounded,
-        backgroundColor: LeafiaColors.terracottaDeep,
-        foregroundColor: LeafiaColors.onTerracottaDeep,
-        lipColor: LeafiaColors.terracottaLip,
+        backgroundColor: palette.terracottaDeep,
+        foregroundColor: palette.onTerracottaDeep,
+        lipColor: palette.terracottaLip,
         expand: true,
         onPressed: onTrigger,
       ),
@@ -742,9 +814,9 @@ class _StickyPassportActionBar extends StatelessWidget {
         key: buttonKey,
         label: 'Mark Misted',
         icon: Icons.grain_rounded,
-        backgroundColor: LeafiaColors.waterBlueDeep,
-        foregroundColor: LeafiaColors.onWaterBlueDeep,
-        lipColor: LeafiaColors.waterBlueLip,
+        backgroundColor: palette.waterBlueDeep,
+        foregroundColor: palette.onWaterBlueDeep,
+        lipColor: palette.waterBlueLip,
         expand: true,
         onPressed: onTrigger,
       ),
@@ -752,9 +824,9 @@ class _StickyPassportActionBar extends StatelessWidget {
         key: buttonKey,
         label: 'Mark Wiped',
         icon: Icons.cleaning_services_rounded,
-        backgroundColor: LeafiaColors.forestGreen,
-        foregroundColor: LeafiaColors.onForestGreen,
-        lipColor: LeafiaColors.forestGreenLip,
+        backgroundColor: palette.forestGreen,
+        foregroundColor: palette.onForestGreen,
+        lipColor: palette.forestGreenLip,
         expand: true,
         onPressed: onTrigger,
       ),
@@ -762,9 +834,9 @@ class _StickyPassportActionBar extends StatelessWidget {
         key: buttonKey,
         label: 'Mark Repotted',
         icon: Icons.yard_rounded,
-        backgroundColor: LeafiaColors.terracottaDeep,
-        foregroundColor: LeafiaColors.onTerracottaDeep,
-        lipColor: LeafiaColors.terracottaLip,
+        backgroundColor: palette.terracottaDeep,
+        foregroundColor: palette.onTerracottaDeep,
+        lipColor: palette.terracottaLip,
         expand: true,
         onPressed: onTrigger,
       ),
@@ -772,21 +844,21 @@ class _StickyPassportActionBar extends StatelessWidget {
         key: buttonKey,
         label: 'Log Treatment',
         icon: Icons.healing_rounded,
-        backgroundColor: LeafiaColors.terracottaDeep,
-        foregroundColor: LeafiaColors.onTerracottaDeep,
-        lipColor: LeafiaColors.terracottaLip,
+        backgroundColor: palette.terracottaDeep,
+        foregroundColor: palette.onTerracottaDeep,
+        lipColor: palette.terracottaLip,
         expand: true,
         onPressed: onTrigger,
       ),
     };
 
     return Container(
-      decoration: const BoxDecoration(
-        color: LeafiaColors.surfaceCard,
+      decoration: BoxDecoration(
+        color: palette.surfaceCard,
         border: Border(
-          top: BorderSide(color: LeafiaColors.outlineSubtle),
+          top: BorderSide(color: palette.outlineSubtle),
         ),
-        boxShadow: LeafiaShadows.navBar,
+        boxShadow: palette.navBarShadow,
       ),
       child: SafeArea(
         top: false,

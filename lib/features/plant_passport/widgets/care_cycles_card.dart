@@ -66,9 +66,9 @@ class CareCyclesCard extends StatelessWidget {
             TactileButton(
               label: '+ Add Cycle',
               compact: true,
-              backgroundColor: LeafiaColors.sageTint,
-              foregroundColor: LeafiaColors.onSageTint,
-              borderColor: LeafiaColors.sageBorder,
+              backgroundColor: context.leafia.sageTint,
+              foregroundColor: context.leafia.onSageTint,
+              borderColor: context.leafia.sageBorder,
               onPressed: onAddCycle,
             ),
           ],
@@ -89,9 +89,9 @@ class CareCyclesCard extends StatelessWidget {
         const SizedBox(height: LeafiaSpacing.gutterMd),
         Container(
           decoration: BoxDecoration(
-            color: LeafiaColors.surfaceCard,
+            color: context.leafia.surfaceCard,
             borderRadius: LeafiaRadii.borderXl,
-            boxShadow: LeafiaShadows.card,
+            boxShadow: context.leafia.cardShadow,
           ),
           child: schedules.isEmpty
               ? Padding(
@@ -101,13 +101,13 @@ class CareCyclesCard extends StatelessWidget {
                       Container(
                         width: 40,
                         height: 40,
-                        decoration: const BoxDecoration(
-                          color: LeafiaColors.sageTint,
+                        decoration: BoxDecoration(
+                          color: context.leafia.sageTint,
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.event_repeat_rounded,
-                          color: LeafiaColors.forestGreen,
+                          color: context.leafia.forestGreen,
                           size: 20,
                         ),
                       ),
@@ -137,11 +137,11 @@ class CareCyclesCard extends StatelessWidget {
                             : null,
                       ),
                       if (i < schedules.length - 1)
-                        const Divider(
+                        Divider(
                           height: 1,
                           indent: LeafiaSpacing.gutterLg,
                           endIndent: LeafiaSpacing.gutterLg,
-                          color: LeafiaColors.outlineSubtle,
+                          color: context.leafia.outlineSubtle,
                         ),
                     ],
                   ],
@@ -177,13 +177,13 @@ class _QuarantineToggleChip extends StatelessWidget {
           ),
           decoration: BoxDecoration(
             color: isQuarantined
-                ? LeafiaColors.terracottaTint
-                : LeafiaColors.surfaceCard,
+                ? context.leafia.terracottaTint
+                : context.leafia.surfaceCard,
             borderRadius: LeafiaRadii.borderFull,
             border: Border.all(
               color: isQuarantined
-                  ? LeafiaColors.sunAmber
-                  : LeafiaColors.outlineSubtle,
+                  ? context.leafia.sunAmber
+                  : context.leafia.outlineSubtle,
             ),
           ),
           child: Row(
@@ -193,16 +193,16 @@ class _QuarantineToggleChip extends StatelessWidget {
                 Icons.shield_outlined,
                 size: 15,
                 color: isQuarantined
-                    ? LeafiaColors.onTerracottaTint
-                    : LeafiaColors.textMuted,
+                    ? context.leafia.onTerracottaTint
+                    : context.leafia.textMuted,
               ),
               const SizedBox(width: LeafiaSpacing.gutterXs),
               Text(
                 isQuarantined ? 'Quarantined' : 'Quarantine',
                 style: LeafiaTypography.labelSm.copyWith(
                   color: isQuarantined
-                      ? LeafiaColors.onTerracottaTint
-                      : LeafiaColors.textMuted,
+                      ? context.leafia.onTerracottaTint
+                      : context.leafia.textMuted,
                 ),
               ),
             ],
@@ -229,10 +229,10 @@ class _AdaptiveBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(LeafiaSpacing.gutterLg),
       decoration: BoxDecoration(
-        color: LeafiaColors.waterTint,
+        color: context.leafia.waterTint,
         borderRadius: LeafiaRadii.borderLg,
         border: Border.all(
-          color: LeafiaColors.waterBlue.withValues(alpha: 0.35),
+          color: context.leafia.waterBlue.withValues(alpha: 0.35),
         ),
       ),
       child: Column(
@@ -240,10 +240,10 @@ class _AdaptiveBanner extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.water_drop_rounded,
                 size: 18,
-                color: LeafiaColors.waterBlueDeep,
+                color: context.leafia.waterBlueDeep,
               ),
               const SizedBox(width: LeafiaSpacing.gutterSm),
               Expanded(
@@ -251,7 +251,7 @@ class _AdaptiveBanner extends StatelessWidget {
                   "Still damp often — extend ${prompt.plantName}'s watering interval from ${prompt.currentIntervalDays} to ${prompt.suggestedIntervalDays} days?",
                   style: LeafiaTypography.tabular(
                     LeafiaTypography.bodyMd,
-                  ).copyWith(color: LeafiaColors.onWaterTint),
+                  ).copyWith(color: context.leafia.onWaterTint),
                 ),
               ),
             ],
@@ -269,8 +269,8 @@ class _AdaptiveBanner extends StatelessWidget {
               TactileButton(
                 label: 'Update',
                 compact: true,
-                backgroundColor: LeafiaColors.waterBlueDeep,
-                foregroundColor: LeafiaColors.onWaterBlueDeep,
+                backgroundColor: context.leafia.waterBlueDeep,
+                foregroundColor: context.leafia.onWaterBlueDeep,
                 onPressed: onUpdate,
               ),
             ],
@@ -298,47 +298,49 @@ class _CareCycleRow extends StatelessWidget {
   final VoidCallback onLog;
   final VoidCallback? onStillDamp;
 
-  (Color bg, Color fg, IconData icon, String title) _styleForTask() {
+  (Color bg, Color fg, IconData icon, String title) _styleForTask(
+    LeafiaPalette palette,
+  ) {
     return switch (schedule.taskType) {
       CareTaskType.water => (
-        LeafiaColors.waterTint,
-        LeafiaColors.waterBlueDeep,
+        palette.waterTint,
+        palette.waterBlueDeep,
         Icons.water_drop_rounded,
         'Watering',
       ),
       CareTaskType.fertilize => (
-        LeafiaColors.sageTint,
-        LeafiaColors.forestGreen,
+        palette.sageTint,
+        palette.forestGreen,
         Icons.science_rounded,
         fertilizer != null ? 'Fertilizing • ${fertilizer!.name}' : 'Fertilizing',
       ),
       CareTaskType.rotate => (
-        LeafiaColors.terracottaTint,
-        LeafiaColors.terracottaDeep,
+        palette.terracottaTint,
+        palette.terracottaDeep,
         Icons.rotate_right_rounded,
         'Pot Rotation',
       ),
       CareTaskType.mist => (
-        LeafiaColors.waterTint,
-        LeafiaColors.waterBlueDeep,
+        palette.waterTint,
+        palette.waterBlueDeep,
         Icons.grain_rounded,
         'Misting',
       ),
       CareTaskType.wipeLeaves => (
-        LeafiaColors.sageTint,
-        LeafiaColors.forestGreen,
+        palette.sageTint,
+        palette.forestGreen,
         Icons.cleaning_services_rounded,
         'Leaf Wipe',
       ),
       CareTaskType.repot => (
-        LeafiaColors.terracottaTint,
-        LeafiaColors.terracottaDeep,
+        palette.terracottaTint,
+        palette.terracottaDeep,
         Icons.yard_rounded,
         'Repotting',
       ),
       CareTaskType.treatment => (
-        LeafiaColors.terracottaTint,
-        LeafiaColors.terracottaDeep,
+        palette.terracottaTint,
+        palette.terracottaDeep,
         Icons.healing_rounded,
         'Treatment',
       ),
@@ -373,7 +375,7 @@ class _CareCycleRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (bg, fg, icon, title) = _styleForTask();
+    final (bg, fg, icon, title) = _styleForTask(context.leafia);
     final note = schedule.customNote?.trim();
 
     return InkWell(
@@ -407,8 +409,8 @@ class _CareCycleRow extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: LeafiaTypography.titleMd.copyWith(
                           color: schedule.isActive
-                              ? LeafiaColors.onSurfaceCard
-                              : LeafiaColors.textMuted,
+                              ? context.leafia.onSurfaceCard
+                              : context.leafia.textMuted,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -427,7 +429,7 @@ class _CareCycleRow extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: LeafiaTypography.bodySm.copyWith(
-                            color: LeafiaColors.onSurfaceSubtle,
+                            color: context.leafia.onSurfaceSubtle,
                           ),
                         ),
                       ],
@@ -459,8 +461,8 @@ class _CareCycleRow extends StatelessWidget {
                   TactileButton(
                     label: 'Log',
                     compact: true,
-                    backgroundColor: LeafiaColors.waterBlueDeep,
-                    foregroundColor: LeafiaColors.onWaterBlueDeep,
+                    backgroundColor: context.leafia.waterBlueDeep,
+                    foregroundColor: context.leafia.onWaterBlueDeep,
                     onPressed: schedule.isActive ? onLog : null,
                   ),
                 ],

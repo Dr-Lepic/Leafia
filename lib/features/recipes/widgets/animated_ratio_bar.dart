@@ -319,6 +319,7 @@ class _AnimatedRatioBarState extends State<AnimatedRatioBar>
               painter: _RatioBarPainter(
                 segments: currentSegments,
                 revealProgress: mountProgress,
+                trackColor: context.leafia.surfaceSubtle,
               ),
             ),
           );
@@ -339,10 +340,12 @@ class _RatioBarPainter extends CustomPainter {
   const _RatioBarPainter({
     required this.segments,
     required this.revealProgress,
+    required this.trackColor,
   });
 
   final List<_SegmentFraction> segments;
   final double revealProgress;
+  final Color trackColor;
 
   static const double _gap = 2.0;
 
@@ -354,7 +357,7 @@ class _RatioBarPainter extends CustomPainter {
     final outerRRect = RRect.fromRectAndRadius(Offset.zero & size, radius);
 
     // Subtle botanical track behind unfilled portion.
-    final trackPaint = Paint()..color = LeafiaColors.surfaceSubtle;
+    final trackPaint = Paint()..color = trackColor;
     canvas.drawRRect(outerRRect, trackPaint);
 
     if (segments.isEmpty || revealProgress <= 0) {
@@ -392,6 +395,7 @@ class _RatioBarPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _RatioBarPainter oldDelegate) {
+    if (oldDelegate.trackColor != trackColor) return true;
     if ((oldDelegate.revealProgress - revealProgress).abs() > 0.0001) {
       return true;
     }

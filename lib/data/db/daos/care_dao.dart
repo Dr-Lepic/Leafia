@@ -87,6 +87,25 @@ class CareDao extends DatabaseAccessor<AppDatabase> with _$CareDaoMixin {
         .watch();
   }
 
+  /// Reactive chronological feed of `care_logs` for a single plant, ordered newest-first.
+  Stream<List<CareLog>> watchCareLogsForPlant(
+    int plantId, {
+    CareTaskType? taskType,
+    int limit = 80,
+  }) {
+    final query = select(careLogs)..where((t) => t.plantId.equals(plantId));
+    if (taskType != null) {
+      query.where((t) => t.taskType.equalsValue(taskType));
+    }
+    query
+      ..orderBy([
+        (t) => OrderingTerm.desc(t.loggedAt),
+        (t) => OrderingTerm.desc(t.id),
+      ])
+      ..limit(limit);
+    return query.watch();
+  }
+
   Stream<List<DueCareTask>> watchDueSchedules({int? spaceId, DateTime? asOf}) {
     final reference = asOf ?? DateTime.now();
     final endOfDay = DateTime(
@@ -181,12 +200,14 @@ class CareDao extends DatabaseAccessor<AppDatabase> with _$CareDaoMixin {
     DateTime? now,
     String? dilutionUsed,
     String? notes,
+    SeasonalRhythm seasonalRhythm = SeasonalRhythm.springFall,
   }) async {
     final receipt = await completeScheduleTaskWithReceipt(
       scheduleId,
       now: now,
       dilutionUsed: dilutionUsed,
       notes: notes,
+      seasonalRhythm: seasonalRhythm,
     );
     return receipt?.completion;
   }
@@ -196,6 +217,7 @@ class CareDao extends DatabaseAccessor<AppDatabase> with _$CareDaoMixin {
     DateTime? now,
     String? dilutionUsed,
     String? notes,
+    SeasonalRhythm seasonalRhythm = SeasonalRhythm.springFall,
   }) async {
     final timestamp = now ?? DateTime.now();
     return transaction(() async {
@@ -213,21 +235,22 @@ class CareDao extends DatabaseAccessor<AppDatabase> with _$CareDaoMixin {
         timestamp: timestamp,
         dilutionUsed: dilutionUsed,
         notes: notes,
+        seasonalRhythm: seasonalRhythm,
       );
     });
   }
 
-  Future<void> markStillDamp(
+  Future<CareUndoSnapshot?> markStillDamp(
     int scheduleId, {
     DateTime? now,
     String? notes,
   }) async {
     final timestamp = now ?? DateTime.now();
-    await transaction(() async {
+    return transaction(() async {
       final schedule = await (select(careSchedules)
             ..where((t) => t.id.equals(scheduleId)))
           .getSingleOrNull();
-      if (schedule == null) return;
+      if (schedule == null) return null;
 
       final nextState = AdaptiveWateringScheduler.applyStillDamp(
         _toSchedulerState(schedule),
@@ -242,7 +265,7 @@ class CareDao extends DatabaseAccessor<AppDatabase> with _$CareDaoMixin {
         ),
       );
 
-      await into(careLogs).insert(
+      final logId = await into(careLogs).insert(
         CareLogsCompanion.insert(
           plantId: schedule.plantId,
           scheduleId: Value(schedule.id),
@@ -252,21 +275,30 @@ class CareDao extends DatabaseAccessor<AppDatabase> with _$CareDaoMixin {
           notes: Value(notes),
         ),
       );
+
+      return CareUndoSnapshot(
+        logId: logId,
+        scheduleId: schedule.id,
+        previousNextDueAt: schedule.nextDueAt,
+        previousLastCompletedAt: schedule.lastCompletedAt,
+        previousSnoozeCountCurrentCycle: schedule.snoozeCountCurrentCycle,
+        previousConsecutiveSnoozeCycles: schedule.consecutiveSnoozeCycles,
+      );
     });
   }
 
-  Future<void> snoozeSchedule(
+  Future<CareUndoSnapshot?> snoozeSchedule(
     int scheduleId, {
     DateTime? now,
     int days = 1,
     String? notes,
   }) async {
     final timestamp = now ?? DateTime.now();
-    await transaction(() async {
+    return transaction(() async {
       final schedule = await (select(careSchedules)
             ..where((t) => t.id.equals(scheduleId)))
           .getSingleOrNull();
-      if (schedule == null) return;
+      if (schedule == null) return null;
 
       final nextState = AdaptiveWateringScheduler.applySnooze(
         _toSchedulerState(schedule),
@@ -279,7 +311,7 @@ class CareDao extends DatabaseAccessor<AppDatabase> with _$CareDaoMixin {
         CareSchedulesCompanion(nextDueAt: Value(nextState.nextDueAt)),
       );
 
-      await into(careLogs).insert(
+      final logId = await into(careLogs).insert(
         CareLogsCompanion.insert(
           plantId: schedule.plantId,
           scheduleId: Value(schedule.id),
@@ -289,6 +321,15 @@ class CareDao extends DatabaseAccessor<AppDatabase> with _$CareDaoMixin {
           notes: Value(notes),
         ),
       );
+
+      return CareUndoSnapshot(
+        logId: logId,
+        scheduleId: schedule.id,
+        previousNextDueAt: schedule.nextDueAt,
+        previousLastCompletedAt: schedule.lastCompletedAt,
+        previousSnoozeCountCurrentCycle: schedule.snoozeCountCurrentCycle,
+        previousConsecutiveSnoozeCycles: schedule.consecutiveSnoozeCycles,
+      );
     });
   }
 
@@ -296,6 +337,7 @@ class CareDao extends DatabaseAccessor<AppDatabase> with _$CareDaoMixin {
     int scheduleId, {
     required bool accept,
     DateTime? now,
+    SeasonalRhythm seasonalRhythm = SeasonalRhythm.springFall,
   }) async {
     final timestamp = now ?? DateTime.now();
     await transaction(() async {
@@ -308,6 +350,7 @@ class CareDao extends DatabaseAccessor<AppDatabase> with _$CareDaoMixin {
         _toSchedulerState(schedule),
         accept: accept,
         now: timestamp,
+        seasonalRhythm: seasonalRhythm,
       );
 
       await (update(careSchedules)..where((t) => t.id.equals(scheduleId)))
@@ -325,14 +368,20 @@ class CareDao extends DatabaseAccessor<AppDatabase> with _$CareDaoMixin {
   Future<List<TaskCompletionResult>> completeZoneTasks(
     int spaceId, {
     DateTime? now,
+    SeasonalRhythm seasonalRhythm = SeasonalRhythm.springFall,
   }) async {
-    final receipts = await completeZoneTasksWithReceipts(spaceId, now: now);
+    final receipts = await completeZoneTasksWithReceipts(
+      spaceId,
+      now: now,
+      seasonalRhythm: seasonalRhythm,
+    );
     return receipts.map((r) => r.completion).toList();
   }
 
   Future<List<CompletedTaskReceipt>> completeZoneTasksWithReceipts(
     int spaceId, {
     DateTime? now,
+    SeasonalRhythm seasonalRhythm = SeasonalRhythm.springFall,
   }) async {
     final timestamp = now ?? DateTime.now();
     final endOfDay = DateTime(
@@ -362,6 +411,7 @@ class CareDao extends DatabaseAccessor<AppDatabase> with _$CareDaoMixin {
           schedule,
           plantName: plant.nickname,
           timestamp: timestamp,
+          seasonalRhythm: seasonalRhythm,
         );
         receipts.add(receipt);
       }
@@ -436,10 +486,12 @@ class CareDao extends DatabaseAccessor<AppDatabase> with _$CareDaoMixin {
     required DateTime timestamp,
     String? dilutionUsed,
     String? notes,
+    SeasonalRhythm seasonalRhythm = SeasonalRhythm.springFall,
   }) async {
     final completion = AdaptiveWateringScheduler.completeTask(
       _toSchedulerState(schedule),
       timestamp,
+      seasonalRhythm: seasonalRhythm,
     );
 
     await (update(careSchedules)..where((t) => t.id.equals(schedule.id)))

@@ -55,38 +55,50 @@ class _SpacePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.leafia;
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
     return Semantics(
       button: true,
       selected: selected,
       label: label,
-      child: InkWell(
-        borderRadius: LeafiaRadii.borderFull,
-        onTap: () {
-          HapticFeedback.selectionClick();
-          onTap();
-        },
-        child: AnimatedContainer(
-          duration: LeafiaMotion.tapPressDuration,
-          curve: LeafiaMotion.tapPressCurve,
-          padding: const EdgeInsets.symmetric(
-            horizontal: LeafiaSpacing.gutterLg,
-            vertical: LeafiaSpacing.gutterSm,
-          ),
-          decoration: BoxDecoration(
-            color: selected
-                ? LeafiaColors.forestGreen
-                : LeafiaColors.surfaceCard,
-            borderRadius: LeafiaRadii.borderFull,
-            border: selected
-                ? null
-                : Border.all(color: LeafiaColors.outlineSubtle),
-          ),
-          child: Text(
-            label,
-            style: LeafiaTypography.labelLg.copyWith(
-              color: selected
-                  ? LeafiaColors.onForestGreen
-                  : LeafiaColors.onSurfaceSubtle,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: LeafiaRadii.borderFull,
+          onTap: () {
+            HapticFeedback.selectionClick();
+            onTap();
+          },
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            child: Center(
+              widthFactor: 1.0,
+              child: AnimatedContainer(
+                duration: disableAnimations
+                    ? Duration.zero
+                    : LeafiaMotion.tapPressDuration,
+                curve: LeafiaMotion.tapPressCurve,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: LeafiaSpacing.gutterLg,
+                  vertical: LeafiaSpacing.gutterSm,
+                ),
+                decoration: BoxDecoration(
+                  color: selected ? palette.forestGreen : palette.surfaceCard,
+                  borderRadius: LeafiaRadii.borderFull,
+                  border: selected
+                      ? null
+                      : Border.all(color: palette.outlineSubtle),
+                  boxShadow: selected ? const [] : palette.pillShadow,
+                ),
+                child: Text(
+                  label,
+                  style: LeafiaTypography.labelLg.copyWith(
+                    color: selected
+                        ? palette.onForestGreen
+                        : palette.onSurfaceSubtle,
+                  ),
+                ),
+              ),
             ),
           ),
         ),

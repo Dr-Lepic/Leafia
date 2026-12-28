@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:leafia/app/theme.dart';
+import 'package:leafia/core/widgets/leafia_circle_icon_button.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Botanical Tools & Lens Hub (`/tools`) providing 1-tap access to Leafia's
@@ -22,7 +23,7 @@ class ToolsHubScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: LeafiaColors.creamCanvas,
+      backgroundColor: context.leafia.canvas,
       body: SafeArea(
         child: CustomScrollView(
           slivers: [
@@ -36,40 +37,11 @@ class ToolsHubScreen extends StatelessWidget {
               sliver: SliverToBoxAdapter(
                 child: Row(
                   children: [
-                    Semantics(
-                      button: true,
+                    LeafiaCircleIconButton(
+                      key: const ValueKey('tools-hub-back-button'),
                       label: 'Back',
-                      child: Material(
-                        color: Colors.transparent,
-                        child: InkWell(
-                          key: const ValueKey('tools-hub-back-button'),
-                          customBorder: const CircleBorder(),
-                          onTap: () => _handleBack(context),
-                          child: SizedBox(
-                            width: 48,
-                            height: 48,
-                            child: Center(
-                              child: Container(
-                                width: 40,
-                                height: 40,
-                                decoration: BoxDecoration(
-                                  color: LeafiaColors.surfaceCard,
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: LeafiaColors.outlineSubtle,
-                                  ),
-                                  boxShadow: LeafiaShadows.pill,
-                                ),
-                                child: const Icon(
-                                  Icons.arrow_back_rounded,
-                                  size: 20,
-                                  color: LeafiaColors.forestGreen,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
+                      icon: Icons.arrow_back_rounded,
+                      onTap: () => _handleBack(context),
                     ),
                     const SizedBox(width: LeafiaSpacing.gutterSm),
                     const Expanded(
@@ -105,8 +77,8 @@ class ToolsHubScreen extends StatelessWidget {
                   _ToolHubCard(
                     key: const ValueKey('tool-card-identify'),
                     icon: Icons.center_focus_weak_rounded,
-                    iconBg: LeafiaColors.sageTint,
-                    iconColor: LeafiaColors.forestGreen,
+                    iconBg: context.leafia.sageTint,
+                    iconColor: context.leafia.forestGreen,
                     badge: 'AI Vision + Offline',
                     title: 'Identify Plant (FloraLens)',
                     subtitle:
@@ -115,10 +87,34 @@ class ToolsHubScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: LeafiaSpacing.gutterMd),
                   _ToolHubCard(
+                    key: const ValueKey('tool-card-doctor'),
+                    icon: Icons.healing_rounded,
+                    iconBg: context.leafia.terracottaTint,
+                    iconColor: context.leafia.terracottaDeep,
+                    badge: '26+ Ailments • AI + Offline',
+                    title: 'Sick Plant Doctor',
+                    subtitle:
+                        'Diagnose yellowing leaves, pests, or root rot via offline symptom triage or leaf photo AI, then start treatment.',
+                    onTap: () => context.push('/tools/doctor'),
+                  ),
+                  const SizedBox(height: LeafiaSpacing.gutterMd),
+                  _ToolHubCard(
+                    key: const ValueKey('tool-card-botanist'),
+                    icon: Icons.auto_awesome_rounded,
+                    iconBg: context.leafia.sageTint,
+                    iconColor: context.leafia.forestGreen,
+                    badge: 'Plant-Aware Q&A',
+                    title: 'AI Botanist Q&A',
+                    subtitle:
+                        'Ask tailored care questions using your plant\'s species, pot, soil mix, and light readings—with offline fallback tips.',
+                    onTap: () => context.push('/tools/botanist'),
+                  ),
+                  const SizedBox(height: LeafiaSpacing.gutterMd),
+                  _ToolHubCard(
                     key: const ValueKey('tool-card-light-meter'),
                     icon: Icons.wb_sunny_rounded,
-                    iconBg: LeafiaColors.terracottaTint,
-                    iconColor: LeafiaColors.terracottaDeep,
+                    iconBg: context.leafia.terracottaTint,
+                    iconColor: context.leafia.terracottaDeep,
                     badge: '100% Offline',
                     title: 'Light Meter & Spot Evaluator',
                     subtitle:
@@ -129,8 +125,8 @@ class ToolsHubScreen extends StatelessWidget {
                   _ToolHubCard(
                     key: const ValueKey('tool-card-encyclopedia'),
                     icon: Icons.menu_book_rounded,
-                    iconBg: LeafiaColors.sageTint,
-                    iconColor: LeafiaColors.forestGreen,
+                    iconBg: context.leafia.sageTint,
+                    iconColor: context.leafia.forestGreen,
                     badge: '90+ Species',
                     title: 'Plant Encyclopedia & Toxicity',
                     subtitle:
@@ -141,8 +137,8 @@ class ToolsHubScreen extends StatelessWidget {
                   _ToolHubCard(
                     key: const ValueKey('tool-card-compare'),
                     icon: Icons.compare_arrows_rounded,
-                    iconBg: LeafiaColors.waterTint,
-                    iconColor: LeafiaColors.waterBlueDeep,
+                    iconBg: context.leafia.waterTint,
+                    iconColor: context.leafia.waterBlueDeep,
                     badge: 'Side-by-Side',
                     title: 'Compare Two Species',
                     subtitle:
@@ -182,7 +178,7 @@ class _ToolHubCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: LeafiaColors.surfaceCard,
+      color: context.leafia.surfaceCard,
       borderRadius: LeafiaRadii.borderXl,
       child: InkWell(
         borderRadius: LeafiaRadii.borderXl,
@@ -194,8 +190,8 @@ class _ToolHubCard extends StatelessWidget {
           padding: const EdgeInsets.all(LeafiaSpacing.gutterLg),
           decoration: BoxDecoration(
             borderRadius: LeafiaRadii.borderXl,
-            border: Border.all(color: LeafiaColors.outlineSubtle),
-            boxShadow: LeafiaShadows.card,
+            border: Border.all(color: context.leafia.outlineSubtle),
+            boxShadow: context.leafia.cardShadow,
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -222,14 +218,14 @@ class _ToolHubCard extends StatelessWidget {
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
-                            color: LeafiaColors.surfaceSubtle,
+                            color: context.leafia.surfaceSubtle,
                             borderRadius: LeafiaRadii.borderFull,
                           ),
                           child: Text(
                             badge,
                             style: LeafiaTypography.labelSm.copyWith(
                               fontSize: 11,
-                              color: LeafiaColors.onSurfaceSubtle,
+                              color: context.leafia.onSurfaceSubtle,
                             ),
                           ),
                         ),
@@ -242,11 +238,11 @@ class _ToolHubCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(top: 12),
                 child: Icon(
                   Icons.chevron_right_rounded,
-                  color: LeafiaColors.textMuted,
+                  color: context.leafia.textMuted,
                 ),
               ),
             ],

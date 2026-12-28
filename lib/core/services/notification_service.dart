@@ -167,7 +167,17 @@ class NotificationPreferences {
 abstract interface class LocalNotificationsClient {
   /// Initializes the underlying notification plugin without requesting any
   /// runtime OS notification permissions.
-  Future<bool> initialize();
+  ///
+  /// When provided, [onNotificationTap] is invoked with the notification's
+  /// payload when the user taps a delivered notification.
+  Future<bool> initialize({
+    void Function(String? payload)? onNotificationTap,
+  });
+
+  /// Returns the payload of the notification that launched the app from a
+  /// terminated state, or `null` if the app was not launched via a
+  /// notification.
+  Future<String?> getLaunchNotificationPayload();
 
   /// Loads the timezone database and configures the local timezone with a safe
   /// UTC fallback when lookup fails.
@@ -216,9 +226,9 @@ class FlutterLocalNotificationsClient implements LocalNotificationsClient {
        _localTimezoneProvider =
            localTimezoneProvider ?? _defaultLocalTimezoneProvider;
 
-  /// Android initialization icon configuration.
+  /// Android initialization icon configuration (monochrome status-bar leaf).
   static const AndroidInitializationSettings androidInitSettings =
-      AndroidInitializationSettings('@mipmap/ic_launcher');
+      AndroidInitializationSettings(NotificationService.androidSmallIconName);
 
   /// Darwin initialization settings that strictly suppress first-launch
   /// permission prompts.
@@ -248,12 +258,35 @@ class FlutterLocalNotificationsClient implements LocalNotificationsClient {
   }
 
   @override
-  Future<bool> initialize() async {
+  Future<bool> initialize({
+    void Function(String? payload)? onNotificationTap,
+  }) async {
     if (kIsWeb || !_supportsPluginPlatform) {
       return true;
     }
-    final result = await _plugin.initialize(settings: initializationSettings);
+    final result = await _plugin.initialize(
+      settings: initializationSettings,
+      onDidReceiveNotificationResponse: (NotificationResponse response) {
+        onNotificationTap?.call(response.payload);
+      },
+    );
     return result ?? true;
+  }
+
+  @override
+  Future<String?> getLaunchNotificationPayload() async {
+    if (kIsWeb || !_supportsPluginPlatform) {
+      return null;
+    }
+    final details = await _plugin.getNotificationAppLaunchDetails();
+    if (details == null || !details.didNotificationLaunchApp) {
+      return null;
+    }
+    final payload = details.notificationResponse?.payload;
+    if (payload == null || payload.trim().isEmpty) {
+      return null;
+    }
+    return payload;
   }
 
   @override
@@ -419,6 +452,7 @@ class NotificationService {
     LocalNotificationsClient? client,
     DateTime Function()? clock,
     tz.Location Function()? locationProvider,
+    this._onNotificationTap,
   }) : _client = client ?? FlutterLocalNotificationsClient(),
        _clock = clock ?? DateTime.now,
        _locationProvider = locationProvider ?? _defaultLocationProvider;
@@ -426,6 +460,12 @@ class NotificationService {
   static const int morningDigestId = 1001;
   static const int eveningCheckId = 1002;
   static const int testReminderId = 1099;
+
+  /// Deep-link route payload embedded in all care notifications.
+  static const String todayRoutePayload = '/today';
+
+  /// Monochrome Android drawable resource name for the status-bar icon.
+  static const String androidSmallIconName = 'ic_stat_leafia';
 
   static const String channelId = 'leafia_daily_care';
   static const String channelName = 'Daily Plant Care';
@@ -436,6 +476,7 @@ class NotificationService {
   final DateTime Function() _clock;
   final tz.Location Function() _locationProvider;
 
+  void Function(String? payload)? _onNotificationTap;
   bool _initialized = false;
   Future<void>? _initializingFuture;
 
@@ -450,10 +491,21 @@ class NotificationService {
     }
   }
 
+  void _handleNotificationTap(String? payload) {
+    _onNotificationTap?.call(payload);
+  }
+
   /// Ensures timezone data and the local notifications plugin are initialized.
   ///
-  /// Never triggers a runtime OS permission prompt.
-  Future<void> ensureInitialized() async {
+  /// Never triggers a runtime OS permission prompt. If [onNotificationTap] is
+  /// supplied, it is registered (or updated) to receive tapped notification
+  /// payloads for deep-linking (e.g. [todayRoutePayload]).
+  Future<void> ensureInitialized({
+    void Function(String? payload)? onNotificationTap,
+  }) async {
+    if (onNotificationTap != null) {
+      _onNotificationTap = onNotificationTap;
+    }
     if (_initialized) return;
     final inFlight = _initializingFuture;
     if (inFlight != null) {
@@ -471,8 +523,15 @@ class NotificationService {
 
   Future<void> _initializeInternal() async {
     await _client.configureLocalTimeZone();
-    await _client.initialize();
+    await _client.initialize(onNotificationTap: _handleNotificationTap);
     _initialized = true;
+  }
+
+  /// Returns the notification payload when the app was cold-launched by
+  /// tapping a local notification (e.g. [todayRoutePayload]), or `null`
+  /// otherwise. Never prompts for permissions.
+  Future<String?> getLaunchNotificationPayload() {
+    return _client.getLaunchNotificationPayload();
   }
 
   /// Explicitly requests OS notification permissions on user interaction.
@@ -622,7 +681,7 @@ class NotificationService {
         notificationDetails: details,
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         matchDateTimeComponents: DateTimeComponents.time,
-        payload: 'morning_digest',
+        payload: todayRoutePayload,
       );
     } else {
       await _client.cancel(morningDigestId);
@@ -643,7 +702,7 @@ class NotificationService {
         notificationDetails: details,
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         matchDateTimeComponents: DateTimeComponents.time,
-        payload: 'evening_check',
+        payload: todayRoutePayload,
       );
     } else {
       await _client.cancel(eveningCheckId);
@@ -659,7 +718,7 @@ class NotificationService {
       body:
           'Your gentle plant care digest is set up to keep your potted garden thriving.',
       notificationDetails: _buildNotificationDetails(),
-      payload: 'test_reminder',
+      payload: todayRoutePayload,
     );
   }
 
@@ -676,6 +735,7 @@ class NotificationService {
         channelId,
         channelName,
         channelDescription: channelDescription,
+        icon: androidSmallIconName,
         importance: Importance.defaultImportance,
         priority: Priority.defaultPriority,
       ),

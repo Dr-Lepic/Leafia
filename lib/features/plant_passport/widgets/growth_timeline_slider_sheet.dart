@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:leafia/app/theme.dart';
 import 'package:leafia/data/db/app_database.dart';
 import 'package:leafia/features/plant_passport/widgets/plant_photo_box.dart';
@@ -71,7 +73,7 @@ class _GrowthTimelineSliderSheetState extends State<GrowthTimelineSliderSheet> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: LeafiaColors.outlineSubtle,
+                  color: context.leafia.outlineSubtle,
                   borderRadius: LeafiaRadii.borderFull,
                 ),
               ),
@@ -89,6 +91,8 @@ class _GrowthTimelineSliderSheetState extends State<GrowthTimelineSliderSheet> {
                       ),
                       Text(
                         widget.plantName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: LeafiaTypography.bodySm,
                       ),
                     ],
@@ -96,9 +100,9 @@ class _GrowthTimelineSliderSheetState extends State<GrowthTimelineSliderSheet> {
                 ),
                 IconButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.close_rounded,
-                    color: LeafiaColors.textMuted,
+                    color: context.leafia.textMuted,
                   ),
                 ),
               ],
@@ -109,7 +113,7 @@ class _GrowthTimelineSliderSheetState extends State<GrowthTimelineSliderSheet> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(LeafiaSpacing.section),
                 decoration: BoxDecoration(
-                  color: LeafiaColors.surfaceCard,
+                  color: context.leafia.surfaceCard,
                   borderRadius: LeafiaRadii.borderXl,
                 ),
                 child: const Text(
@@ -228,6 +232,10 @@ class _ComparisonView extends StatelessWidget {
                 final dividerX = (width * splitPosition).clamp(0.0, width);
 
                 return GestureDetector(
+                  onTapDown: (details) =>
+                      onDragUpdate(details.localPosition.dx, width),
+                  onHorizontalDragStart: (details) =>
+                      onDragUpdate(details.localPosition.dx, width),
                   onHorizontalDragUpdate: (details) =>
                       onDragUpdate(details.localPosition.dx, width),
                   child: Stack(
@@ -236,8 +244,8 @@ class _ComparisonView extends StatelessWidget {
                       // After photo (base layer)
                       PlantPhotoBox(
                         photoPath: after.filePath,
-                        fallbackColor: LeafiaColors.sageTint,
-                        fallbackIconColor: LeafiaColors.forestGreen,
+                        fallbackColor: context.leafia.sageTint,
+                        fallbackIconColor: context.leafia.forestGreen,
                         fallbackLabel: 'After • $afterDate',
                       ),
                       // Before photo (clipped layer)
@@ -245,8 +253,8 @@ class _ComparisonView extends StatelessWidget {
                         clipper: _HorizontalSplitClipper(splitPosition),
                         child: PlantPhotoBox(
                           photoPath: before.filePath,
-                          fallbackColor: LeafiaColors.terracottaTint,
-                          fallbackIconColor: LeafiaColors.onTerracottaTint,
+                          fallbackColor: context.leafia.terracottaTint,
+                          fallbackIconColor: context.leafia.onTerracottaTint,
                           fallbackLabel: 'Before • $beforeDate',
                         ),
                       ),
@@ -263,34 +271,37 @@ class _ComparisonView extends StatelessWidget {
                       ),
                       // Vertical split line
                       Positioned(
-                        left: (dividerX - 1).clamp(0.0, width - 2),
+                        left: (dividerX - 1).clamp(0.0, math.max(0.0, width - 2)),
                         top: 0,
                         bottom: 0,
                         child: Container(
                           width: 2,
-                          color: LeafiaColors.surfaceCard,
+                          color: context.leafia.surfaceCard,
                         ),
                       ),
                       // Center circular handle
                       Positioned(
-                        left: (dividerX - 18).clamp(0.0, width - 36),
+                        left: (dividerX - 18).clamp(
+                          0.0,
+                          math.max(0.0, width - 36),
+                        ),
                         top: 112,
                         child: Container(
                           width: 36,
                           height: 36,
                           decoration: BoxDecoration(
-                            color: LeafiaColors.surfaceCard,
+                            color: context.leafia.surfaceCard,
                             shape: BoxShape.circle,
-                            boxShadow: LeafiaShadows.pill,
+                            boxShadow: context.leafia.pillShadow,
                             border: Border.all(
-                              color: LeafiaColors.forestGreen,
+                              color: context.leafia.forestGreen,
                               width: 1.5,
                             ),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.compare_arrows_rounded,
                             size: 18,
-                            color: LeafiaColors.forestGreen,
+                            color: context.leafia.forestGreen,
                           ),
                         ),
                       ),
@@ -318,7 +329,7 @@ class _ComparisonView extends StatelessWidget {
                 '${(splitPosition * 100).round()}%',
                 style: LeafiaTypography.tabular(
                   LeafiaTypography.labelSm,
-                ).copyWith(color: LeafiaColors.forestGreen),
+                ).copyWith(color: context.leafia.forestGreen),
               ),
               Text(
                 'After ($afterDate)',
@@ -332,8 +343,8 @@ class _ComparisonView extends StatelessWidget {
           value: splitPosition,
           min: 0.0,
           max: 1.0,
-          activeColor: LeafiaColors.forestGreen,
-          inactiveColor: LeafiaColors.outlineSubtle,
+          activeColor: context.leafia.forestGreen,
+          inactiveColor: context.leafia.outlineSubtle,
           onChanged: onSplitChanged,
         ),
         if ((before.note != null && before.note!.trim().isNotEmpty) ||
@@ -342,9 +353,9 @@ class _ComparisonView extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(LeafiaSpacing.gutterMd),
             decoration: BoxDecoration(
-              color: LeafiaColors.surfaceCard,
+              color: context.leafia.surfaceCard,
               borderRadius: LeafiaRadii.borderMd,
-              border: Border.all(color: LeafiaColors.outlineSubtle),
+              border: Border.all(color: context.leafia.outlineSubtle),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -360,7 +371,7 @@ class _ComparisonView extends StatelessWidget {
                   Text(
                     '$afterDate: ${after.note!.trim()}',
                     style: LeafiaTypography.tabular(LeafiaTypography.bodySm)
-                        .copyWith(color: LeafiaColors.onSurfaceCard),
+                        .copyWith(color: context.leafia.onSurfaceCard),
                   ),
                 ],
               ],
@@ -425,16 +436,16 @@ class _SnapshotPickerRow extends StatelessWidget {
                 LeafiaTypography.labelSm,
               ).copyWith(
                 color: selected
-                    ? LeafiaColors.onForestGreen
-                    : LeafiaColors.onSurfaceCard,
+                    ? context.leafia.onForestGreen
+                    : context.leafia.onSurfaceCard,
               ),
             ),
-            selectedColor: LeafiaColors.forestGreen,
-            backgroundColor: LeafiaColors.surfaceCard,
+            selectedColor: context.leafia.forestGreen,
+            backgroundColor: context.leafia.surfaceCard,
             side: BorderSide(
               color: selected
-                  ? LeafiaColors.forestGreen
-                  : LeafiaColors.outlineSubtle,
+                  ? context.leafia.forestGreen
+                  : context.leafia.outlineSubtle,
             ),
             showCheckmark: false,
           );
@@ -457,14 +468,14 @@ class _DateOverlayPill extends StatelessWidget {
         vertical: LeafiaSpacing.gutterXs,
       ),
       decoration: BoxDecoration(
-        color: LeafiaColors.onCreamCanvas.withValues(alpha: 0.72),
+        color: context.leafia.onCanvas.withValues(alpha: 0.72),
         borderRadius: LeafiaRadii.borderFull,
       ),
       child: Text(
         label,
         style: LeafiaTypography.tabular(
           LeafiaTypography.labelSm,
-        ).copyWith(color: LeafiaColors.surfaceCard),
+        ).copyWith(color: context.leafia.surfaceCard),
       ),
     );
   }

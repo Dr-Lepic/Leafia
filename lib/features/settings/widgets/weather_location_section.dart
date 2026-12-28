@@ -111,8 +111,8 @@ class _WeatherLocationSectionState
     return SettingsSectionCard(
       key: const ValueKey('settings-weather-section'),
       icon: Icons.wb_sunny_outlined,
-      iconBackground: LeafiaColors.terracottaTint,
-      iconColor: LeafiaColors.sunAmber,
+      iconBackground: context.leafia.terracottaTint,
+      iconColor: context.leafia.sunAmber,
       title: 'Weather & Daylight Arc',
       subtitle: 'Drives Today header & sunrise-to-sunset curve',
       trailing: _WeatherStatusPill(
@@ -125,19 +125,19 @@ class _WeatherLocationSectionState
           Container(
             padding: const EdgeInsets.all(LeafiaSpacing.gutterLg),
             decoration: BoxDecoration(
-              color: LeafiaColors.surfaceSubtle,
+              color: context.leafia.surfaceSubtle,
               borderRadius: LeafiaRadii.borderMd,
-              border: Border.all(color: LeafiaColors.outlineSubtle),
+              border: Border.all(color: context.leafia.outlineSubtle),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.location_on_outlined,
                       size: 16,
-                      color: LeafiaColors.forestGreen,
+                      color: context.leafia.forestGreen,
                     ),
                     const SizedBox(width: LeafiaSpacing.gutterXs),
                     Expanded(
@@ -183,9 +183,9 @@ class _WeatherLocationSectionState
                   key: const ValueKey('choose-city-button'),
                   label: 'Choose City',
                   icon: Icons.travel_explore_rounded,
-                  backgroundColor: LeafiaColors.forestGreen,
-                  foregroundColor: LeafiaColors.onForestGreen,
-                  lipColor: LeafiaColors.forestGreenLip,
+                  backgroundColor: context.leafia.forestGreen,
+                  foregroundColor: context.leafia.onForestGreen,
+                  lipColor: context.leafia.forestGreenLip,
                   expand: true,
                   onPressed: _isRefreshing
                       ? null
@@ -197,7 +197,7 @@ class _WeatherLocationSectionState
                 button: true,
                 label: 'Refresh weather',
                 child: Material(
-                  color: LeafiaColors.surfaceSubtle,
+                  color: context.leafia.surfaceSubtle,
                   shape: const CircleBorder(),
                   child: InkWell(
                     key: const ValueKey('refresh-weather-button'),
@@ -208,22 +208,22 @@ class _WeatherLocationSectionState
                       height: 48,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        border: Border.all(color: LeafiaColors.outlineSubtle),
+                        border: Border.all(color: context.leafia.outlineSubtle),
                       ),
                       child: Center(
                         child: _isRefreshing
-                            ? const SizedBox(
+                            ? SizedBox(
                                 width: 18,
                                 height: 18,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  color: LeafiaColors.forestGreen,
+                                  color: context.leafia.forestGreen,
                                 ),
                               )
-                            : const Icon(
+                            : Icon(
                                 Icons.refresh_rounded,
                                 size: 22,
-                                color: LeafiaColors.forestGreen,
+                                color: context.leafia.forestGreen,
                               ),
                       ),
                     ),
@@ -262,21 +262,21 @@ class _WeatherStatusPill extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: isCachedOnline
-            ? LeafiaColors.sageTint
-            : LeafiaColors.surfaceSubtle,
+            ? context.leafia.sageTint
+            : context.leafia.surfaceSubtle,
         borderRadius: LeafiaRadii.borderFull,
         border: Border.all(
           color: isCachedOnline
-              ? LeafiaColors.sageBorder
-              : LeafiaColors.outlineSubtle,
+              ? context.leafia.sageBorder
+              : context.leafia.outlineSubtle,
         ),
       ),
       child: Text(
         isCachedOnline ? 'Cached Open-Meteo' : 'Offline Daylight',
         style: LeafiaTypography.labelSm.copyWith(
           color: isCachedOnline
-              ? LeafiaColors.onSageTint
-              : LeafiaColors.onSurfaceSubtle,
+              ? context.leafia.onSageTint
+              : context.leafia.onSurfaceSubtle,
         ),
       ),
     );
@@ -294,7 +294,7 @@ class _DaylightMetric extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 15, color: LeafiaColors.sunAmber),
+        Icon(icon, size: 15, color: context.leafia.sunAmber),
         const SizedBox(width: LeafiaSpacing.gutterXs),
         Text(
           label,

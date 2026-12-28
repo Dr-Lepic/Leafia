@@ -38,7 +38,7 @@ class WishlistSection extends ConsumerWidget {
             child: Text(
               'Remove',
               style: LeafiaTypography.labelLg.copyWith(
-                color: LeafiaColors.terracottaDeep,
+                color: context.leafia.terracottaDeep,
               ),
             ),
           ),
@@ -120,7 +120,7 @@ class WishlistSection extends ConsumerWidget {
                     vertical: LeafiaSpacing.gutterXs,
                   ),
                   decoration: BoxDecoration(
-                    color: LeafiaColors.terracottaTint,
+                    color: context.leafia.terracottaTint,
                     borderRadius: LeafiaRadii.borderFull,
                   ),
                   child: Text(
@@ -128,7 +128,7 @@ class WishlistSection extends ConsumerWidget {
                     key: const ValueKey('wishlist-count-badge'),
                     style: LeafiaTypography.tabular(
                       LeafiaTypography.labelSm,
-                    ).copyWith(color: LeafiaColors.onTerracottaTint),
+                    ).copyWith(color: context.leafia.onTerracottaTint),
                   ),
                 ),
               ],
@@ -161,22 +161,22 @@ class WishlistSection extends ConsumerWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(LeafiaSpacing.gutterLg),
             decoration: BoxDecoration(
-              color: LeafiaColors.surfaceCard,
+              color: context.leafia.surfaceCard,
               borderRadius: LeafiaRadii.borderXl,
-              border: Border.all(color: LeafiaColors.outlineSubtle),
+              border: Border.all(color: context.leafia.outlineSubtle),
             ),
             child: Row(
               children: [
                 Container(
                   width: 44,
                   height: 44,
-                  decoration: const BoxDecoration(
-                    color: LeafiaColors.terracottaTint,
+                  decoration: BoxDecoration(
+                    color: context.leafia.terracottaTint,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.favorite_outline_rounded,
-                    color: LeafiaColors.terracottaDeep,
+                    color: context.leafia.terracottaDeep,
                     size: 22,
                   ),
                 ),
@@ -259,25 +259,25 @@ class _WishlistCard extends StatelessWidget {
 
     final (prioBg, prioFg) = switch (priority) {
       WishlistPriority.high => (
-        LeafiaColors.terracottaTint,
-        LeafiaColors.onTerracottaTint,
+        context.leafia.terracottaTint,
+        context.leafia.onTerracottaTint,
       ),
       WishlistPriority.medium => (
-        LeafiaColors.sageTint,
-        LeafiaColors.onSageTint,
+        context.leafia.sageTint,
+        context.leafia.onSageTint,
       ),
       WishlistPriority.low => (
-        LeafiaColors.surfaceSubtle,
-        LeafiaColors.onSurfaceSubtle,
+        context.leafia.surfaceSubtle,
+        context.leafia.onSurfaceSubtle,
       ),
     };
 
     return Container(
       padding: const EdgeInsets.all(LeafiaSpacing.gutterLg),
       decoration: BoxDecoration(
-        color: LeafiaColors.surfaceCard,
+        color: context.leafia.surfaceCard,
         borderRadius: LeafiaRadii.borderXl,
-        boxShadow: LeafiaShadows.card,
+        boxShadow: context.leafia.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -301,19 +301,19 @@ class _WishlistCard extends StatelessWidget {
               IconButton(
                 tooltip: 'Edit ${item.commonName}',
                 onPressed: onEdit,
-                icon: const Icon(
+                icon: Icon(
                   Icons.edit_outlined,
                   size: 20,
-                  color: LeafiaColors.forestGreen,
+                  color: context.leafia.forestGreen,
                 ),
               ),
               IconButton(
                 tooltip: 'Delete ${item.commonName}',
                 onPressed: onDelete,
-                icon: const Icon(
+                icon: Icon(
                   Icons.delete_outline_rounded,
                   size: 20,
-                  color: LeafiaColors.terracottaDeep,
+                  color: context.leafia.terracottaDeep,
                 ),
               ),
             ],
@@ -345,8 +345,8 @@ class _WishlistCard extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: fitsTargetSpace
-                        ? LeafiaColors.sageTint
-                        : LeafiaColors.surfaceSubtle,
+                        ? context.leafia.sageTint
+                        : context.leafia.surfaceSubtle,
                     borderRadius: LeafiaRadii.borderFull,
                   ),
                   child: Text(
@@ -355,8 +355,8 @@ class _WishlistCard extends StatelessWidget {
                         : 'Target: ${space.name}',
                     style: LeafiaTypography.labelSm.copyWith(
                       color: fitsTargetSpace
-                          ? LeafiaColors.onSageTint
-                          : LeafiaColors.onSurfaceSubtle,
+                          ? context.leafia.onSageTint
+                          : context.leafia.onSurfaceSubtle,
                     ),
                   ),
                 ),
@@ -368,16 +368,16 @@ class _WishlistCard extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: entry.petSafe
-                        ? LeafiaColors.sageTint
-                        : LeafiaColors.terracottaTint,
+                        ? context.leafia.sageTint
+                        : context.leafia.terracottaTint,
                     borderRadius: LeafiaRadii.borderFull,
                   ),
                   child: Text(
                     entry.petSafe ? 'Pet-Safe' : 'Caution: Pets',
                     style: LeafiaTypography.labelSm.copyWith(
                       color: entry.petSafe
-                          ? LeafiaColors.onSageTint
-                          : LeafiaColors.onTerracottaTint,
+                          ? context.leafia.onSageTint
+                          : context.leafia.onTerracottaTint,
                     ),
                   ),
                 ),
@@ -392,9 +392,9 @@ class _WishlistCard extends StatelessWidget {
             key: ValueKey('adopt-wishlist-${item.id}'),
             label: 'Adopted! Move to My Plants',
             icon: Icons.local_florist_rounded,
-            backgroundColor: LeafiaColors.forestGreen,
-            foregroundColor: LeafiaColors.onForestGreen,
-            lipColor: LeafiaColors.forestGreenLip,
+            backgroundColor: context.leafia.forestGreen,
+            foregroundColor: context.leafia.onForestGreen,
+            lipColor: context.leafia.forestGreenLip,
             expand: true,
             compact: true,
             onPressed: onAdopt,

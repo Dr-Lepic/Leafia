@@ -34,25 +34,26 @@ class PlantMoodAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.leafia;
     final (bgColor, leafColor, semanticLabel) = switch (mood) {
       PlantMood.thriving => (
-        LeafiaColors.sageTint,
-        LeafiaColors.forestGreen,
+        palette.sageTint,
+        palette.forestGreen,
         'Thriving plant mood',
       ),
       PlantMood.thirsty => (
-        LeafiaColors.terracottaTint,
-        LeafiaColors.terracottaClay,
+        palette.terracottaTint,
+        palette.terracottaClay,
         'Thirsty plant mood',
       ),
       PlantMood.fed => (
-        LeafiaColors.waterTint,
-        LeafiaColors.waterBlueDeep,
+        palette.waterTint,
+        palette.waterBlueDeep,
         'Fed plant mood',
       ),
       PlantMood.quarantined => (
-        LeafiaColors.surfaceCard,
-        LeafiaColors.sunAmber,
+        palette.surfaceCard,
+        palette.sunAmber,
         'Quarantined plant mood',
       ),
     };
@@ -67,23 +68,21 @@ class PlantMoodAvatar extends StatelessWidget {
         border: showBorder
             ? Border.all(
                 color: mood == PlantMood.quarantined
-                    ? LeafiaColors.sunAmber
-                    : LeafiaColors.surfaceCard,
+                    ? palette.sunAmber
+                    : palette.surfaceCard,
                 width: 2,
               )
             : null,
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x141B1C19),
-            blurRadius: 4,
-            offset: Offset(0, 1),
-          ),
-        ],
+        boxShadow: palette.avatarShadow,
       ),
       child: Center(
         child: CustomPaint(
           size: Size(size * 0.58, size * 0.58),
-          painter: _LeafMoodPainter(mood: mood, color: leafColor),
+          painter: _LeafMoodPainter(
+            mood: mood,
+            color: leafColor,
+            veinColor: palette.surfaceCard,
+          ),
         ),
       ),
     );
@@ -107,10 +106,15 @@ class PlantMoodAvatar extends StatelessWidget {
 }
 
 class _LeafMoodPainter extends CustomPainter {
-  const _LeafMoodPainter({required this.mood, required this.color});
+  const _LeafMoodPainter({
+    required this.mood,
+    required this.color,
+    required this.veinColor,
+  });
 
   final PlantMood mood;
   final Color color;
+  final Color veinColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -122,7 +126,7 @@ class _LeafMoodPainter extends CustomPainter {
       ..style = PaintingStyle.fill;
 
     final veinPaint = Paint()
-      ..color = LeafiaColors.surfaceCard.withValues(alpha: 0.75)
+      ..color = veinColor.withValues(alpha: 0.75)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.1
       ..strokeCap = StrokeCap.round;
@@ -157,7 +161,7 @@ class _LeafMoodPainter extends CustomPainter {
       canvas.drawCircle(
         Offset(w * 0.5, h * 0.7),
         0.9,
-        Paint()..color = LeafiaColors.surfaceCard,
+        Paint()..color = veinColor,
       );
     } else {
       // Perky upright botanical leaf (thriving / fed)
@@ -177,6 +181,8 @@ class _LeafMoodPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _LeafMoodPainter oldDelegate) {
-    return oldDelegate.mood != mood || oldDelegate.color != color;
+    return oldDelegate.mood != mood ||
+        oldDelegate.color != color ||
+        oldDelegate.veinColor != veinColor;
   }
 }

@@ -22,6 +22,9 @@ class GrowthJournalStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.leafia;
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final thumbCacheWidth = (112 * dpr).round();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -36,10 +39,12 @@ class GrowthJournalStrip extends StatelessWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Flexible(
+                  Flexible(
                     child: Text(
                       'Growth Journal',
-                      style: LeafiaTypography.headlineMd,
+                      style: LeafiaTypography.headlineMd.copyWith(
+                        color: palette.onCanvas,
+                      ),
                     ),
                   ),
                   const SizedBox(width: LeafiaSpacing.gutterSm),
@@ -49,12 +54,14 @@ class GrowthJournalStrip extends StatelessWidget {
                       vertical: 2,
                     ),
                     decoration: BoxDecoration(
-                      color: LeafiaColors.surfaceSubtle,
+                      color: palette.surfaceSubtle,
                       borderRadius: LeafiaRadii.borderFull,
                     ),
                     child: Text(
                       '${photos.length}',
-                      style: LeafiaTypography.tabular(LeafiaTypography.labelSm),
+                      style: LeafiaTypography.tabular(
+                        LeafiaTypography.labelSm,
+                      ).copyWith(color: palette.onSurfaceSubtle),
                     ),
                   ),
                 ],
@@ -64,9 +71,9 @@ class GrowthJournalStrip extends StatelessWidget {
                   label: 'Compare',
                   icon: Icons.compare_rounded,
                   compact: true,
-                  backgroundColor: LeafiaColors.surfaceCard,
-                  foregroundColor: LeafiaColors.forestGreen,
-                  borderColor: LeafiaColors.outlineSubtle,
+                  backgroundColor: palette.surfaceCard,
+                  foregroundColor: palette.forestGreen,
+                  borderColor: palette.outlineSubtle,
                   onPressed: onComparePressed,
                 ),
             ],
@@ -78,30 +85,33 @@ class GrowthJournalStrip extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(LeafiaSpacing.gutterLg),
             decoration: BoxDecoration(
-              color: LeafiaColors.surfaceCard,
+              color: palette.surfaceCard,
               borderRadius: LeafiaRadii.borderXl,
-              boxShadow: LeafiaShadows.card,
+              border: palette.cardBorder,
+              boxShadow: palette.cardShadow,
             ),
             child: Row(
               children: [
                 Container(
                   width: 44,
                   height: 44,
-                  decoration: const BoxDecoration(
-                    color: LeafiaColors.sageTint,
+                  decoration: BoxDecoration(
+                    color: palette.sageTint,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.photo_library_outlined,
                     size: 22,
-                    color: LeafiaColors.forestGreen,
+                    color: palette.forestGreen,
                   ),
                 ),
                 const SizedBox(width: LeafiaSpacing.gutterMd),
-                const Expanded(
+                Expanded(
                   child: Text(
                     'Start your visual growth timeline. Each snapshot aligns over the last with a translucent ghost guide.',
-                    style: LeafiaTypography.bodySm,
+                    style: LeafiaTypography.bodySm.copyWith(
+                      color: palette.textMuted,
+                    ),
                   ),
                 ),
               ],
@@ -130,94 +140,95 @@ class GrowthJournalStrip extends StatelessWidget {
                 return Semantics(
                   button: true,
                   label: 'Growth photo from $dayLabel',
-                  child: GestureDetector(
-                    onTap: () => onTapPhoto(index),
-                    child: Container(
-                      width: 112,
-                      decoration: BoxDecoration(
-                        color: LeafiaColors.surfaceCard,
-                        borderRadius: LeafiaRadii.borderLg,
-                        boxShadow: LeafiaShadows.card,
-                        border: Border.all(color: LeafiaColors.outlineSubtle),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          ClipRRect(
-                            borderRadius: const BorderRadius.vertical(
-                              top: Radius.circular(LeafiaRadii.lg),
-                            ),
-                            child: SizedBox(
-                              height: 88,
-                              width: double.infinity,
-                              child: Stack(
-                                fit: StackFit.expand,
-                                children: [
-                                  PlantPhotoBox(
-                                    photoPath: photo.filePath,
-                                    fallbackIconSize: 28,
-                                  ),
-                                  Positioned(
-                                    left: LeafiaSpacing.gutterSm,
-                                    top: LeafiaSpacing.gutterSm,
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: LeafiaSpacing.gutterSm,
-                                        vertical: 2,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: LeafiaColors.onCreamCanvas
-                                            .withValues(alpha: 0.7),
-                                        borderRadius: LeafiaRadii.borderFull,
-                                      ),
-                                      child: Text(
-                                        monthLabel,
-                                        style: LeafiaTypography.labelSm
-                                            .copyWith(
-                                          color: LeafiaColors.surfaceCard,
-                                          fontSize: 11,
+                  child: Container(
+                    width: 112,
+                    decoration: BoxDecoration(
+                      color: palette.surfaceCard,
+                      borderRadius: LeafiaRadii.borderLg,
+                      boxShadow: palette.cardShadow,
+                      border: Border.all(color: palette.outlineSubtle),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: LeafiaRadii.borderLg,
+                      child: Material(
+                        color: palette.surfaceCard,
+                        child: InkWell(
+                          onTap: () => onTapPhoto(index),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              SizedBox(
+                                height: 88,
+                                width: double.infinity,
+                                child: Stack(
+                                  fit: StackFit.expand,
+                                  children: [
+                                    PlantPhotoBox(
+                                      photoPath: photo.filePath,
+                                      cacheWidth: thumbCacheWidth,
+                                      fallbackIconSize: 28,
+                                    ),
+                                    Positioned(
+                                      left: LeafiaSpacing.gutterSm,
+                                      top: LeafiaSpacing.gutterSm,
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: LeafiaSpacing.gutterSm,
+                                          vertical: 2,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: LeafiaColors.onCreamCanvas
+                                              .withValues(alpha: 0.72),
+                                          borderRadius: LeafiaRadii.borderFull,
+                                        ),
+                                        child: Text(
+                                          monthLabel,
+                                          style: LeafiaTypography.labelSm
+                                              .copyWith(
+                                                color: LeafiaColors.surfaceCard,
+                                                fontSize: 11,
+                                              ),
                                         ),
                                       ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(
-                              LeafiaSpacing.gutterSm,
-                              LeafiaSpacing.gutterXs,
-                              LeafiaSpacing.gutterSm,
-                              LeafiaSpacing.gutterXs,
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  dayLabel,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: LeafiaTypography.tabular(
-                                    LeafiaTypography.labelSm,
-                                  ).copyWith(
-                                    color: LeafiaColors.onSurfaceCard,
-                                  ),
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  LeafiaSpacing.gutterSm,
+                                  LeafiaSpacing.gutterXs,
+                                  LeafiaSpacing.gutterSm,
+                                  LeafiaSpacing.gutterXs,
                                 ),
-                                Text(
-                                  (note != null && note.isNotEmpty)
-                                      ? note
-                                      : 'Tap to compare',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: LeafiaTypography.bodySm.copyWith(
-                                    fontSize: 11,
-                                  ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      dayLabel,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: LeafiaTypography.tabular(
+                                        LeafiaTypography.labelSm,
+                                      ).copyWith(color: palette.onSurfaceCard),
+                                    ),
+                                    Text(
+                                      (note != null && note.isNotEmpty)
+                                          ? note
+                                          : 'Tap to compare',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: LeafiaTypography.bodySm.copyWith(
+                                        fontSize: 11,
+                                        color: palette.textMuted,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
                     ),
                   ),
@@ -229,9 +240,9 @@ class GrowthJournalStrip extends StatelessWidget {
         TactileButton(
           label: 'Add Ghost-Overlay Photo',
           icon: Icons.filter_center_focus_rounded,
-          backgroundColor: LeafiaColors.sageTint,
-          foregroundColor: LeafiaColors.onSageTint,
-          borderColor: LeafiaColors.sageBorder,
+          backgroundColor: palette.sageTint,
+          foregroundColor: palette.onSageTint,
+          borderColor: palette.sageBorder,
           expand: true,
           onPressed: onAddGhostPhoto,
         ),

@@ -75,7 +75,7 @@ class _OpenRouterSettingsSectionState
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          backgroundColor: LeafiaColors.surfaceCard,
+          backgroundColor: context.leafia.surfaceCard,
           shape: RoundedRectangleBorder(borderRadius: LeafiaRadii.borderXl),
           title: const Text(
             'Remove OpenRouter API Key?',
@@ -94,7 +94,7 @@ class _OpenRouterSettingsSectionState
               key: const ValueKey('openrouter-confirm-clear-key'),
               onPressed: () => Navigator.of(dialogContext).pop(true),
               style: TextButton.styleFrom(
-                foregroundColor: LeafiaColors.terracottaDeep,
+                foregroundColor: context.leafia.terracottaDeep,
               ),
               child: const Text('Remove Key'),
             ),
@@ -184,10 +184,10 @@ class _OpenRouterSettingsSectionState
       key: const ValueKey('settings-openrouter-section'),
       padding: const EdgeInsets.all(LeafiaSpacing.gutterXl),
       decoration: BoxDecoration(
-        color: LeafiaColors.surfaceCard,
+        color: context.leafia.surfaceCard,
         borderRadius: LeafiaRadii.borderXl,
-        border: Border.all(color: LeafiaColors.outlineSubtle),
-        boxShadow: LeafiaShadows.card,
+        border: Border.all(color: context.leafia.outlineSubtle),
+        boxShadow: context.leafia.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -197,14 +197,14 @@ class _OpenRouterSettingsSectionState
               Container(
                 width: 40,
                 height: 40,
-                decoration: const BoxDecoration(
-                  color: LeafiaColors.sageTint,
+                decoration: BoxDecoration(
+                  color: context.leafia.sageTint,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.document_scanner_outlined,
                   size: 20,
-                  color: LeafiaColors.forestGreen,
+                  color: context.leafia.forestGreen,
                 ),
               ),
               const SizedBox(width: LeafiaSpacing.gutterMd),
@@ -230,16 +230,16 @@ class _OpenRouterSettingsSectionState
                 ),
                 decoration: BoxDecoration(
                   color: config.hasApiKey
-                      ? LeafiaColors.sageTint
-                      : LeafiaColors.surfaceSubtle,
+                      ? context.leafia.sageTint
+                      : context.leafia.surfaceSubtle,
                   borderRadius: LeafiaRadii.borderFull,
                 ),
                 child: Text(
                   config.hasApiKey ? 'Key Saved' : 'Offline Only',
                   style: LeafiaTypography.labelSm.copyWith(
                     color: config.hasApiKey
-                        ? LeafiaColors.onSageTint
-                        : LeafiaColors.textMuted,
+                        ? context.leafia.onSageTint
+                        : context.leafia.textMuted,
                   ),
                 ),
               ),
@@ -251,16 +251,16 @@ class _OpenRouterSettingsSectionState
           Container(
             padding: const EdgeInsets.all(LeafiaSpacing.gutterMd),
             decoration: BoxDecoration(
-              color: LeafiaColors.surfaceSubtle,
+              color: context.leafia.surfaceSubtle,
               borderRadius: LeafiaRadii.borderMd,
             ),
-            child: const Row(
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Icon(
                   Icons.lock_outline_rounded,
                   size: 16,
-                  color: LeafiaColors.forestGreen,
+                  color: context.leafia.forestGreen,
                 ),
                 SizedBox(width: LeafiaSpacing.gutterSm),
                 Expanded(
@@ -283,16 +283,16 @@ class _OpenRouterSettingsSectionState
                 vertical: LeafiaSpacing.gutterSm,
               ),
               decoration: BoxDecoration(
-                color: LeafiaColors.sageTint,
+                color: context.leafia.sageTint,
                 borderRadius: LeafiaRadii.borderMd,
-                border: Border.all(color: LeafiaColors.sageBorder),
+                border: Border.all(color: context.leafia.sageBorder),
               ),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.vpn_key_outlined,
                     size: 18,
-                    color: LeafiaColors.forestGreen,
+                    color: context.leafia.forestGreen,
                   ),
                   const SizedBox(width: LeafiaSpacing.gutterSm),
                   Expanded(
@@ -300,14 +300,14 @@ class _OpenRouterSettingsSectionState
                       'Saved key: ${config.maskedApiKey}',
                       style: LeafiaTypography.tabular(
                         LeafiaTypography.labelSm,
-                      ).copyWith(color: LeafiaColors.onSageTint),
+                      ).copyWith(color: context.leafia.onSageTint),
                     ),
                   ),
                   TextButton(
                     key: const ValueKey('openrouter-clear-key-button'),
                     onPressed: _confirmClearApiKey,
                     style: TextButton.styleFrom(
-                      foregroundColor: LeafiaColors.terracottaDeep,
+                      foregroundColor: context.leafia.terracottaDeep,
                     ),
                     child: const Text('Remove'),
                   ),
@@ -350,9 +350,9 @@ class _OpenRouterSettingsSectionState
                   label: _savingKey ? 'Saving...' : 'Save Key',
                   icon: Icons.save_outlined,
                   compact: true,
-                  backgroundColor: LeafiaColors.forestGreen,
-                  foregroundColor: LeafiaColors.onForestGreen,
-                  lipColor: LeafiaColors.forestGreenLip,
+                  backgroundColor: context.leafia.forestGreen,
+                  foregroundColor: context.leafia.onForestGreen,
+                  lipColor: context.leafia.forestGreenLip,
                   expand: true,
                   onPressed: _savingKey ? null : _saveApiKey,
                 ),
@@ -378,13 +378,13 @@ class _OpenRouterSettingsSectionState
               padding: const EdgeInsets.all(LeafiaSpacing.gutterMd),
               decoration: BoxDecoration(
                 color: _lastTestResult!.ok
-                    ? LeafiaColors.sageTint
-                    : LeafiaColors.terracottaTint,
+                    ? context.leafia.sageTint
+                    : context.leafia.terracottaTint,
                 borderRadius: LeafiaRadii.borderMd,
                 border: Border.all(
                   color: _lastTestResult!.ok
-                      ? LeafiaColors.sageBorder
-                      : LeafiaColors.terracottaClay,
+                      ? context.leafia.sageBorder
+                      : context.leafia.terracottaClay,
                 ),
               ),
               child: Row(
@@ -395,8 +395,8 @@ class _OpenRouterSettingsSectionState
                         : Icons.error_outline_rounded,
                     size: 18,
                     color: _lastTestResult!.ok
-                        ? LeafiaColors.forestGreen
-                        : LeafiaColors.terracottaDeep,
+                        ? context.leafia.forestGreen
+                        : context.leafia.terracottaDeep,
                   ),
                   const SizedBox(width: LeafiaSpacing.gutterSm),
                   Expanded(
@@ -404,8 +404,8 @@ class _OpenRouterSettingsSectionState
                       _lastTestResult!.message,
                       style: LeafiaTypography.bodySm.copyWith(
                         color: _lastTestResult!.ok
-                            ? LeafiaColors.onSageTint
-                            : LeafiaColors.onTerracottaTint,
+                            ? context.leafia.onSageTint
+                            : context.leafia.onTerracottaTint,
                       ),
                     ),
                   ),
@@ -415,7 +415,7 @@ class _OpenRouterSettingsSectionState
           ],
 
           const SizedBox(height: LeafiaSpacing.gutterLg),
-          const Divider(height: 1, color: LeafiaColors.outlineSubtle),
+          Divider(height: 1, color: context.leafia.outlineSubtle),
           const SizedBox(height: LeafiaSpacing.gutterMd),
 
           const Text(
@@ -466,9 +466,9 @@ class _OpenRouterSettingsSectionState
                   label: 'Browse Free Vision',
                   icon: Icons.auto_awesome_outlined,
                   compact: true,
-                  backgroundColor: LeafiaColors.waterBlueDeep,
-                  foregroundColor: LeafiaColors.onWaterBlueDeep,
-                  lipColor: LeafiaColors.waterBlueLip,
+                  backgroundColor: context.leafia.waterBlueDeep,
+                  foregroundColor: context.leafia.onWaterBlueDeep,
+                  lipColor: context.leafia.waterBlueLip,
                   expand: true,
                   onPressed: () =>
                       _openFreeVisionModelsSheet(config.normalizedModelSlug),
@@ -552,7 +552,7 @@ class _FreeVisionModelsSheetState
           }).toList();
 
     return Material(
-      color: LeafiaColors.creamCanvas,
+      color: context.leafia.canvas,
       borderRadius: BorderRadius.vertical(
         top: Radius.circular(LeafiaRadii.xl),
       ),
@@ -576,7 +576,7 @@ class _FreeVisionModelsSheetState
                     width: 36,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: LeafiaColors.outlineSubtle,
+                      color: context.leafia.outlineSubtle,
                       borderRadius: LeafiaRadii.borderFull,
                     ),
                   ),
@@ -602,9 +602,9 @@ class _FreeVisionModelsSheetState
                     IconButton(
                       tooltip: 'Refresh models',
                       onPressed: _loading ? null : _loadModels,
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.refresh_rounded,
-                        color: LeafiaColors.forestGreen,
+                        color: context.leafia.forestGreen,
                       ),
                     ),
                   ],
@@ -614,20 +614,20 @@ class _FreeVisionModelsSheetState
                   key: const ValueKey('free-models-search-field'),
                   controller: _searchController,
                   onChanged: (value) => setState(() => _query = value),
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     hintText: 'Filter by model name or slug...',
                     prefixIcon: Icon(
                       Icons.search_rounded,
-                      color: LeafiaColors.forestGreen,
+                      color: context.leafia.forestGreen,
                     ),
                   ),
                 ),
                 const SizedBox(height: LeafiaSpacing.gutterMd),
                 Expanded(
                   child: _loading
-                      ? const Center(
+                      ? Center(
                           child: CircularProgressIndicator(
-                            color: LeafiaColors.forestGreen,
+                            color: context.leafia.forestGreen,
                           ),
                         )
                       : _error != null
@@ -635,10 +635,10 @@ class _FreeVisionModelsSheetState
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.cloud_off_rounded,
                                 size: 36,
-                                color: LeafiaColors.textMuted,
+                                color: context.leafia.textMuted,
                               ),
                               const SizedBox(height: LeafiaSpacing.gutterSm),
                               Text(
@@ -664,8 +664,8 @@ class _FreeVisionModelsSheetState
                             final selected = model.id == widget.currentSlug;
                             return Material(
                               color: selected
-                                  ? LeafiaColors.sageTint
-                                  : LeafiaColors.surfaceCard,
+                                  ? context.leafia.sageTint
+                                  : context.leafia.surfaceCard,
                               borderRadius: LeafiaRadii.borderLg,
                               child: InkWell(
                                 key: ValueKey('free-model-option-${model.id}'),
@@ -682,8 +682,8 @@ class _FreeVisionModelsSheetState
                                     borderRadius: LeafiaRadii.borderLg,
                                     border: Border.all(
                                       color: selected
-                                          ? LeafiaColors.forestGreen
-                                          : LeafiaColors.outlineSubtle,
+                                          ? context.leafia.forestGreen
+                                          : context.leafia.outlineSubtle,
                                     ),
                                   ),
                                   child: Row(
@@ -721,8 +721,8 @@ class _FreeVisionModelsSheetState
                                             ? Icons.check_circle_rounded
                                             : Icons.chevron_right_rounded,
                                         color: selected
-                                            ? LeafiaColors.forestGreen
-                                            : LeafiaColors.textMuted,
+                                            ? context.leafia.forestGreen
+                                            : context.leafia.textMuted,
                                       ),
                                     ],
                                   ),

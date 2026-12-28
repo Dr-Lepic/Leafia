@@ -21,7 +21,7 @@ class SpeciesDetailScreen extends ConsumerWidget {
     final entry = PlantEncyclopedia.byKey(speciesKey);
     if (entry == null) {
       return Scaffold(
-        backgroundColor: LeafiaColors.creamCanvas,
+        backgroundColor: context.leafia.canvas,
         body: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(LeafiaSpacing.pageMargin),
@@ -32,9 +32,9 @@ class SpeciesDetailScreen extends ConsumerWidget {
                   tooltip: 'Back',
                   onPressed: () =>
                       context.canPop() ? context.pop() : context.go('/explore'),
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.arrow_back_rounded,
-                    color: LeafiaColors.forestGreen,
+                    color: context.leafia.forestGreen,
                   ),
                 ),
                 const SizedBox(height: LeafiaSpacing.gutterLg),
@@ -62,12 +62,12 @@ class SpeciesDetailScreen extends ConsumerWidget {
     final fittingSpaces = spaces.where(entry.fitsSpace).toList();
 
     return Scaffold(
-      backgroundColor: LeafiaColors.creamCanvas,
+      backgroundColor: context.leafia.canvas,
       bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          color: LeafiaColors.surfaceCard,
-          border: Border(top: BorderSide(color: LeafiaColors.outlineSubtle)),
-          boxShadow: LeafiaShadows.navBar,
+        decoration: BoxDecoration(
+          color: context.leafia.surfaceCard,
+          border: Border(top: BorderSide(color: context.leafia.outlineSubtle)),
+          boxShadow: context.leafia.navBarShadow,
         ),
         child: SafeArea(
           top: false,
@@ -130,9 +130,9 @@ class SpeciesDetailScreen extends ConsumerWidget {
                     key: const ValueKey('species-add-to-plants-button'),
                     label: 'Add to My Plants',
                     icon: Icons.add_rounded,
-                    backgroundColor: LeafiaColors.forestGreen,
-                    foregroundColor: LeafiaColors.onForestGreen,
-                    lipColor: LeafiaColors.forestGreenLip,
+                    backgroundColor: context.leafia.forestGreen,
+                    foregroundColor: context.leafia.onForestGreen,
+                    lipColor: context.leafia.forestGreenLip,
                     expand: true,
                     onPressed: () async {
                       final createdId = await showAddEditPlantSheet(
@@ -183,9 +183,9 @@ class SpeciesDetailScreen extends ConsumerWidget {
                           onPressed: () => context.canPop()
                               ? context.pop()
                               : context.go('/explore'),
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.arrow_back_rounded,
-                            color: LeafiaColors.forestGreen,
+                            color: context.leafia.forestGreen,
                           ),
                         ),
                         const Spacer(),
@@ -209,9 +209,9 @@ class SpeciesDetailScreen extends ConsumerWidget {
                       width: double.infinity,
                       padding: const EdgeInsets.all(LeafiaSpacing.gutterXl),
                       decoration: BoxDecoration(
-                        color: LeafiaColors.surfaceCard,
+                        color: context.leafia.surfaceCard,
                         borderRadius: LeafiaRadii.borderXl,
-                        boxShadow: LeafiaShadows.card,
+                        boxShadow: context.leafia.cardShadow,
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -222,12 +222,12 @@ class SpeciesDetailScreen extends ConsumerWidget {
                                 width: 56,
                                 height: 56,
                                 decoration: BoxDecoration(
-                                  color: LeafiaColors.sageTint,
+                                  color: context.leafia.sageTint,
                                   borderRadius: LeafiaRadii.borderLg,
                                 ),
-                                child: const Icon(
+                                child: Icon(
                                   Icons.local_florist_rounded,
-                                  color: LeafiaColors.forestGreen,
+                                  color: context.leafia.forestGreen,
                                   size: 28,
                                 ),
                               ),
@@ -243,7 +243,7 @@ class SpeciesDetailScreen extends ConsumerWidget {
                                     Text(
                                       entry.speciesName,
                                       style: LeafiaTypography.bodyMd.copyWith(
-                                        color: LeafiaColors.textMuted,
+                                        color: context.leafia.textMuted,
                                       ),
                                     ),
                                   ],
@@ -303,8 +303,8 @@ class SpeciesDetailScreen extends ConsumerWidget {
                       children: [
                         _CareMetricTile(
                           icon: Icons.wb_sunny_outlined,
-                          iconBg: LeafiaColors.sageTint,
-                          iconFg: LeafiaColors.forestGreen,
+                          iconBg: context.leafia.sageTint,
+                          iconFg: context.leafia.forestGreen,
                           label: 'Light & Lux',
                           value: entry.recommendedLight.displayName,
                           subvalue: entry.luxRange.format(
@@ -314,24 +314,24 @@ class SpeciesDetailScreen extends ConsumerWidget {
                         ),
                         _CareMetricTile(
                           icon: Icons.water_drop_outlined,
-                          iconBg: LeafiaColors.waterTint,
-                          iconFg: LeafiaColors.onWaterTint,
+                          iconBg: context.leafia.waterTint,
+                          iconFg: context.leafia.onWaterTint,
                           label: 'Watering',
                           value: 'Every ${entry.defaultWateringDays} days',
                           subvalue: entry.defaultWateringMethod.displayName,
                         ),
                         _CareMetricTile(
                           icon: Icons.thermostat_rounded,
-                          iconBg: LeafiaColors.terracottaTint,
-                          iconFg: LeafiaColors.onTerracottaTint,
+                          iconBg: context.leafia.terracottaTint,
+                          iconFg: context.leafia.onTerracottaTint,
                           label: 'Temperature',
                           value: entry.tempRangeC.format('°C'),
                           subvalue: 'Ideal indoor band',
                         ),
                         _CareMetricTile(
                           icon: Icons.water_outlined,
-                          iconBg: LeafiaColors.waterTint,
-                          iconFg: LeafiaColors.onWaterTint,
+                          iconBg: context.leafia.waterTint,
+                          iconFg: context.leafia.onWaterTint,
                           label: 'Humidity',
                           value: entry.humidityRangePercent.format('%'),
                           subvalue: entry.mistingSensitive
@@ -340,16 +340,16 @@ class SpeciesDetailScreen extends ConsumerWidget {
                         ),
                         _CareMetricTile(
                           icon: Icons.science_outlined,
-                          iconBg: LeafiaColors.sageTint,
-                          iconFg: LeafiaColors.forestGreen,
+                          iconBg: context.leafia.sageTint,
+                          iconFg: context.leafia.forestGreen,
                           label: 'Soil pH',
                           value: entry.soilPhRange.format(' pH'),
                           subvalue: entry.recommendedSoilMixType,
                         ),
                         _CareMetricTile(
                           icon: Icons.yard_outlined,
-                          iconBg: LeafiaColors.terracottaTint,
-                          iconFg: LeafiaColors.onTerracottaTint,
+                          iconBg: context.leafia.terracottaTint,
+                          iconFg: context.leafia.onTerracottaTint,
                           label: 'Starter Pot',
                           value:
                               '${entry.defaultPotMaterial.displayName} ${entry.defaultPotSizeInches.toStringAsFixed(0)} in',
@@ -376,9 +376,9 @@ class SpeciesDetailScreen extends ConsumerWidget {
                       width: double.infinity,
                       padding: const EdgeInsets.all(LeafiaSpacing.gutterLg),
                       decoration: BoxDecoration(
-                        color: LeafiaColors.surfaceCard,
+                        color: context.leafia.surfaceCard,
                         borderRadius: LeafiaRadii.borderXl,
-                        boxShadow: LeafiaShadows.card,
+                        boxShadow: context.leafia.cardShadow,
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -414,13 +414,13 @@ class SpeciesDetailScreen extends ConsumerWidget {
                                     vertical: LeafiaSpacing.gutterXs,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: LeafiaColors.sageTint,
+                                    color: context.leafia.sageTint,
                                     borderRadius: LeafiaRadii.borderFull,
                                   ),
                                   child: Text(
                                     method,
                                     style: LeafiaTypography.labelSm.copyWith(
-                                      color: LeafiaColors.onSageTint,
+                                      color: context.leafia.onSageTint,
                                     ),
                                   ),
                                 ),
@@ -433,16 +433,16 @@ class SpeciesDetailScreen extends ConsumerWidget {
                               LeafiaSpacing.gutterMd,
                             ),
                             decoration: BoxDecoration(
-                              color: LeafiaColors.surfaceSubtle,
+                              color: context.leafia.surfaceSubtle,
                               borderRadius: LeafiaRadii.borderBase,
                             ),
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.tips_and_updates_outlined,
                                   size: 18,
-                                  color: LeafiaColors.forestGreen,
+                                  color: context.leafia.forestGreen,
                                 ),
                                 const SizedBox(width: LeafiaSpacing.gutterSm),
                                 Expanded(
@@ -464,25 +464,25 @@ class SpeciesDetailScreen extends ConsumerWidget {
                         width: double.infinity,
                         padding: const EdgeInsets.all(LeafiaSpacing.gutterLg),
                         decoration: BoxDecoration(
-                          color: LeafiaColors.sageTint,
+                          color: context.leafia.sageTint,
                           borderRadius: LeafiaRadii.borderXl,
-                          border: Border.all(color: LeafiaColors.sageBorder),
+                          border: Border.all(color: context.leafia.sageBorder),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Row(
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.check_circle_rounded,
                                   size: 18,
-                                  color: LeafiaColors.forestGreen,
+                                  color: context.leafia.forestGreen,
                                 ),
                                 const SizedBox(width: LeafiaSpacing.gutterSm),
                                 Text(
                                   'Great fit for your spaces',
                                   style: LeafiaTypography.titleMd.copyWith(
-                                    color: LeafiaColors.onSageTint,
+                                    color: context.leafia.onSageTint,
                                   ),
                                 ),
                               ],
@@ -499,13 +499,13 @@ class SpeciesDetailScreen extends ConsumerWidget {
                                       vertical: LeafiaSpacing.gutterXs,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: LeafiaColors.surfaceCard,
+                                      color: context.leafia.surfaceCard,
                                       borderRadius: LeafiaRadii.borderFull,
                                     ),
                                     child: Text(
                                       '${space.name} • ${space.lightLevel.displayName}',
                                       style: LeafiaTypography.labelSm.copyWith(
-                                        color: LeafiaColors.forestGreen,
+                                        color: context.leafia.forestGreen,
                                       ),
                                     ),
                                   ),
@@ -539,13 +539,13 @@ class _TaxonomyPill extends StatelessWidget {
         vertical: LeafiaSpacing.gutterXs,
       ),
       decoration: BoxDecoration(
-        color: LeafiaColors.surfaceSubtle,
+        color: context.leafia.surfaceSubtle,
         borderRadius: LeafiaRadii.borderFull,
       ),
       child: Text(
         label,
         style: LeafiaTypography.labelSm.copyWith(
-          color: LeafiaColors.onSurfaceSubtle,
+          color: context.leafia.onSurfaceSubtle,
         ),
       ),
     );
@@ -574,9 +574,9 @@ class _CareMetricTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(LeafiaSpacing.gutterMd),
       decoration: BoxDecoration(
-        color: LeafiaColors.surfaceCard,
+        color: context.leafia.surfaceCard,
         borderRadius: LeafiaRadii.borderLg,
-        boxShadow: LeafiaShadows.card,
+        boxShadow: context.leafia.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:leafia/app/theme.dart';
 import 'package:leafia/core/services/soil_mix_validator.dart';
 import 'package:leafia/core/widgets/tactile_button.dart';
+import 'package:leafia/core/widgets/unsaved_changes_dialog.dart';
 import 'package:leafia/data/db/daos/recipes_dao.dart';
 import 'package:leafia/data/providers/database_providers.dart';
 import 'package:leafia/features/recipes/widgets/animated_ratio_bar.dart';
@@ -69,8 +70,60 @@ class _SoilMixEditorSheetState extends ConsumerState<SoilMixEditorSheet> {
   final List<_IngredientDraft> _rows = [];
   int _nextRowId = 1;
   bool _isSaving = false;
+  bool _allowPop = false;
+  bool _isPromptingDiscard = false;
+  bool _wasDirty = false;
+  late String _initialDraftSignature;
 
   bool get _isEditing => widget.existingMix != null;
+
+  String _currentDraftSignature() {
+    final rowsSignature = _rows
+        .map(
+          (row) =>
+              '${row.nameController.text}|${row.percentage}|${row.colorHex}',
+        )
+        .join(';;');
+    return '${_nameController.text}\u001f${_notesController.text}\u001f$rowsSignature';
+  }
+
+  bool get _hasUnsavedChanges =>
+      _currentDraftSignature() != _initialDraftSignature;
+
+  void _syncDirtyState() {
+    final dirty = _hasUnsavedChanges;
+    if (dirty != _wasDirty && mounted) {
+      setState(() => _wasDirty = dirty);
+    }
+  }
+
+  void _attachRowListeners(_IngredientDraft row) {
+    row.nameController.addListener(_syncDirtyState);
+    row.pctController.addListener(_syncDirtyState);
+  }
+
+  void _detachRowListeners(_IngredientDraft row) {
+    row.nameController.removeListener(_syncDirtyState);
+    row.pctController.removeListener(_syncDirtyState);
+  }
+
+  Future<void> _handleRequestClose() async {
+    if (_isSaving || _isPromptingDiscard) return;
+    if (!_hasUnsavedChanges) {
+      Navigator.of(context).pop();
+      return;
+    }
+    _isPromptingDiscard = true;
+    try {
+      final shouldDiscard = await confirmDiscardUnsavedChanges(context);
+      if (shouldDiscard && mounted) {
+        setState(() => _allowPop = true);
+        Navigator.of(context).pop();
+      }
+    } finally {
+      _isPromptingDiscard = false;
+    }
+  }
 
   @override
   void initState() {
@@ -107,13 +160,22 @@ class _SoilMixEditorSheetState extends ConsumerState<SoilMixEditorSheet> {
         ),
       ]);
     }
+    _initialDraftSignature = _currentDraftSignature();
+    _nameController.addListener(_syncDirtyState);
+    _notesController.addListener(_syncDirtyState);
+    for (final row in _rows) {
+      _attachRowListeners(row);
+    }
   }
 
   @override
   void dispose() {
+    _nameController.removeListener(_syncDirtyState);
+    _notesController.removeListener(_syncDirtyState);
     _nameController.dispose();
     _notesController.dispose();
     for (final row in _rows) {
+      _detachRowListeners(row);
       row.dispose();
     }
     super.dispose();
@@ -137,14 +199,14 @@ class _SoilMixEditorSheetState extends ConsumerState<SoilMixEditorSheet> {
     final remaining = 100 - currentTotal;
     final defaultPct = remaining > 0 ? remaining : 10;
     setState(() {
-      _rows.add(
-        _IngredientDraft(
-          id: _nextRowId++,
-          name: '',
-          percentage: defaultPct.clamp(1, 100),
-          colorHex: SoilIngredientPalette.hexAt(_rows.length),
-        ),
+      final newRow = _IngredientDraft(
+        id: _nextRowId++,
+        name: '',
+        percentage: defaultPct.clamp(1, 100),
+        colorHex: SoilIngredientPalette.hexAt(_rows.length),
       );
+      _attachRowListeners(newRow);
+      _rows.add(newRow);
     });
   }
 
@@ -153,6 +215,7 @@ class _SoilMixEditorSheetState extends ConsumerState<SoilMixEditorSheet> {
     HapticFeedback.selectionClick();
     setState(() {
       final removed = _rows.removeAt(index);
+      _detachRowListeners(removed);
       removed.dispose();
     });
   }
@@ -282,6 +345,7 @@ class _SoilMixEditorSheetState extends ConsumerState<SoilMixEditorSheet> {
       }
 
       if (!mounted) return;
+      _allowPop = true;
       Navigator.of(context).pop();
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
@@ -308,7 +372,7 @@ class _SoilMixEditorSheetState extends ConsumerState<SoilMixEditorSheet> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: LeafiaColors.surfaceCard,
+        backgroundColor: context.leafia.surfaceCard,
         title: const Text(
           'Delete Soil Recipe?',
           style: LeafiaTypography.headlineMd,
@@ -327,7 +391,7 @@ class _SoilMixEditorSheetState extends ConsumerState<SoilMixEditorSheet> {
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
             style: TextButton.styleFrom(
-              foregroundColor: LeafiaColors.terracottaDeep,
+              foregroundColor: context.leafia.terracottaDeep,
             ),
             child: const Text('Delete'),
           ),
@@ -340,6 +404,7 @@ class _SoilMixEditorSheetState extends ConsumerState<SoilMixEditorSheet> {
     try {
       await ref.read(recipesDaoProvider).deleteSoilMix(existing.mix.id);
       if (!mounted) return;
+      _allowPop = true;
       Navigator.of(context).pop();
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
@@ -380,81 +445,89 @@ class _SoilMixEditorSheetState extends ConsumerState<SoilMixEditorSheet> {
 
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
 
-    return Material(
-      color: LeafiaColors.creamCanvas,
-      borderRadius: BorderRadius.vertical(
-        top: Radius.circular(LeafiaRadii.xl),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(context).height * 0.9,
+    final canPop = _allowPop || _isSaving || !_hasUnsavedChanges;
+
+    return PopScope(
+      canPop: canPop,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        _handleRequestClose();
+      },
+      child: Material(
+        color: context.leafia.canvas,
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(LeafiaRadii.xl),
         ),
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: EdgeInsets.only(bottom: bottomInset),
-            child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(
-              LeafiaSpacing.pageMargin,
-              LeafiaSpacing.gutterSm,
-              LeafiaSpacing.pageMargin,
-              LeafiaSpacing.section,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: LeafiaColors.outlineSubtle,
-                      borderRadius: LeafiaRadii.borderFull,
-                    ),
-                  ),
+        clipBehavior: Clip.antiAlias,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(context).height * 0.9,
+          ),
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: EdgeInsets.only(bottom: bottomInset),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(
+                  LeafiaSpacing.pageMargin,
+                  LeafiaSpacing.gutterSm,
+                  LeafiaSpacing.pageMargin,
+                  LeafiaSpacing.section,
                 ),
-                const SizedBox(height: LeafiaSpacing.gutterMd),
-                Row(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Expanded(
-                      child: Text(
-                        _isEditing ? 'Edit Soil Recipe' : 'New Soil Recipe',
-                        style: LeafiaTypography.headlineMd,
-                      ),
-                    ),
-                    Semantics(
-                      button: true,
-                      label: 'Close',
-                      child: InkWell(
-                        customBorder: const CircleBorder(),
-                        onTap: () => Navigator.of(context).pop(),
-                        child: const SizedBox(
-                          width: 48,
-                          height: 48,
-                          child: Center(
-                            child: Icon(
-                              Icons.close_rounded,
-                              color: LeafiaColors.textMuted,
-                            ),
-                          ),
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: context.leafia.outlineSubtle,
+                          borderRadius: LeafiaRadii.borderFull,
                         ),
                       ),
                     ),
-                  ],
-                ),
+                    const SizedBox(height: LeafiaSpacing.gutterMd),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            _isEditing ? 'Edit Soil Recipe' : 'New Soil Recipe',
+                            style: LeafiaTypography.headlineMd,
+                          ),
+                        ),
+                        Semantics(
+                          button: true,
+                          label: 'Close',
+                          child: InkWell(
+                            customBorder: const CircleBorder(),
+                            onTap: _handleRequestClose,
+                            child: SizedBox(
+                              width: 48,
+                              height: 48,
+                              child: Center(
+                                child: Icon(
+                                  Icons.close_rounded,
+                                  color: context.leafia.textMuted,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                 const SizedBox(height: LeafiaSpacing.gutterMd),
                 // Live Ratio Preview Card
                 Container(
                   padding: const EdgeInsets.all(LeafiaSpacing.gutterMd),
                   decoration: BoxDecoration(
-                    color: LeafiaColors.surfaceCard,
+                    color: context.leafia.surfaceCard,
                     borderRadius: LeafiaRadii.borderLg,
                     border: Border.all(
                       color: isTotalValid
-                          ? LeafiaColors.sageBorder
-                          : LeafiaColors.terracottaClay,
+                          ? context.leafia.sageBorder
+                          : context.leafia.terracottaClay,
                     ),
                   ),
                   child: Column(
@@ -474,8 +547,8 @@ class _SoilMixEditorSheetState extends ConsumerState<SoilMixEditorSheet> {
                             ),
                             decoration: BoxDecoration(
                               color: isTotalValid
-                                  ? LeafiaColors.sageTint
-                                  : LeafiaColors.terracottaTint,
+                                  ? context.leafia.sageTint
+                                  : context.leafia.terracottaTint,
                               borderRadius: LeafiaRadii.borderFull,
                             ),
                             child: Row(
@@ -487,8 +560,8 @@ class _SoilMixEditorSheetState extends ConsumerState<SoilMixEditorSheet> {
                                       : Icons.error_outline_rounded,
                                   size: 16,
                                   color: isTotalValid
-                                      ? LeafiaColors.successLeaf
-                                      : LeafiaColors.terracottaDeep,
+                                      ? context.leafia.successLeaf
+                                      : context.leafia.terracottaDeep,
                                 ),
                                 const SizedBox(width: LeafiaSpacing.gutterXs),
                                 Text(
@@ -497,8 +570,8 @@ class _SoilMixEditorSheetState extends ConsumerState<SoilMixEditorSheet> {
                                     LeafiaTypography.labelSm,
                                   ).copyWith(
                                     color: isTotalValid
-                                        ? LeafiaColors.successLeaf
-                                        : LeafiaColors.terracottaDeep,
+                                        ? context.leafia.successLeaf
+                                        : context.leafia.terracottaDeep,
                                   ),
                                 ),
                               ],
@@ -524,17 +597,17 @@ class _SoilMixEditorSheetState extends ConsumerState<SoilMixEditorSheet> {
                                         vertical: LeafiaSpacing.gutterXs,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: LeafiaColors.sageTint,
+                                        color: context.leafia.sageTint,
                                         borderRadius: LeafiaRadii.borderFull,
                                         border: Border.all(
-                                          color: LeafiaColors.sageBorder,
+                                          color: context.leafia.sageBorder,
                                         ),
                                       ),
                                       child: Text(
                                         'Auto-balance',
                                         style: LeafiaTypography.labelSm
                                             .copyWith(
-                                              color: LeafiaColors.onSageTint,
+                                              color: context.leafia.onSageTint,
                                             ),
                                       ),
                                     ),
@@ -617,18 +690,18 @@ class _SoilMixEditorSheetState extends ConsumerState<SoilMixEditorSheet> {
                       vertical: LeafiaSpacing.gutterSm,
                     ),
                     decoration: BoxDecoration(
-                      color: LeafiaColors.terracottaTint,
+                      color: context.leafia.terracottaTint,
                       borderRadius: LeafiaRadii.borderMd,
                     ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Padding(
+                        Padding(
                           padding: EdgeInsets.only(top: 2),
                           child: Icon(
                             Icons.info_outline_rounded,
                             size: 16,
-                            color: LeafiaColors.terracottaDeep,
+                            color: context.leafia.terracottaDeep,
                           ),
                         ),
                         const SizedBox(width: LeafiaSpacing.gutterSm),
@@ -636,7 +709,7 @@ class _SoilMixEditorSheetState extends ConsumerState<SoilMixEditorSheet> {
                           child: Text(
                             validation.errors.first,
                             style: LeafiaTypography.bodySm.copyWith(
-                              color: LeafiaColors.onTerracottaTint,
+                              color: context.leafia.onTerracottaTint,
                             ),
                           ),
                         ),
@@ -649,9 +722,9 @@ class _SoilMixEditorSheetState extends ConsumerState<SoilMixEditorSheet> {
                   key: const ValueKey('save-soil-mix-button'),
                   label: _isEditing ? 'Save Changes' : 'Save Recipe',
                   icon: Icons.check_rounded,
-                  backgroundColor: LeafiaColors.forestGreen,
-                  foregroundColor: LeafiaColors.onForestGreen,
-                  lipColor: LeafiaColors.forestGreenLip,
+                  backgroundColor: context.leafia.forestGreen,
+                  foregroundColor: context.leafia.onForestGreen,
+                  lipColor: context.leafia.forestGreenLip,
                   expand: true,
                   onPressed: validation.isValid && !_isSaving ? _save : null,
                 ),
@@ -663,7 +736,7 @@ class _SoilMixEditorSheetState extends ConsumerState<SoilMixEditorSheet> {
                       key: const ValueKey('delete-soil-mix-button'),
                       onPressed: _isSaving ? null : _confirmAndDelete,
                       style: TextButton.styleFrom(
-                        foregroundColor: LeafiaColors.terracottaDeep,
+                        foregroundColor: context.leafia.terracottaDeep,
                         shape: RoundedRectangleBorder(
                           borderRadius: LeafiaRadii.borderFull,
                         ),
@@ -679,6 +752,7 @@ class _SoilMixEditorSheetState extends ConsumerState<SoilMixEditorSheet> {
         ),
       ),
     ),
+  ),
   );
 }
 }
@@ -717,9 +791,9 @@ class _IngredientEditorRow extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(LeafiaSpacing.gutterMd),
       decoration: BoxDecoration(
-        color: LeafiaColors.surfaceCard,
+        color: context.leafia.surfaceCard,
         borderRadius: LeafiaRadii.borderLg,
-        border: Border.all(color: LeafiaColors.outlineSubtle),
+        border: Border.all(color: context.leafia.outlineSubtle),
       ),
       child: Column(
         children: [
@@ -743,7 +817,7 @@ class _IngredientEditorRow extends StatelessWidget {
                           color: swatch.color,
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: LeafiaColors.outlineSubtle,
+                            color: context.leafia.outlineSubtle,
                             width: 1.5,
                           ),
                         ),
@@ -774,14 +848,14 @@ class _IngredientEditorRow extends StatelessWidget {
                     key: ValueKey('remove-ingredient-$index'),
                     customBorder: const CircleBorder(),
                     onTap: onRemove,
-                    child: const SizedBox(
+                    child: SizedBox(
                       width: 48,
                       height: 48,
                       child: Center(
                         child: Icon(
                           Icons.delete_outline_rounded,
                           size: 20,
-                          color: LeafiaColors.terracottaDeep,
+                          color: context.leafia.terracottaDeep,
                         ),
                       ),
                     ),
@@ -800,14 +874,14 @@ class _IngredientEditorRow extends StatelessWidget {
                   key: ValueKey('ingredient-dec-$index'),
                   customBorder: const CircleBorder(),
                   onTap: onStepDecrement,
-                  child: const SizedBox(
+                  child: SizedBox(
                     width: 48,
                     height: 48,
                     child: Center(
                       child: Icon(
                         Icons.remove_circle_outline_rounded,
                         size: 22,
-                        color: LeafiaColors.textMuted,
+                        color: context.leafia.textMuted,
                       ),
                     ),
                   ),
@@ -818,7 +892,7 @@ class _IngredientEditorRow extends StatelessWidget {
                   data: SliderTheme.of(context).copyWith(
                     activeTrackColor: swatch.color,
                     thumbColor: swatch.color,
-                    inactiveTrackColor: LeafiaColors.surfaceSubtle,
+                    inactiveTrackColor: context.leafia.surfaceSubtle,
                     overlayColor: swatch.color.withValues(alpha: 0.14),
                   ),
                   child: Slider(
@@ -838,14 +912,14 @@ class _IngredientEditorRow extends StatelessWidget {
                   key: ValueKey('ingredient-inc-$index'),
                   customBorder: const CircleBorder(),
                   onTap: onStepIncrement,
-                  child: const SizedBox(
+                  child: SizedBox(
                     width: 48,
                     height: 48,
                     child: Center(
                       child: Icon(
                         Icons.add_circle_outline_rounded,
                         size: 22,
-                        color: LeafiaColors.forestGreen,
+                        color: context.leafia.forestGreen,
                       ),
                     ),
                   ),

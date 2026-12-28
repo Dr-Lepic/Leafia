@@ -49,10 +49,10 @@ class FertilizerCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(LeafiaSpacing.gutterLg),
       decoration: BoxDecoration(
-        color: LeafiaColors.surfaceCard,
+        color: context.leafia.surfaceCard,
         borderRadius: LeafiaRadii.borderXl,
-        border: Border.all(color: LeafiaColors.sageBorder),
-        boxShadow: LeafiaShadows.card,
+        border: Border.all(color: context.leafia.sageBorder),
+        boxShadow: context.leafia.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -64,13 +64,13 @@ class FertilizerCard extends StatelessWidget {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: LeafiaColors.sageTint,
+                  color: context.leafia.sageTint,
                   borderRadius: LeafiaRadii.borderMd,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.science_outlined,
                   size: 20,
-                  color: LeafiaColors.forestGreen,
+                  color: context.leafia.forestGreen,
                 ),
               ),
               const SizedBox(width: LeafiaSpacing.gutterMd),
@@ -94,14 +94,14 @@ class FertilizerCard extends StatelessWidget {
                           if (npk != null && npk.isNotEmpty)
                             _MetaPill(
                               label: _formatNpk(npk),
-                              backgroundColor: LeafiaColors.sageTint,
-                              foregroundColor: LeafiaColors.onSageTint,
+                              backgroundColor: context.leafia.sageTint,
+                              foregroundColor: context.leafia.onSageTint,
                             ),
                           if (dilution != null && dilution.isNotEmpty)
                             _MetaPill(
                               label: dilution,
-                              backgroundColor: LeafiaColors.waterTint,
-                              foregroundColor: LeafiaColors.onWaterTint,
+                              backgroundColor: context.leafia.waterTint,
+                              foregroundColor: context.leafia.onWaterTint,
                             ),
                         ],
                       ),
@@ -118,14 +118,14 @@ class FertilizerCard extends StatelessWidget {
                     key: ValueKey('edit-fertilizer-${fertilizer.id}'),
                     customBorder: const CircleBorder(),
                     onTap: onEdit,
-                    child: const SizedBox(
+                    child: SizedBox(
                       width: 48,
                       height: 48,
                       child: Center(
                         child: Icon(
                           Icons.edit_outlined,
                           size: 20,
-                          color: LeafiaColors.forestGreen,
+                          color: context.leafia.forestGreen,
                         ),
                       ),
                     ),
@@ -218,7 +218,7 @@ class _StatChip extends StatelessWidget {
         vertical: LeafiaSpacing.gutterXs,
       ),
       decoration: BoxDecoration(
-        color: LeafiaColors.surfaceSubtle,
+        color: context.leafia.surfaceSubtle,
         borderRadius: LeafiaRadii.borderFull,
       ),
       child: Row(
@@ -227,14 +227,14 @@ class _StatChip extends StatelessWidget {
           Icon(
             icon,
             size: 14,
-            color: LeafiaColors.onSurfaceSubtle,
+            color: context.leafia.onSurfaceSubtle,
           ),
           const SizedBox(width: LeafiaSpacing.gutterXs),
           Text(
             label,
             style: LeafiaTypography.tabular(
               LeafiaTypography.labelSm,
-            ).copyWith(color: LeafiaColors.onSurfaceSubtle),
+            ).copyWith(color: context.leafia.onSurfaceSubtle),
           ),
         ],
       ),

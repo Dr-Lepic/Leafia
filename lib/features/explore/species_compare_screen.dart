@@ -79,7 +79,7 @@ class _SpeciesCompareScreenState extends State<SpeciesCompareScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: LeafiaColors.creamCanvas,
+      backgroundColor: context.leafia.canvas,
       body: SafeArea(
         child: CustomScrollView(
           slivers: [
@@ -101,9 +101,9 @@ class _SpeciesCompareScreenState extends State<SpeciesCompareScreen> {
                           onPressed: () => context.canPop()
                               ? context.pop()
                               : context.go('/explore'),
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.arrow_back_rounded,
-                            color: LeafiaColors.forestGreen,
+                            color: context.leafia.forestGreen,
                           ),
                         ),
                         const SizedBox(width: LeafiaSpacing.gutterXs),
@@ -116,9 +116,9 @@ class _SpeciesCompareScreenState extends State<SpeciesCompareScreen> {
                         IconButton(
                           tooltip: 'Swap plants',
                           onPressed: _swapSpecies,
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.swap_horiz_rounded,
-                            color: LeafiaColors.forestGreen,
+                            color: context.leafia.forestGreen,
                           ),
                         ),
                       ],
@@ -156,9 +156,9 @@ class _SpeciesCompareScreenState extends State<SpeciesCompareScreen> {
                     // Comparison Table Card
                     Container(
                       decoration: BoxDecoration(
-                        color: LeafiaColors.surfaceCard,
+                        color: context.leafia.surfaceCard,
                         borderRadius: LeafiaRadii.borderXl,
-                        boxShadow: LeafiaShadows.card,
+                        boxShadow: context.leafia.cardShadow,
                       ),
                       child: Column(
                         children: [
@@ -253,9 +253,9 @@ class _SpeciesCompareScreenState extends State<SpeciesCompareScreen> {
                           child: TactileButton(
                             label: 'Add Plant B',
                             icon: Icons.add_rounded,
-                            backgroundColor: LeafiaColors.forestGreen,
-                            foregroundColor: LeafiaColors.onForestGreen,
-                            lipColor: LeafiaColors.forestGreenLip,
+                            backgroundColor: context.leafia.forestGreen,
+                            foregroundColor: context.leafia.onForestGreen,
+                            lipColor: context.leafia.forestGreenLip,
                             expand: true,
                             onPressed: () => showAddEditPlantSheet(
                               context,
@@ -291,7 +291,7 @@ class _CompareSelectorCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: LeafiaColors.surfaceCard,
+      color: context.leafia.surfaceCard,
       borderRadius: LeafiaRadii.borderXl,
       child: InkWell(
         onTap: onTap,
@@ -300,8 +300,8 @@ class _CompareSelectorCard extends StatelessWidget {
           padding: const EdgeInsets.all(LeafiaSpacing.gutterMd),
           decoration: BoxDecoration(
             borderRadius: LeafiaRadii.borderXl,
-            border: Border.all(color: LeafiaColors.sageBorder),
-            boxShadow: LeafiaShadows.card,
+            border: Border.all(color: context.leafia.sageBorder),
+            boxShadow: context.leafia.cardShadow,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -311,14 +311,14 @@ class _CompareSelectorCard extends StatelessWidget {
                   Text(
                     slotLabel,
                     style: LeafiaTypography.labelSm.copyWith(
-                      color: LeafiaColors.forestGreen,
+                      color: context.leafia.forestGreen,
                     ),
                   ),
                   const Spacer(),
-                  const Icon(
+                  Icon(
                     Icons.unfold_more_rounded,
                     size: 18,
-                    color: LeafiaColors.forestGreen,
+                    color: context.leafia.forestGreen,
                   ),
                 ],
               ),
@@ -370,8 +370,8 @@ class _CompareRow extends StatelessWidget {
       decoration: BoxDecoration(
         border: isLast
             ? null
-            : const Border(
-                bottom: BorderSide(color: LeafiaColors.outlineSubtle),
+            : Border(
+                bottom: BorderSide(color: context.leafia.outlineSubtle),
               ),
       ),
       child: Column(
@@ -379,7 +379,7 @@ class _CompareRow extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(icon, size: 15, color: LeafiaColors.forestGreen),
+              Icon(icon, size: 15, color: context.leafia.forestGreen),
               const SizedBox(width: LeafiaSpacing.gutterXs),
               Text(label, style: LeafiaTypography.labelSm),
             ],
@@ -443,18 +443,18 @@ class _CompareToxicityRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(LeafiaSpacing.gutterMd),
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: LeafiaColors.outlineSubtle)),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: context.leafia.outlineSubtle)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
               Icon(
                 Icons.pets_rounded,
                 size: 15,
-                color: LeafiaColors.forestGreen,
+                color: context.leafia.forestGreen,
               ),
               SizedBox(width: LeafiaSpacing.gutterXs),
               Text(
@@ -486,7 +486,7 @@ class _SafetySummaryColumn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget line(String audience, ToxicityLevel level) {
-      final style = toxicityStyle(level);
+      final style = toxicityStyle(level, context.leafia);
       return Padding(
         padding: const EdgeInsets.only(bottom: 4),
         child: Row(
@@ -558,7 +558,7 @@ class _SpeciesPickerSheetState extends State<_SpeciesPickerSheet> {
           top: Radius.circular(LeafiaRadii.xl),
         ),
         child: Container(
-          color: LeafiaColors.creamCanvas,
+          color: context.leafia.canvas,
           child: SafeArea(
             top: false,
             child: Column(
@@ -568,7 +568,7 @@ class _SpeciesPickerSheetState extends State<_SpeciesPickerSheet> {
                   width: 36,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: LeafiaColors.outlineSubtle,
+                    color: context.leafia.outlineSubtle,
                     borderRadius: LeafiaRadii.borderFull,
                   ),
                 ),
@@ -590,9 +590,9 @@ class _SpeciesPickerSheetState extends State<_SpeciesPickerSheet> {
                       IconButton(
                         tooltip: 'Close',
                         onPressed: () => Navigator.of(context).pop(),
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.close_rounded,
-                          color: LeafiaColors.textMuted,
+                          color: context.leafia.textMuted,
                         ),
                       ),
                     ],
@@ -606,11 +606,11 @@ class _SpeciesPickerSheetState extends State<_SpeciesPickerSheet> {
                     key: const ValueKey('compare-picker-search'),
                     controller: _searchController,
                     onChanged: (v) => setState(() => _query = v),
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       hintText: 'Search 90+ species...',
                       prefixIcon: Icon(
                         Icons.search_rounded,
-                        color: LeafiaColors.forestGreen,
+                        color: context.leafia.forestGreen,
                       ),
                     ),
                   ),
@@ -632,8 +632,8 @@ class _SpeciesPickerSheetState extends State<_SpeciesPickerSheet> {
                       final selected = entry.speciesKey == widget.selectedKey;
                       return Material(
                         color: selected
-                            ? LeafiaColors.sageTint
-                            : LeafiaColors.surfaceCard,
+                            ? context.leafia.sageTint
+                            : context.leafia.surfaceCard,
                         borderRadius: LeafiaRadii.borderMd,
                         child: InkWell(
                           onTap: () => Navigator.of(context).pop(entry),
@@ -661,9 +661,9 @@ class _SpeciesPickerSheetState extends State<_SpeciesPickerSheet> {
                                   ),
                                 ),
                                 if (selected)
-                                  const Icon(
+                                  Icon(
                                     Icons.check_circle_rounded,
-                                    color: LeafiaColors.forestGreen,
+                                    color: context.leafia.forestGreen,
                                   ),
                               ],
                             ),

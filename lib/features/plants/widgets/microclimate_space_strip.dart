@@ -116,6 +116,8 @@ class _MicroclimateSpaceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.leafia;
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
     final space = item.space;
     final subtitle = formatSpaceSummaryLine(item);
 
@@ -132,22 +134,20 @@ class _MicroclimateSpaceCard extends StatelessWidget {
             onTap();
           },
           child: AnimatedContainer(
-            duration: LeafiaMotion.tapPressDuration,
+            duration: disableAnimations
+                ? Duration.zero
+                : LeafiaMotion.tapPressDuration,
             curve: LeafiaMotion.tapPressCurve,
             width: 204,
             padding: const EdgeInsets.all(LeafiaSpacing.gutterMd),
             decoration: BoxDecoration(
-              color: selected
-                  ? LeafiaColors.sageTint
-                  : LeafiaColors.surfaceCard,
+              color: selected ? palette.sageTint : palette.surfaceCard,
               borderRadius: LeafiaRadii.borderLg,
               border: Border.all(
-                color: selected
-                    ? LeafiaColors.forestGreen
-                    : LeafiaColors.outlineSubtle,
+                color: selected ? palette.forestGreen : palette.outlineSubtle,
                 width: selected ? 1.5 : 1.0,
               ),
-              boxShadow: LeafiaShadows.card,
+              boxShadow: palette.cardShadow,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -162,8 +162,8 @@ class _MicroclimateSpaceCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: LeafiaTypography.titleMd.copyWith(
                           color: selected
-                              ? LeafiaColors.onSageTint
-                              : LeafiaColors.onSurfaceCard,
+                              ? palette.onSageTint
+                              : palette.onSurfaceCard,
                         ),
                       ),
                     ),
@@ -171,7 +171,7 @@ class _MicroclimateSpaceCard extends StatelessWidget {
                     Icon(
                       iconForSpace(space.name, space.lightLevel),
                       size: 18,
-                      color: LeafiaColors.forestGreen,
+                      color: palette.forestGreen,
                     ),
                   ],
                 ),
@@ -183,8 +183,8 @@ class _MicroclimateSpaceCard extends StatelessWidget {
                   style: LeafiaTypography.tabular(LeafiaTypography.bodySm)
                       .copyWith(
                         color: selected
-                            ? LeafiaColors.onSageTint
-                            : LeafiaColors.textMuted,
+                            ? palette.onSageTint
+                            : palette.textMuted,
                       ),
                 ),
               ],
@@ -203,6 +203,7 @@ class _ManageSpacesCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.leafia;
     return Semantics(
       button: true,
       label: 'Manage Spaces',
@@ -220,23 +221,25 @@ class _ManageSpacesCard extends StatelessWidget {
               vertical: LeafiaSpacing.gutterMd,
             ),
             decoration: BoxDecoration(
-              color: LeafiaColors.surfaceCard,
+              color: palette.surfaceCard,
               borderRadius: LeafiaRadii.borderLg,
-              border: Border.all(color: LeafiaColors.sageBorder),
-              boxShadow: LeafiaShadows.pill,
+              border: Border.all(color: palette.sageBorder),
+              boxShadow: palette.pillShadow,
             ),
-            child: const Column(
+            child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(
                   Icons.tune_rounded,
                   size: 20,
-                  color: LeafiaColors.forestGreen,
+                  color: palette.forestGreen,
                 ),
-                SizedBox(height: LeafiaSpacing.gutterXs),
+                const SizedBox(height: LeafiaSpacing.gutterXs),
                 Text(
                   'Manage Spaces',
-                  style: LeafiaTypography.labelSm,
+                  style: LeafiaTypography.labelSm.copyWith(
+                    color: palette.onSurfaceCard,
+                  ),
                 ),
               ],
             ),

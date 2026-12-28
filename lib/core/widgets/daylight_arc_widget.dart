@@ -51,6 +51,10 @@ class DaylightArcWidget extends StatelessWidget {
     final sunsetLabel = formatCompactSunTime(sunset);
     final pct = (targetFraction * 100).round();
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final palette = context.leafia;
+    final timeStyle = LeafiaTypography.tabular(
+      LeafiaTypography.bodySm,
+    ).copyWith(color: palette.textMuted);
 
     return Semantics(
       label:
@@ -58,17 +62,18 @@ class DaylightArcWidget extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _SunHorizonIcon(isSunrise: true),
+          _SunHorizonIcon(isSunrise: true, color: palette.textMuted),
           const SizedBox(width: 2),
-          Text(
-            sunriseLabel,
-            style: LeafiaTypography.tabular(LeafiaTypography.bodySm),
-          ),
+          Text(sunriseLabel, style: timeStyle),
           const SizedBox(width: LeafiaSpacing.gutterXs),
           if (disableAnimations)
             CustomPaint(
               size: Size(arcWidth, arcHeight),
-              painter: _DaylightArcPainter(progress: targetFraction),
+              painter: _DaylightArcPainter(
+                progress: targetFraction,
+                trackColor: palette.outlineSubtle,
+                sunColor: palette.sunAmber,
+              ),
             )
           else
             TweenAnimationBuilder<double>(
@@ -78,17 +83,18 @@ class DaylightArcWidget extends StatelessWidget {
               builder: (context, animatedFraction, _) {
                 return CustomPaint(
                   size: Size(arcWidth, arcHeight),
-                  painter: _DaylightArcPainter(progress: animatedFraction),
+                  painter: _DaylightArcPainter(
+                    progress: animatedFraction,
+                    trackColor: palette.outlineSubtle,
+                    sunColor: palette.sunAmber,
+                  ),
                 );
               },
             ),
           const SizedBox(width: LeafiaSpacing.gutterXs),
-          Text(
-            sunsetLabel,
-            style: LeafiaTypography.tabular(LeafiaTypography.bodySm),
-          ),
+          Text(sunsetLabel, style: timeStyle),
           const SizedBox(width: 2),
-          _SunHorizonIcon(isSunrise: false),
+          _SunHorizonIcon(isSunrise: false, color: palette.textMuted),
         ],
       ),
     );
@@ -96,9 +102,15 @@ class DaylightArcWidget extends StatelessWidget {
 }
 
 class _DaylightArcPainter extends CustomPainter {
-  const _DaylightArcPainter({required this.progress});
+  const _DaylightArcPainter({
+    required this.progress,
+    required this.trackColor,
+    required this.sunColor,
+  });
 
   final double progress;
+  final Color trackColor;
+  final Color sunColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -109,7 +121,7 @@ class _DaylightArcPainter extends CustomPainter {
 
     // Horizon line
     final horizonPaint = Paint()
-      ..color = LeafiaColors.outlineSubtle
+      ..color = trackColor
       ..strokeWidth = 1
       ..strokeCap = StrokeCap.round;
     canvas.drawLine(
@@ -124,7 +136,7 @@ class _DaylightArcPainter extends CustomPainter {
       ..quadraticBezierTo(control.dx, control.dy, end.dx, end.dy);
 
     final dottedPaint = Paint()
-      ..color = LeafiaColors.outlineSubtle
+      ..color = trackColor
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.75
       ..strokeCap = StrokeCap.round;
@@ -145,7 +157,7 @@ class _DaylightArcPainter extends CustomPainter {
     final clamped = progress.clamp(0.0, 1.0);
     if (clamped > 0) {
       final elapsedPaint = Paint()
-        ..color = LeafiaColors.sunAmber
+        ..color = sunColor
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.0
         ..strokeCap = StrokeCap.round;
@@ -158,12 +170,12 @@ class _DaylightArcPainter extends CustomPainter {
     // Glowing amber sun orb at quadratic Bezier point B(t)
     final sunPos = _quadraticPoint(start, control, end, clamped);
     final glowPaint = Paint()
-      ..color = LeafiaColors.sunAmber.withValues(alpha: 0.25)
+      ..color = sunColor.withValues(alpha: 0.25)
       ..style = PaintingStyle.fill;
     canvas.drawCircle(sunPos, 6.2, glowPaint);
 
     final orbPaint = Paint()
-      ..color = LeafiaColors.sunAmber
+      ..color = sunColor
       ..style = PaintingStyle.fill;
     canvas.drawCircle(sunPos, 3.8, orbPaint);
   }
@@ -177,33 +189,37 @@ class _DaylightArcPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _DaylightArcPainter oldDelegate) {
-    return oldDelegate.progress != progress;
+    return oldDelegate.progress != progress ||
+        oldDelegate.trackColor != trackColor ||
+        oldDelegate.sunColor != sunColor;
   }
 }
 
 class _SunHorizonIcon extends StatelessWidget {
-  const _SunHorizonIcon({required this.isSunrise});
+  const _SunHorizonIcon({required this.isSunrise, required this.color});
 
   final bool isSunrise;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
     return CustomPaint(
       size: const Size(12, 12),
-      painter: _SunHorizonIconPainter(isSunrise: isSunrise),
+      painter: _SunHorizonIconPainter(isSunrise: isSunrise, color: color),
     );
   }
 }
 
 class _SunHorizonIconPainter extends CustomPainter {
-  const _SunHorizonIconPainter({required this.isSunrise});
+  const _SunHorizonIconPainter({required this.isSunrise, required this.color});
 
   final bool isSunrise;
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = LeafiaColors.textMuted
+      ..color = color
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.25
       ..strokeCap = StrokeCap.round;
@@ -240,6 +256,6 @@ class _SunHorizonIconPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _SunHorizonIconPainter oldDelegate) {
-    return oldDelegate.isSunrise != isSunrise;
+    return oldDelegate.isSunrise != isSunrise || oldDelegate.color != color;
   }
 }

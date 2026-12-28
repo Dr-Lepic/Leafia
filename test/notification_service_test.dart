@@ -57,10 +57,15 @@ class _FakeLocalNotificationsClient implements LocalNotificationsClient {
   final List<int> cancelledIds = <int>[];
 
   @override
-  Future<bool> initialize() async {
+  Future<bool> initialize({
+    void Function(String? payload)? onNotificationTap,
+  }) async {
     initializeCalls++;
     return true;
   }
+
+  @override
+  Future<String?> getLaunchNotificationPayload() async => null;
 
   @override
   Future<void> configureLocalTimeZone() async {
@@ -234,7 +239,7 @@ void main() {
 
       expect(
         FlutterLocalNotificationsClient.androidInitSettings.defaultIcon,
-        '@mipmap/ic_launcher',
+        NotificationService.androidSmallIconName,
       );
     });
 

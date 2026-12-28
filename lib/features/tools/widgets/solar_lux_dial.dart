@@ -23,32 +23,35 @@ class SolarLuxDial extends StatelessWidget {
   final double? holdProgress;
   final bool isSteady;
 
-  static Color accentForLevel(LightLevel level) {
+  static Color accentForLevel(LightLevel level, [LeafiaPalette? palette]) {
+    final p = palette ?? LeafiaPalette.light();
     return switch (level) {
-      LightLevel.low => LeafiaColors.textMuted,
-      LightLevel.mediumIndirect => LeafiaColors.forestGreen,
-      LightLevel.brightIndirect => LeafiaColors.sunAmber,
-      LightLevel.partialDirect => LeafiaColors.terracottaDeep,
+      LightLevel.low => p.textMuted,
+      LightLevel.mediumIndirect => p.forestGreen,
+      LightLevel.brightIndirect => p.sunAmber,
+      LightLevel.partialDirect => p.terracottaDeep,
     };
   }
 
-  static Color tintForLevel(LightLevel level) {
+  static Color tintForLevel(LightLevel level, [LeafiaPalette? palette]) {
+    final p = palette ?? LeafiaPalette.light();
     return switch (level) {
-      LightLevel.low => LeafiaColors.surfaceSubtle,
-      LightLevel.mediumIndirect => LeafiaColors.sageTint,
-      LightLevel.brightIndirect => LeafiaColors.terracottaTint,
-      LightLevel.partialDirect => LeafiaColors.terracottaTint,
+      LightLevel.low => p.surfaceSubtle,
+      LightLevel.mediumIndirect => p.sageTint,
+      LightLevel.brightIndirect => p.terracottaTint,
+      LightLevel.partialDirect => p.terracottaTint,
     };
   }
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.leafia;
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
     final targetFraction = LightMeterService.luxToDialFraction(lux);
     final level = LightMeterService.classifyLux(lux);
     final bandInfo = LightMeterService.bandInfoFor(level);
-    final accent = accentForLevel(level);
-    final tint = tintForLevel(level);
+    final accent = accentForLevel(level, palette);
+    final tint = tintForLevel(level, palette);
 
     return Semantics(
       label:
@@ -68,6 +71,7 @@ class SolarLuxDial extends StatelessWidget {
                 fraction: animatedFraction,
                 activeColor: accent,
                 holdProgress: holdProgress,
+                palette: palette,
               ),
               child: Center(
                 child: Padding(
@@ -85,7 +89,7 @@ class SolarLuxDial extends StatelessWidget {
                             vertical: 3,
                           ),
                           decoration: BoxDecoration(
-                            color: LeafiaColors.sageTint,
+                            color: context.leafia.sageTint,
                             borderRadius: LeafiaRadii.borderFull,
                           ),
                           child: Text(
@@ -94,7 +98,7 @@ class SolarLuxDial extends StatelessWidget {
                                 : 'Hold steady… ${(holdProgress! * 100).round()}%',
                             style: LeafiaTypography.tabular(
                               LeafiaTypography.labelSm,
-                            ).copyWith(color: LeafiaColors.onSageTint),
+                            ).copyWith(color: context.leafia.onSageTint),
                           ),
                         )
                       else if (isLocked)
@@ -107,22 +111,22 @@ class SolarLuxDial extends StatelessWidget {
                             vertical: 3,
                           ),
                           decoration: BoxDecoration(
-                            color: LeafiaColors.sageTint,
+                            color: context.leafia.sageTint,
                             borderRadius: LeafiaRadii.borderFull,
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.lock_outline_rounded,
                                 size: 12,
-                                color: LeafiaColors.forestGreen,
+                                color: context.leafia.forestGreen,
                               ),
                               const SizedBox(width: 4),
                               Text(
                                 '3s Average Locked',
                                 style: LeafiaTypography.labelSm.copyWith(
-                                  color: LeafiaColors.onSageTint,
+                                  color: context.leafia.onSageTint,
                                 ),
                               ),
                             ],
@@ -133,7 +137,7 @@ class SolarLuxDial extends StatelessWidget {
                         LightMeterService.formatLux(lux),
                         style: LeafiaTypography.tabular(
                           LeafiaTypography.headlineLg,
-                        ).copyWith(color: LeafiaColors.onSurfaceCard),
+                        ).copyWith(color: context.leafia.onSurfaceCard),
                       ),
                       const SizedBox(height: 2),
                       Text(
@@ -141,7 +145,7 @@ class SolarLuxDial extends StatelessWidget {
                         LightMeterService.formatFootCandles(lux),
                         style: LeafiaTypography.tabular(
                           LeafiaTypography.bodyMd,
-                        ).copyWith(color: LeafiaColors.textMuted),
+                        ).copyWith(color: context.leafia.textMuted),
                       ),
                       const SizedBox(height: LeafiaSpacing.gutterSm),
                       Container(
@@ -181,11 +185,13 @@ class _SolarLuxDialPainter extends CustomPainter {
     required this.fraction,
     required this.activeColor,
     required this.holdProgress,
+    required this.palette,
   });
 
   final double fraction;
   final Color activeColor;
   final double? holdProgress;
+  final LeafiaPalette palette;
 
   // Sweep 220° from bottom-left (160°) across the top to bottom-right (20°).
   static const double _startAngle = 160 * math.pi / 180;
@@ -201,10 +207,10 @@ class _SolarLuxDialPainter extends CustomPainter {
 
     // 4 subtle botanical band segments along the background track.
     final bandColors = <Color>[
-      LeafiaColors.outlineSubtle,
-      LeafiaColors.sageBorder,
-      LeafiaColors.sunAmber.withValues(alpha: 0.35),
-      LeafiaColors.terracottaClay.withValues(alpha: 0.35),
+      palette.outlineSubtle,
+      palette.sageBorder,
+      palette.sunAmber.withValues(alpha: 0.35),
+      palette.terracottaClay.withValues(alpha: 0.35),
     ];
 
     const gapAngle = 0.035;
@@ -242,7 +248,7 @@ class _SolarLuxDialPainter extends CustomPainter {
     if (hold != null && hold > 0) {
       final innerRect = Rect.fromCircle(center: center, radius: radius - 18);
       final holdTrackPaint = Paint()
-        ..color = LeafiaColors.sageTint
+        ..color = palette.sageTint
         ..style = PaintingStyle.stroke
         ..strokeWidth = 4
         ..strokeCap = StrokeCap.round;
@@ -255,7 +261,7 @@ class _SolarLuxDialPainter extends CustomPainter {
       );
 
       final holdFillPaint = Paint()
-        ..color = LeafiaColors.forestGreen
+        ..color = palette.forestGreen
         ..style = PaintingStyle.stroke
         ..strokeWidth = 4
         ..strokeCap = StrokeCap.round;
@@ -281,7 +287,7 @@ class _SolarLuxDialPainter extends CustomPainter {
     canvas.drawCircle(dotCenter, 14, haloPaint);
 
     final rimPaint = Paint()
-      ..color = LeafiaColors.surfaceCard
+      ..color = palette.surfaceCard
       ..style = PaintingStyle.fill;
     canvas.drawCircle(dotCenter, 9, rimPaint);
 
@@ -310,7 +316,7 @@ class _SolarLuxDialPainter extends CustomPainter {
           text: label,
           style: LeafiaTypography.tabular(
             LeafiaTypography.bodySm,
-          ).copyWith(fontSize: 10, color: LeafiaColors.textMuted),
+          ).copyWith(fontSize: 10, color: palette.textMuted),
         ),
         textDirection: TextDirection.ltr,
       )..layout();
@@ -325,6 +331,7 @@ class _SolarLuxDialPainter extends CustomPainter {
   bool shouldRepaint(covariant _SolarLuxDialPainter oldDelegate) {
     return oldDelegate.fraction != fraction ||
         oldDelegate.activeColor != activeColor ||
-        oldDelegate.holdProgress != holdProgress;
+        oldDelegate.holdProgress != holdProgress ||
+        oldDelegate.palette != palette;
   }
 }

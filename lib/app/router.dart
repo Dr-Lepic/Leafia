@@ -11,7 +11,9 @@ import 'package:leafia/features/propagate/propagate_screen.dart';
 import 'package:leafia/features/recipes/recipes_screen.dart';
 import 'package:leafia/features/settings/settings_screen.dart';
 import 'package:leafia/features/today/today_screen.dart';
+import 'package:leafia/features/tools/botanist_chat_screen.dart';
 import 'package:leafia/features/tools/light_meter_screen.dart';
+import 'package:leafia/features/tools/plant_doctor_screen.dart';
 import 'package:leafia/features/tools/plant_scanner_screen.dart';
 import 'package:leafia/features/tools/tools_hub_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -131,6 +133,26 @@ final routerProvider = Provider<GoRouter>((ref) {
             name: 'lightMeter',
             parentNavigatorKey: rootNavigatorKey,
             builder: (context, state) => const LightMeterScreen(),
+          ),
+          GoRoute(
+            path: 'doctor',
+            name: 'plantDoctor',
+            parentNavigatorKey: rootNavigatorKey,
+            builder: (context, state) => PlantDoctorScreen(
+              initialPlantId: int.tryParse(
+                state.uri.queryParameters['plantId'] ?? '',
+              ),
+            ),
+          ),
+          GoRoute(
+            path: 'botanist',
+            name: 'botanistChat',
+            parentNavigatorKey: rootNavigatorKey,
+            builder: (context, state) => BotanistChatScreen(
+              initialPlantId: int.tryParse(
+                state.uri.queryParameters['plantId'] ?? '',
+              ),
+            ),
           ),
         ],
       ),

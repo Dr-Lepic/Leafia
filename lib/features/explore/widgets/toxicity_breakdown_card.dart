@@ -5,25 +5,27 @@ import 'package:material_ui/material_ui.dart';
 
 /// Color & icon styling tokens for a [ToxicityLevel].
 ({Color bg, Color fg, Color border, IconData icon}) toxicityStyle(
-  ToxicityLevel level,
-) {
+  ToxicityLevel level, [
+  LeafiaPalette? palette,
+]) {
+  final p = palette ?? LeafiaPalette.light();
   return switch (level) {
     ToxicityLevel.safe => (
-      bg: LeafiaColors.sageTint,
-      fg: LeafiaColors.onSageTint,
-      border: LeafiaColors.sageBorder,
+      bg: p.sageTint,
+      fg: p.onSageTint,
+      border: p.sageBorder,
       icon: Icons.check_circle_outline_rounded,
     ),
     ToxicityLevel.mildIrritant => (
-      bg: LeafiaColors.surfaceSubtle,
-      fg: LeafiaColors.onSurfaceCard,
-      border: LeafiaColors.sunAmber,
+      bg: p.surfaceSubtle,
+      fg: p.onSurfaceCard,
+      border: p.sunAmber,
       icon: Icons.info_outline_rounded,
     ),
     ToxicityLevel.toxic => (
-      bg: LeafiaColors.terracottaTint,
-      fg: LeafiaColors.onTerracottaTint,
-      border: LeafiaColors.terracottaClay,
+      bg: p.terracottaTint,
+      fg: p.onTerracottaTint,
+      border: p.terracottaClay,
       icon: Icons.warning_amber_rounded,
     ),
   };
@@ -71,7 +73,7 @@ class ToxicityBreakdownCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final badge = toxicityStyle(profile.worstLevel);
+    final badge = toxicityStyle(profile.worstLevel, context.leafia);
     final summaryLabel = profile.isCompletelySafe
         ? 'Pet & Home Safe'
         : profile.isPetSafe
@@ -83,14 +85,14 @@ class ToxicityBreakdownCard extends StatelessWidget {
     final cardContent = Container(
       padding: const EdgeInsets.all(LeafiaSpacing.gutterLg),
       decoration: BoxDecoration(
-        color: LeafiaColors.surfaceCard,
+        color: context.leafia.surfaceCard,
         borderRadius: LeafiaRadii.borderXl,
         border: Border.all(
           color: profile.isPetSafe
-              ? LeafiaColors.outlineSubtle
-              : LeafiaColors.terracottaTint,
+              ? context.leafia.outlineSubtle
+              : context.leafia.terracottaTint,
         ),
-        boxShadow: LeafiaShadows.card,
+        boxShadow: context.leafia.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -133,10 +135,10 @@ class ToxicityBreakdownCard extends StatelessWidget {
               ),
               if (onTap != null) ...[
                 const SizedBox(width: LeafiaSpacing.gutterXs),
-                const Icon(
+                Icon(
                   Icons.chevron_right_rounded,
                   size: 20,
-                  color: LeafiaColors.textMuted,
+                  color: context.leafia.textMuted,
                 ),
               ],
             ],
@@ -186,8 +188,8 @@ class ToxicityBreakdownCard extends StatelessWidget {
               padding: const EdgeInsets.all(LeafiaSpacing.gutterMd),
               decoration: BoxDecoration(
                 color: profile.isPetSafe
-                    ? LeafiaColors.sageTint
-                    : LeafiaColors.terracottaTint,
+                    ? context.leafia.sageTint
+                    : context.leafia.terracottaTint,
                 borderRadius: LeafiaRadii.borderBase,
               ),
               child: Row(
@@ -197,8 +199,8 @@ class ToxicityBreakdownCard extends StatelessWidget {
                     Icons.shield_outlined,
                     size: 16,
                     color: profile.isPetSafe
-                        ? LeafiaColors.onSageTint
-                        : LeafiaColors.onTerracottaTint,
+                        ? context.leafia.onSageTint
+                        : context.leafia.onTerracottaTint,
                   ),
                   const SizedBox(width: LeafiaSpacing.gutterSm),
                   Expanded(
@@ -206,8 +208,8 @@ class ToxicityBreakdownCard extends StatelessWidget {
                       profile.safetyTip,
                       style: LeafiaTypography.bodySm.copyWith(
                         color: profile.isPetSafe
-                            ? LeafiaColors.onSageTint
-                            : LeafiaColors.onTerracottaTint,
+                            ? context.leafia.onSageTint
+                            : context.leafia.onTerracottaTint,
                       ),
                     ),
                   ),
@@ -219,7 +221,7 @@ class ToxicityBreakdownCard extends StatelessWidget {
             Text(
               'Tap for toxin compound, symptoms & placement safety tip',
               style: LeafiaTypography.bodySm.copyWith(
-                color: LeafiaColors.forestGreen,
+                color: context.leafia.forestGreen,
               ),
             ),
           ],
@@ -256,7 +258,7 @@ class _AudienceSafetyPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = toxicityStyle(level);
+    final style = toxicityStyle(level, context.leafia);
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: LeafiaSpacing.gutterSm,
@@ -276,7 +278,7 @@ class _AudienceSafetyPill extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: LeafiaTypography.labelSm.copyWith(
-              color: LeafiaColors.onSurfaceCard,
+              color: context.leafia.onSurfaceCard,
             ),
           ),
           const SizedBox(height: 2),
@@ -333,7 +335,7 @@ class _ToxicityBreakdownSheet extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.vertical(top: Radius.circular(LeafiaRadii.xl)),
       child: Container(
-        color: LeafiaColors.creamCanvas,
+        color: context.leafia.canvas,
         child: SafeArea(
           top: false,
           child: SingleChildScrollView(
@@ -352,7 +354,7 @@ class _ToxicityBreakdownSheet extends StatelessWidget {
                     width: 36,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: LeafiaColors.outlineSubtle,
+                      color: context.leafia.outlineSubtle,
                       borderRadius: LeafiaRadii.borderFull,
                     ),
                   ),
@@ -380,9 +382,9 @@ class _ToxicityBreakdownSheet extends StatelessWidget {
                     IconButton(
                       tooltip: 'Close',
                       onPressed: () => Navigator.of(context).pop(),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.close_rounded,
-                        color: LeafiaColors.textMuted,
+                        color: context.leafia.textMuted,
                       ),
                     ),
                   ],

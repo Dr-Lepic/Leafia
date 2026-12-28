@@ -17,38 +17,41 @@ class BatchZoneBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.leafia;
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: LeafiaSpacing.gutterLg,
         vertical: LeafiaSpacing.gutterMd,
       ),
       decoration: BoxDecoration(
-        color: LeafiaColors.sageTint,
+        color: palette.sageTint,
         borderRadius: LeafiaRadii.borderLg,
-        border: Border.all(color: LeafiaColors.sageBorder),
+        border: Border.all(color: palette.sageBorder),
       ),
       child: Row(
         children: [
-          const Icon(
+          Icon(
             Icons.eco_rounded,
             size: 20,
-            color: LeafiaColors.forestGreen,
+            color: palette.forestGreen,
           ),
           const SizedBox(width: LeafiaSpacing.gutterSm),
           Expanded(
             child: Text(
               '$dueCount plants in $spaceName need care',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
               style: LeafiaTypography.tabular(
                 LeafiaTypography.bodyMd,
-              ).copyWith(color: LeafiaColors.onSageTint),
+              ).copyWith(color: palette.onSageTint),
             ),
           ),
           const SizedBox(width: LeafiaSpacing.gutterSm),
           TactileButton(
             label: 'Log Zone',
             compact: true,
-            backgroundColor: LeafiaColors.forestGreen,
-            foregroundColor: LeafiaColors.onForestGreen,
+            backgroundColor: palette.forestGreen,
+            foregroundColor: palette.onForestGreen,
             onPressed: onLogZone,
           ),
         ],

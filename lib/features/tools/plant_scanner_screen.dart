@@ -129,7 +129,7 @@ class _PlantScannerScreenState extends ConsumerState<PlantScannerScreen> {
           content: Text('Added ${candidate.commonName} to My Plants'),
           action: SnackBarAction(
             label: 'View',
-            textColor: LeafiaColors.sageTint,
+            textColor: context.leafia.sageTint,
             onPressed: () => context.push('/plants/$addedId'),
           ),
         ),
@@ -171,7 +171,7 @@ class _PlantScannerScreenState extends ConsumerState<PlantScannerScreen> {
         : offlineCandidates;
 
     return Scaffold(
-      backgroundColor: LeafiaColors.creamCanvas,
+      backgroundColor: context.leafia.canvas,
       body: SafeArea(
         child: CustomScrollView(
           slivers: [
@@ -203,17 +203,17 @@ class _PlantScannerScreenState extends ConsumerState<PlantScannerScreen> {
                                 width: 40,
                                 height: 40,
                                 decoration: BoxDecoration(
-                                  color: LeafiaColors.surfaceCard,
+                                  color: context.leafia.surfaceCard,
                                   shape: BoxShape.circle,
                                   border: Border.all(
-                                    color: LeafiaColors.outlineSubtle,
+                                    color: context.leafia.outlineSubtle,
                                   ),
-                                  boxShadow: LeafiaShadows.pill,
+                                  boxShadow: context.leafia.pillShadow,
                                 ),
-                                child: const Icon(
+                                child: Icon(
                                   Icons.arrow_back_rounded,
                                   size: 20,
-                                  color: LeafiaColors.forestGreen,
+                                  color: context.leafia.forestGreen,
                                 ),
                               ),
                             ),
@@ -347,9 +347,9 @@ class _PlantScannerScreenState extends ConsumerState<PlantScannerScreen> {
                     Container(
                       padding: const EdgeInsets.all(LeafiaSpacing.gutterXl),
                       decoration: BoxDecoration(
-                        color: LeafiaColors.surfaceCard,
+                        color: context.leafia.surfaceCard,
                         borderRadius: LeafiaRadii.borderXl,
-                        border: Border.all(color: LeafiaColors.outlineSubtle),
+                        border: Border.all(color: context.leafia.outlineSubtle),
                       ),
                       child: const Text(
                         'No houseplants matched every selected attribute. Try removing one filter or searching by a leaf keyword.',
@@ -382,7 +382,7 @@ class _AiStatusPill extends StatelessWidget {
           ? 'OpenRouter AI ready, open settings'
           : 'Configure OpenRouter API key in settings',
       child: Material(
-        color: hasApiKey ? LeafiaColors.sageTint : LeafiaColors.surfaceSubtle,
+        color: hasApiKey ? context.leafia.sageTint : context.leafia.surfaceSubtle,
         borderRadius: LeafiaRadii.borderFull,
         child: InkWell(
           key: const ValueKey('scanner-ai-settings-pill'),
@@ -398,8 +398,8 @@ class _AiStatusPill extends StatelessWidget {
               borderRadius: LeafiaRadii.borderFull,
               border: Border.all(
                 color: hasApiKey
-                    ? LeafiaColors.sageBorder
-                    : LeafiaColors.outlineSubtle,
+                    ? context.leafia.sageBorder
+                    : context.leafia.outlineSubtle,
               ),
             ),
             child: Row(
@@ -411,16 +411,16 @@ class _AiStatusPill extends StatelessWidget {
                       : Icons.vpn_key_outlined,
                   size: 15,
                   color: hasApiKey
-                      ? LeafiaColors.forestGreen
-                      : LeafiaColors.textMuted,
+                      ? context.leafia.forestGreen
+                      : context.leafia.textMuted,
                 ),
                 const SizedBox(width: 6),
                 Text(
                   hasApiKey ? 'AI Ready' : 'Set Key',
                   style: LeafiaTypography.labelSm.copyWith(
                     color: hasApiKey
-                        ? LeafiaColors.onSageTint
-                        : LeafiaColors.onSurfaceSubtle,
+                        ? context.leafia.onSageTint
+                        : context.leafia.onSurfaceSubtle,
                   ),
                 ),
               ],
@@ -444,10 +444,10 @@ class _ScannerModeSwitch extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: LeafiaColors.surfaceCard,
+        color: context.leafia.surfaceCard,
         borderRadius: LeafiaRadii.borderFull,
-        border: Border.all(color: LeafiaColors.outlineSubtle),
-        boxShadow: LeafiaShadows.pill,
+        border: Border.all(color: context.leafia.outlineSubtle),
+        boxShadow: context.leafia.pillShadow,
       ),
       child: Row(
         children: [
@@ -513,7 +513,7 @@ class _ModeSegment extends StatelessWidget {
             vertical: LeafiaSpacing.gutterSm,
           ),
           decoration: BoxDecoration(
-            color: selected ? LeafiaColors.forestGreen : Colors.transparent,
+            color: selected ? context.leafia.forestGreen : Colors.transparent,
             borderRadius: LeafiaRadii.borderFull,
           ),
           child: Row(
@@ -523,8 +523,8 @@ class _ModeSegment extends StatelessWidget {
                 icon,
                 size: 16,
                 color: selected
-                    ? LeafiaColors.onForestGreen
-                    : LeafiaColors.textMuted,
+                    ? context.leafia.onForestGreen
+                    : context.leafia.textMuted,
               ),
               const SizedBox(width: 6),
               Flexible(
@@ -534,8 +534,8 @@ class _ModeSegment extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: LeafiaTypography.labelSm.copyWith(
                     color: selected
-                        ? LeafiaColors.onForestGreen
-                        : LeafiaColors.textMuted,
+                        ? context.leafia.onForestGreen
+                        : context.leafia.textMuted,
                   ),
                 ),
               ),
@@ -562,26 +562,26 @@ class _NoKeyInfoBanner extends StatelessWidget {
       key: const ValueKey('scanner-no-key-banner'),
       padding: const EdgeInsets.all(LeafiaSpacing.gutterMd),
       decoration: BoxDecoration(
-        color: LeafiaColors.sageTint,
+        color: context.leafia.sageTint,
         borderRadius: LeafiaRadii.borderLg,
-        border: Border.all(color: LeafiaColors.sageBorder),
+        border: Border.all(color: context.leafia.sageBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.info_outline_rounded,
                 size: 18,
-                color: LeafiaColors.forestGreen,
+                color: context.leafia.forestGreen,
               ),
               const SizedBox(width: LeafiaSpacing.gutterSm),
               Expanded(
                 child: Text(
                   'Optional OpenRouter API key not configured',
                   style: LeafiaTypography.labelLg.copyWith(
-                    color: LeafiaColors.onSageTint,
+                    color: context.leafia.onSageTint,
                   ),
                 ),
               ),
@@ -591,7 +591,7 @@ class _NoKeyInfoBanner extends StatelessWidget {
           Text(
             'Add your free OpenRouter key in Settings for AI photo scanning, or identify any plant 100% offline using leaf attributes.',
             style: LeafiaTypography.bodySm.copyWith(
-              color: LeafiaColors.onSageTint,
+              color: context.leafia.onSageTint,
             ),
           ),
           const SizedBox(height: LeafiaSpacing.gutterSm),
@@ -602,9 +602,9 @@ class _NoKeyInfoBanner extends StatelessWidget {
               TactileButton(
                 label: 'Open Settings',
                 compact: true,
-                backgroundColor: LeafiaColors.forestGreen,
-                foregroundColor: LeafiaColors.onForestGreen,
-                lipColor: LeafiaColors.forestGreenLip,
+                backgroundColor: context.leafia.forestGreen,
+                foregroundColor: context.leafia.onForestGreen,
+                lipColor: context.leafia.forestGreenLip,
                 onPressed: onOpenSettings,
               ),
               TactileButton.subtle(
@@ -642,10 +642,10 @@ class _PhotoStageCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(LeafiaSpacing.gutterLg),
       decoration: BoxDecoration(
-        color: LeafiaColors.surfaceCard,
+        color: context.leafia.surfaceCard,
         borderRadius: LeafiaRadii.borderXl,
-        border: Border.all(color: LeafiaColors.outlineSubtle),
-        boxShadow: LeafiaShadows.card,
+        border: Border.all(color: context.leafia.outlineSubtle),
+        boxShadow: context.leafia.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -679,12 +679,12 @@ class _PhotoStageCard extends StatelessWidget {
           TextField(
             key: const ValueKey('scanner-hint-field'),
             controller: hintController,
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               hintText: 'Optional note (e.g. velvety leaves, trailing stems)',
               prefixIcon: Icon(
                 Icons.notes_rounded,
                 size: 18,
-                color: LeafiaColors.textMuted,
+                color: context.leafia.textMuted,
               ),
             ),
           ),
@@ -696,9 +696,9 @@ class _PhotoStageCard extends StatelessWidget {
                   key: const ValueKey('scanner-take-photo-button'),
                   label: 'Take Photo',
                   icon: Icons.camera_alt_rounded,
-                  backgroundColor: LeafiaColors.forestGreen,
-                  foregroundColor: LeafiaColors.onForestGreen,
-                  lipColor: LeafiaColors.forestGreenLip,
+                  backgroundColor: context.leafia.forestGreen,
+                  foregroundColor: context.leafia.onForestGreen,
+                  lipColor: context.leafia.forestGreenLip,
                   expand: true,
                   onPressed: isScanning ? null : onCaptureCamera,
                 ),
@@ -709,9 +709,9 @@ class _PhotoStageCard extends StatelessWidget {
                   key: const ValueKey('scanner-gallery-button'),
                   label: 'Gallery',
                   icon: Icons.photo_library_outlined,
-                  backgroundColor: LeafiaColors.waterBlueDeep,
-                  foregroundColor: LeafiaColors.onWaterBlueDeep,
-                  lipColor: LeafiaColors.waterBlueLip,
+                  backgroundColor: context.leafia.waterBlueDeep,
+                  foregroundColor: context.leafia.onWaterBlueDeep,
+                  lipColor: context.leafia.waterBlueLip,
                   expand: true,
                   onPressed: isScanning ? null : onPickGallery,
                 ),
@@ -743,8 +743,8 @@ class _PhotoPlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: LeafiaColors.sageTint,
+      decoration: BoxDecoration(
+        color: context.leafia.sageTint,
       ),
       child: Center(
         child: Padding(
@@ -756,14 +756,14 @@ class _PhotoPlaceholder extends StatelessWidget {
                 width: 60,
                 height: 60,
                 decoration: BoxDecoration(
-                  color: LeafiaColors.surfaceCard,
+                  color: context.leafia.surfaceCard,
                   shape: BoxShape.circle,
-                  border: Border.all(color: LeafiaColors.sageBorder),
+                  border: Border.all(color: context.leafia.sageBorder),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.center_focus_weak_rounded,
                   size: 30,
-                  color: LeafiaColors.forestGreen,
+                  color: context.leafia.forestGreen,
                 ),
               ),
               const SizedBox(height: LeafiaSpacing.gutterMd),
@@ -771,7 +771,7 @@ class _PhotoPlaceholder extends StatelessWidget {
                 label,
                 textAlign: TextAlign.center,
                 style: LeafiaTypography.bodyMd.copyWith(
-                  color: LeafiaColors.onSageTint,
+                  color: context.leafia.onSageTint,
                 ),
               ),
             ],
@@ -823,7 +823,7 @@ class _BotanicalScanOverlayState extends State<_BotanicalScanOverlay>
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: LeafiaColors.onCreamCanvas.withValues(alpha: 0.45),
+      color: context.leafia.onCanvas.withValues(alpha: 0.45),
       child: AnimatedBuilder(
         animation: _controller,
         builder: (context, _) {
@@ -831,7 +831,11 @@ class _BotanicalScanOverlayState extends State<_BotanicalScanOverlay>
             fit: StackFit.expand,
             children: [
               CustomPaint(
-                painter: _ScanLinePainter(progress: _controller.value),
+                painter: _ScanLinePainter(
+                  progress: _controller.value,
+                  lineColor: context.leafia.sageTint,
+                  glowColor: context.leafia.forestGreen,
+                ),
               ),
               Center(
                 child: Container(
@@ -840,11 +844,11 @@ class _BotanicalScanOverlayState extends State<_BotanicalScanOverlay>
                     vertical: LeafiaSpacing.gutterSm,
                   ),
                   decoration: BoxDecoration(
-                    color: LeafiaColors.surfaceCard,
+                    color: context.leafia.surfaceCard,
                     borderRadius: LeafiaRadii.borderFull,
-                    boxShadow: LeafiaShadows.card,
+                    boxShadow: context.leafia.cardShadow,
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       SizedBox(
@@ -852,7 +856,7 @@ class _BotanicalScanOverlayState extends State<_BotanicalScanOverlay>
                         height: 16,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: LeafiaColors.forestGreen,
+                          color: context.leafia.forestGreen,
                         ),
                       ),
                       SizedBox(width: LeafiaSpacing.gutterSm),
@@ -873,27 +877,35 @@ class _BotanicalScanOverlayState extends State<_BotanicalScanOverlay>
 }
 
 class _ScanLinePainter extends CustomPainter {
-  const _ScanLinePainter({required this.progress});
+  const _ScanLinePainter({
+    required this.progress,
+    required this.lineColor,
+    required this.glowColor,
+  });
 
   final double progress;
+  final Color lineColor;
+  final Color glowColor;
 
   @override
   void paint(Canvas canvas, Size size) {
     final y = 16 + (size.height - 32) * progress;
     final linePaint = Paint()
-      ..color = LeafiaColors.sageTint
+      ..color = lineColor
       ..strokeWidth = 2.5;
     canvas.drawLine(Offset(16, y), Offset(size.width - 16, y), linePaint);
 
     final glowPaint = Paint()
-      ..color = LeafiaColors.forestGreen.withValues(alpha: 0.25)
+      ..color = glowColor.withValues(alpha: 0.25)
       ..strokeWidth = 10;
     canvas.drawLine(Offset(16, y), Offset(size.width - 16, y), glowPaint);
   }
 
   @override
   bool shouldRepaint(covariant _ScanLinePainter oldDelegate) {
-    return oldDelegate.progress != progress;
+    return oldDelegate.progress != progress ||
+        oldDelegate.lineColor != lineColor ||
+        oldDelegate.glowColor != glowColor;
   }
 }
 
@@ -916,26 +928,26 @@ class _ResultSourceHeader extends StatelessWidget {
             key: const ValueKey('scanner-fallback-banner'),
             padding: const EdgeInsets.all(LeafiaSpacing.gutterMd),
             decoration: BoxDecoration(
-              color: LeafiaColors.terracottaTint,
+              color: context.leafia.terracottaTint,
               borderRadius: LeafiaRadii.borderLg,
-              border: Border.all(color: LeafiaColors.terracottaClay),
+              border: Border.all(color: context.leafia.terracottaClay),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.cloud_off_rounded,
                       size: 18,
-                      color: LeafiaColors.terracottaDeep,
+                      color: context.leafia.terracottaDeep,
                     ),
                     const SizedBox(width: LeafiaSpacing.gutterSm),
                     Expanded(
                       child: Text(
                         result.fallbackReason!,
                         style: LeafiaTypography.bodySm.copyWith(
-                          color: LeafiaColors.onTerracottaTint,
+                          color: context.leafia.onTerracottaTint,
                         ),
                       ),
                     ),
@@ -969,7 +981,7 @@ class _ResultSourceHeader extends StatelessWidget {
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: LeafiaColors.sageTint,
+                  color: context.leafia.sageTint,
                   borderRadius: LeafiaRadii.borderFull,
                 ),
                 child: Text(
@@ -978,7 +990,7 @@ class _ResultSourceHeader extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: LeafiaTypography.labelSm.copyWith(
                     fontSize: 11,
-                    color: LeafiaColors.onSageTint,
+                    color: context.leafia.onSageTint,
                   ),
                 ),
               ),
@@ -1010,10 +1022,10 @@ class _OfflineMatcherCard extends StatelessWidget {
       key: const ValueKey('scanner-offline-matcher-card'),
       padding: const EdgeInsets.all(LeafiaSpacing.gutterLg),
       decoration: BoxDecoration(
-        color: LeafiaColors.surfaceCard,
+        color: context.leafia.surfaceCard,
         borderRadius: LeafiaRadii.borderXl,
-        border: Border.all(color: LeafiaColors.outlineSubtle),
-        boxShadow: LeafiaShadows.card,
+        border: Border.all(color: context.leafia.outlineSubtle),
+        boxShadow: context.leafia.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1048,11 +1060,11 @@ class _OfflineMatcherCard extends StatelessWidget {
             key: const ValueKey('offline-matcher-search-field'),
             controller: searchController,
             onChanged: (value) => onChanged(attributes.copyWith(query: value)),
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               hintText: 'Search by leaf trait or name (e.g. monstera, velvety)',
               prefixIcon: Icon(
                 Icons.search_rounded,
-                color: LeafiaColors.forestGreen,
+                color: context.leafia.forestGreen,
               ),
             ),
           ),
@@ -1068,17 +1080,17 @@ class _OfflineMatcherCard extends StatelessWidget {
                 key: ValueKey('leaf-shape-${shape.name}'),
                 label: Text(shape.label),
                 selected: selected,
-                selectedColor: LeafiaColors.sageTint,
-                backgroundColor: LeafiaColors.surfaceSubtle,
+                selectedColor: context.leafia.sageTint,
+                backgroundColor: context.leafia.surfaceSubtle,
                 side: BorderSide(
                   color: selected
-                      ? LeafiaColors.forestGreen
-                      : LeafiaColors.outlineSubtle,
+                      ? context.leafia.forestGreen
+                      : context.leafia.outlineSubtle,
                 ),
                 labelStyle: LeafiaTypography.labelSm.copyWith(
                   color: selected
-                      ? LeafiaColors.onSageTint
-                      : LeafiaColors.onSurfaceSubtle,
+                      ? context.leafia.onSageTint
+                      : context.leafia.onSurfaceSubtle,
                 ),
                 showCheckmark: false,
                 onSelected: (_) {
@@ -1104,17 +1116,17 @@ class _OfflineMatcherCard extends StatelessWidget {
                 key: ValueKey('variegation-${pattern.name}'),
                 label: Text(pattern.label),
                 selected: selected,
-                selectedColor: LeafiaColors.sageTint,
-                backgroundColor: LeafiaColors.surfaceSubtle,
+                selectedColor: context.leafia.sageTint,
+                backgroundColor: context.leafia.surfaceSubtle,
                 side: BorderSide(
                   color: selected
-                      ? LeafiaColors.forestGreen
-                      : LeafiaColors.outlineSubtle,
+                      ? context.leafia.forestGreen
+                      : context.leafia.outlineSubtle,
                 ),
                 labelStyle: LeafiaTypography.labelSm.copyWith(
                   color: selected
-                      ? LeafiaColors.onSageTint
-                      : LeafiaColors.onSurfaceSubtle,
+                      ? context.leafia.onSageTint
+                      : context.leafia.onSurfaceSubtle,
                 ),
                 showCheckmark: false,
                 onSelected: (_) {
@@ -1140,17 +1152,17 @@ class _OfflineMatcherCard extends StatelessWidget {
                 key: ValueKey('growth-habit-${habit.name}'),
                 label: Text(habit.label),
                 selected: selected,
-                selectedColor: LeafiaColors.sageTint,
-                backgroundColor: LeafiaColors.surfaceSubtle,
+                selectedColor: context.leafia.sageTint,
+                backgroundColor: context.leafia.surfaceSubtle,
                 side: BorderSide(
                   color: selected
-                      ? LeafiaColors.forestGreen
-                      : LeafiaColors.outlineSubtle,
+                      ? context.leafia.forestGreen
+                      : context.leafia.outlineSubtle,
                 ),
                 labelStyle: LeafiaTypography.labelSm.copyWith(
                   color: selected
-                      ? LeafiaColors.onSageTint
-                      : LeafiaColors.onSurfaceSubtle,
+                      ? context.leafia.onSageTint
+                      : context.leafia.onSurfaceSubtle,
                 ),
                 showCheckmark: false,
                 onSelected: (_) {
@@ -1189,20 +1201,20 @@ class _IdentificationCandidateCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tox = candidate.toxicity;
-    final toxStyle = toxicityStyle(tox.worstLevel);
+    final toxStyle = toxicityStyle(tox.worstLevel, context.leafia);
     final isWarning = !tox.isPetSafe || tox.worstLevel != ToxicityLevel.safe;
 
     return Container(
       padding: const EdgeInsets.all(LeafiaSpacing.gutterLg),
       decoration: BoxDecoration(
-        color: LeafiaColors.surfaceCard,
+        color: context.leafia.surfaceCard,
         borderRadius: LeafiaRadii.borderXl,
         border: Border.all(
           color: index == 0
-              ? LeafiaColors.forestGreen.withValues(alpha: 0.4)
-              : LeafiaColors.outlineSubtle,
+              ? context.leafia.forestGreen.withValues(alpha: 0.4)
+              : context.leafia.outlineSubtle,
         ),
-        boxShadow: LeafiaShadows.card,
+        boxShadow: context.leafia.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1217,8 +1229,8 @@ class _IdentificationCandidateCard extends StatelessWidget {
                 ),
                 decoration: BoxDecoration(
                   color: index == 0
-                      ? LeafiaColors.forestGreen
-                      : LeafiaColors.surfaceSubtle,
+                      ? context.leafia.forestGreen
+                      : context.leafia.surfaceSubtle,
                   borderRadius: LeafiaRadii.borderFull,
                 ),
                 child: Text(
@@ -1226,8 +1238,8 @@ class _IdentificationCandidateCard extends StatelessWidget {
                   style: LeafiaTypography.tabular(LeafiaTypography.labelSm)
                       .copyWith(
                         color: index == 0
-                            ? LeafiaColors.onForestGreen
-                            : LeafiaColors.onSurfaceSubtle,
+                            ? context.leafia.onForestGreen
+                            : context.leafia.onSurfaceSubtle,
                       ),
                 ),
               ),
@@ -1257,14 +1269,14 @@ class _IdentificationCandidateCard extends StatelessWidget {
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: LeafiaColors.sageTint,
+                  color: context.leafia.sageTint,
                   borderRadius: LeafiaRadii.borderFull,
                 ),
                 child: Text(
                   '${candidate.confidencePercent}%',
                   style: LeafiaTypography.tabular(
                     LeafiaTypography.labelSm,
-                  ).copyWith(color: LeafiaColors.onSageTint),
+                  ).copyWith(color: context.leafia.onSageTint),
                 ),
               ),
             ],
@@ -1276,7 +1288,7 @@ class _IdentificationCandidateCard extends StatelessWidget {
             Text(
               candidate.reasoning!,
               style: LeafiaTypography.bodySm.copyWith(
-                color: LeafiaColors.onSurfaceSubtle,
+                color: context.leafia.onSurfaceSubtle,
               ),
             ),
           ],
@@ -1371,9 +1383,9 @@ class _IdentificationCandidateCard extends StatelessWidget {
                   label: 'Add to My Plants',
                   icon: Icons.add_rounded,
                   compact: true,
-                  backgroundColor: LeafiaColors.forestGreen,
-                  foregroundColor: LeafiaColors.onForestGreen,
-                  lipColor: LeafiaColors.forestGreenLip,
+                  backgroundColor: context.leafia.forestGreen,
+                  foregroundColor: context.leafia.onForestGreen,
+                  lipColor: context.leafia.forestGreenLip,
                   expand: true,
                   onPressed: onAddToMyPlants,
                 ),
@@ -1429,13 +1441,13 @@ class _SpecChip extends StatelessWidget {
         vertical: 4,
       ),
       decoration: BoxDecoration(
-        color: LeafiaColors.surfaceSubtle,
+        color: context.leafia.surfaceSubtle,
         borderRadius: LeafiaRadii.borderFull,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 13, color: LeafiaColors.forestGreen),
+          Icon(icon, size: 13, color: context.leafia.forestGreen),
           const SizedBox(width: 4),
           Text(
             label,
