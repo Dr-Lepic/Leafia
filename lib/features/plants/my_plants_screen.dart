@@ -122,6 +122,7 @@ class _MyPlantsScreenState extends ConsumerState<MyPlantsScreen> {
                     totalCount: allSummaries.length,
                     isSearchActive: _isSearchExpanded,
                     onToggleSearch: _toggleSearch,
+                    onOpenTools: () => context.push('/tools'),
                     onOpenEncyclopedia: () => context.push('/explore'),
                     onAddPlant: () => showAddEditPlantSheet(context),
                   ),
@@ -289,6 +290,7 @@ class _MyPlantsHeader extends StatelessWidget {
     required this.totalCount,
     required this.isSearchActive,
     required this.onToggleSearch,
+    required this.onOpenTools,
     required this.onOpenEncyclopedia,
     required this.onAddPlant,
   });
@@ -296,6 +298,7 @@ class _MyPlantsHeader extends StatelessWidget {
   final int totalCount;
   final bool isSearchActive;
   final VoidCallback onToggleSearch;
+  final VoidCallback onOpenTools;
   final VoidCallback onOpenEncyclopedia;
   final VoidCallback onAddPlant;
 
@@ -338,6 +341,42 @@ class _MyPlantsHeader extends StatelessWidget {
       runSpacing: LeafiaSpacing.gutterXs,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
+        Semantics(
+          button: true,
+          label: 'Botanical Tools',
+          child: Tooltip(
+            message: 'Botanical Tools & Lens',
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                key: const ValueKey('my-plants-tools-button'),
+                customBorder: const CircleBorder(),
+                onTap: onOpenTools,
+                child: SizedBox(
+                  width: 48,
+                  height: 48,
+                  child: Center(
+                    child: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: LeafiaColors.sageTint,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: LeafiaColors.sageBorder),
+                        boxShadow: LeafiaShadows.pill,
+                      ),
+                      child: const Icon(
+                        Icons.center_focus_weak_rounded,
+                        size: 20,
+                        color: LeafiaColors.forestGreen,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
         Semantics(
           button: true,
           label: 'Plant Encyclopedia',

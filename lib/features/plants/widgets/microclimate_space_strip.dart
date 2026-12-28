@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:leafia/app/theme.dart';
+import 'package:leafia/core/services/light_meter_service.dart';
 import 'package:leafia/data/db/daos/spaces_dao.dart';
 import 'package:leafia/data/db/enums.dart';
 import 'package:material_ui/material_ui.dart';
@@ -44,9 +45,13 @@ IconData iconForSpace(String name, LightLevel lightLevel) {
   };
 }
 
-/// Formats `"{light} • {airflow} • {count} plants"` (omitting blank airflow).
+/// Formats `"{light} • {measuredLux} • {airflow} • {count} plants"` (omitting blank fields).
 String formatSpaceSummaryLine(SpaceWithPlantCount item) {
   final parts = <String>[item.space.lightLevel.displayName];
+  final lux = item.space.measuredLux;
+  if (lux != null) {
+    parts.add(LightMeterService.formatLux(lux.toDouble()));
+  }
   final airflow = item.space.airflowNote.trim();
   if (airflow.isNotEmpty) {
     parts.add(airflow);
