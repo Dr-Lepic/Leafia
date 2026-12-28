@@ -110,7 +110,18 @@ lib/
 
 ---
 
-## Getting Started
+## Download & Test on Android (APK)
+
+You can test Leafia on any Android device without building from source:
+
+1. Open the [**GitHub Releases**](https://github.com/Dr-Lepic/Leafia/releases) page and expand the latest release's **Assets** section.
+2. Download the `leafia-v*-release.apk` file onto your Android phone or tablet (automatically built via GitHub Actions on each release).
+3. Open the downloaded `.apk` file. If prompted by Android, enable **Install unknown apps** for your browser or file manager, then tap **Install**.
+4. Launch **Leafia** — tap **Load Sample Garden** on the empty Today screen to explore adaptive watering, growth photos, propagation, and tools immediately (no account required).
+
+---
+
+## Build from Source
 
 ### Prerequisites
 - Flutter SDK `3.50+` (Dart `3.14+`)
