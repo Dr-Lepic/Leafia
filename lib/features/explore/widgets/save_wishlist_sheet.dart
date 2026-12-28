@@ -9,12 +9,14 @@ import 'package:leafia/data/seed/plant_encyclopedia.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Opens a modal sheet to create or edit a Wishlist item (optionally pre-filled
-/// from a [PlantEncyclopediaEntry]). Returns the saved Wishlist item ID, or
-/// `null` if cancelled.
+/// from a [PlantEncyclopediaEntry] or AI-identified names). Returns the saved
+/// Wishlist item ID, or `null` if cancelled.
 Future<int?> showSaveWishlistSheet(
   BuildContext context, {
   WishlistItem? existingItem,
   PlantEncyclopediaEntry? encyclopediaEntry,
+  String? initialCommonName,
+  String? initialSpeciesName,
 }) {
   return showModalBottomSheet<int?>(
     context: context,
@@ -24,6 +26,8 @@ Future<int?> showSaveWishlistSheet(
     builder: (_) => SaveWishlistSheet(
       existingItem: existingItem,
       encyclopediaEntry: encyclopediaEntry,
+      initialCommonName: initialCommonName,
+      initialSpeciesName: initialSpeciesName,
     ),
   );
 }
@@ -33,10 +37,14 @@ class SaveWishlistSheet extends ConsumerStatefulWidget {
     super.key,
     this.existingItem,
     this.encyclopediaEntry,
+    this.initialCommonName,
+    this.initialSpeciesName,
   });
 
   final WishlistItem? existingItem;
   final PlantEncyclopediaEntry? encyclopediaEntry;
+  final String? initialCommonName;
+  final String? initialSpeciesName;
 
   @override
   ConsumerState<SaveWishlistSheet> createState() => _SaveWishlistSheetState();
@@ -68,6 +76,15 @@ class _SaveWishlistSheetState extends ConsumerState<SaveWishlistSheet> {
     } else if (entry != null) {
       _commonNameController.text = entry.commonName;
       _speciesNameController.text = entry.speciesName;
+    } else {
+      if (widget.initialCommonName != null &&
+          widget.initialCommonName!.trim().isNotEmpty) {
+        _commonNameController.text = widget.initialCommonName!.trim();
+      }
+      if (widget.initialSpeciesName != null &&
+          widget.initialSpeciesName!.trim().isNotEmpty) {
+        _speciesNameController.text = widget.initialSpeciesName!.trim();
+      }
     }
   }
 

@@ -1,6 +1,18 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:leafia/core/services/light_meter_service.dart';
 import 'package:leafia/core/services/openrouter_service.dart';
+import 'package:leafia/core/services/plant_identification_service.dart';
+
+/// Result returned when capturing or picking a photo for the Plant Scanner.
+typedef ScannerPhotoPickResult = ({Uint8List bytes, String? filePath});
+
+/// Injectable photo picker callback for [PlantScannerScreen] so tests can
+/// supply deterministic JPEG bytes without launching platform camera/gallery UI.
+typedef ScannerPhotoPicker =
+    Future<ScannerPhotoPickResult?> Function(ImageSource source);
 
 /// Injectable ambient light sensor source (overridden in tests for deterministic
 /// Lux stream verification).
@@ -72,3 +84,29 @@ final openRouterConfigProvider =
     AsyncNotifierProvider<OpenRouterConfigNotifier, OpenRouterConfig>(
       OpenRouterConfigNotifier.new,
     );
+
+/// Hybrid AI + offline houseplant identification service.
+final plantIdentificationServiceProvider = Provider<PlantIdentificationService>(
+  (ref) {
+    return PlantIdentificationService(
+      openRouterService: ref.watch(openRouterServiceProvider),
+    );
+  },
+);
+
+/// Production camera/gallery image picker for the FloraLens Plant Scanner.
+final scannerPhotoPickerProvider = Provider<ScannerPhotoPicker>((ref) {
+  final picker = ImagePicker();
+  return (ImageSource source) async {
+    final file = await picker.pickImage(
+      source: source,
+      imageQuality: 88,
+      maxWidth: 1600,
+      maxHeight: 1600,
+    );
+    if (file == null) return null;
+    final bytes = await file.readAsBytes();
+    if (bytes.isEmpty) return null;
+    return (bytes: bytes, filePath: file.path);
+  };
+});

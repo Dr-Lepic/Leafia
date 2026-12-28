@@ -103,6 +103,18 @@ class ToolsHubScreen extends StatelessWidget {
               sliver: SliverList.list(
                 children: [
                   _ToolHubCard(
+                    key: const ValueKey('tool-card-identify'),
+                    icon: Icons.center_focus_weak_rounded,
+                    iconBg: LeafiaColors.sageTint,
+                    iconColor: LeafiaColors.forestGreen,
+                    badge: 'AI Vision + Offline',
+                    title: 'Identify Plant (FloraLens)',
+                    subtitle:
+                        'Snap a leaf photo with OpenRouter Vision or use the offline visual matcher, then add to My Plants or Wishlist.',
+                    onTap: () => context.push('/tools/identify'),
+                  ),
+                  const SizedBox(height: LeafiaSpacing.gutterMd),
+                  _ToolHubCard(
                     key: const ValueKey('tool-card-light-meter'),
                     icon: Icons.wb_sunny_rounded,
                     iconBg: LeafiaColors.terracottaTint,

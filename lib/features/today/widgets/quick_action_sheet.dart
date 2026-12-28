@@ -244,6 +244,18 @@ class _QuickActionSheetState extends ConsumerState<QuickActionSheet> {
             ],
             const SizedBox(height: LeafiaSpacing.gutterSm),
             _QuickSheetTile(
+              icon: Icons.center_focus_weak_rounded,
+              iconBg: LeafiaColors.sageTint,
+              iconColor: LeafiaColors.forestGreen,
+              title: 'Identify Plant',
+              subtitle: 'Scan a leaf photo or match visually offline',
+              onTap: () {
+                Navigator.of(context).pop();
+                context.push('/tools/identify');
+              },
+            ),
+            const SizedBox(height: LeafiaSpacing.gutterSm),
+            _QuickSheetTile(
               icon: Icons.wb_sunny_rounded,
               iconBg: LeafiaColors.terracottaTint,
               iconColor: LeafiaColors.terracottaDeep,
