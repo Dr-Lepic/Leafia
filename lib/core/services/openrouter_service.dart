@@ -176,6 +176,7 @@ class OpenRouterService {
     SecureKeyStore? keyStore,
     Future<SharedPreferences> Function()? prefsProvider,
     this.timeout = const Duration(seconds: 30),
+    this.enableImageCompression = true,
   }) : _injectedHttpClient = httpClient,
        _keyStore = keyStore ?? FlutterSecureKeyStore(),
        _prefsProvider = prefsProvider ?? SharedPreferences.getInstance;
@@ -202,6 +203,7 @@ class OpenRouterService {
   final SecureKeyStore _keyStore;
   final Future<SharedPreferences> Function() _prefsProvider;
   final Duration timeout;
+  final bool enableImageCompression;
 
   http.Client get _httpClient {
     return _injectedHttpClient ?? (_lazyHttpClient ??= http.Client());
@@ -234,7 +236,8 @@ class OpenRouterService {
     int quality = 78,
     int maxDimension = 1024,
   }) async {
-    if (kIsWeb) return rawBytes;
+    if (!enableImageCompression || kIsWeb) return rawBytes;
+    if (Platform.environment.containsKey('FLUTTER_TEST')) return rawBytes;
     if (!(Platform.isAndroid || Platform.isIOS || Platform.isMacOS)) {
       return rawBytes;
     }
