@@ -1,0 +1,1088 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-28T07:52:00Z",
+  "title": "Design System: Leafia (Leafwise Botanical)",
+  "extensions": {
+    "colorMeta": {
+      "forest-green": {
+        "role": "primary",
+        "displayName": "Botanical Forest Green",
+        "canonical": "#2D5A43",
+        "tonalRamp": [
+          "#13261C",
+          "#1D3C2C",
+          "#2D5A43",
+          "#3A674F",
+          "#4F876A",
+          "#78AE91",
+          "#B5D6C3",
+          "#EBF3EB"
+        ]
+      },
+      "on-forest-green": {
+        "role": "primary",
+        "displayName": "On Forest Green",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#1B1C19",
+          "#3B3E3A",
+          "#5E635E",
+          "#848A84",
+          "#ACB1AC",
+          "#D2D6D2",
+          "#EFEFED",
+          "#FFFFFF"
+        ]
+      },
+      "forest-green-lip": {
+        "role": "primary",
+        "displayName": "Forest Green 3D Lip",
+        "canonical": "#1D3C2C",
+        "tonalRamp": [
+          "#0E1F16",
+          "#1D3C2C",
+          "#29523D",
+          "#3B6E54",
+          "#588F72",
+          "#82B59A",
+          "#B9D9C8",
+          "#EBF3EB"
+        ]
+      },
+      "sage-tint": {
+        "role": "primary",
+        "displayName": "Soft Sage Tint",
+        "canonical": "#EBF3EB",
+        "tonalRamp": [
+          "#1B2A1F",
+          "#2D4734",
+          "#44694E",
+          "#638E6E",
+          "#8BB395",
+          "#B5D2BC",
+          "#D6E7D9",
+          "#EBF3EB"
+        ]
+      },
+      "on-sage-tint": {
+        "role": "primary",
+        "displayName": "Deep Sage Ink",
+        "canonical": "#224F39",
+        "tonalRamp": [
+          "#0F241A",
+          "#224F39",
+          "#316A4E",
+          "#468968",
+          "#6AA889",
+          "#98C6AF",
+          "#C8E2D5",
+          "#EEF6F1"
+        ]
+      },
+      "sage-border": {
+        "role": "primary",
+        "displayName": "Sage Border",
+        "canonical": "#C0C9C1",
+        "tonalRamp": [
+          "#1D231E",
+          "#333D35",
+          "#4D5A50",
+          "#6B7B6F",
+          "#8C9C8F",
+          "#ABB8AD",
+          "#C0C9C1",
+          "#EAEFEA"
+        ]
+      },
+      "terracotta-clay": {
+        "role": "secondary",
+        "displayName": "Terracotta Clay",
+        "canonical": "#C86D51",
+        "tonalRamp": [
+          "#3A180E",
+          "#5E2918",
+          "#873D26",
+          "#A64B31",
+          "#C86D51",
+          "#DC947D",
+          "#EEC2B4",
+          "#FFEDE8"
+        ]
+      },
+      "on-terracotta-clay": {
+        "role": "secondary",
+        "displayName": "On Terracotta Clay",
+        "canonical": "#3A0A00",
+        "tonalRamp": [
+          "#240600",
+          "#3A0A00",
+          "#5E1E10",
+          "#853827",
+          "#AE5D4B",
+          "#D18D7D",
+          "#ECC4BA",
+          "#FBF0ED"
+        ]
+      },
+      "terracotta-deep": {
+        "role": "secondary",
+        "displayName": "Terracotta Deep",
+        "canonical": "#A64B31",
+        "tonalRamp": [
+          "#38140A",
+          "#5C2313",
+          "#7D341E",
+          "#A64B31",
+          "#C66C52",
+          "#DC947F",
+          "#EFC2B5",
+          "#FFEDE8"
+        ]
+      },
+      "on-terracotta-deep": {
+        "role": "secondary",
+        "displayName": "On Terracotta Deep",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#1B1C19",
+          "#3B3E3A",
+          "#5E635E",
+          "#848A84",
+          "#ACB1AC",
+          "#D2D6D2",
+          "#EFEFED",
+          "#FFFFFF"
+        ]
+      },
+      "terracotta-lip": {
+        "role": "secondary",
+        "displayName": "Terracotta 3D Lip",
+        "canonical": "#7D341E",
+        "tonalRamp": [
+          "#2E1108",
+          "#542112",
+          "#7D341E",
+          "#A34A30",
+          "#C56D53",
+          "#DC957F",
+          "#EFC3B6",
+          "#FFEDE8"
+        ]
+      },
+      "terracotta-tint": {
+        "role": "secondary",
+        "displayName": "Terracotta Tint",
+        "canonical": "#FFEDE8",
+        "tonalRamp": [
+          "#3B1D16",
+          "#613227",
+          "#8A4D3E",
+          "#B26E5D",
+          "#D49686",
+          "#EBBDB0",
+          "#F8DBD3",
+          "#FFEDE8"
+        ]
+      },
+      "on-terracotta-tint": {
+        "role": "secondary",
+        "displayName": "On Terracotta Tint",
+        "canonical": "#793019",
+        "tonalRamp": [
+          "#2D0F06",
+          "#521E0E",
+          "#793019",
+          "#A1492E",
+          "#C46E53",
+          "#DC9882",
+          "#F0C5B7",
+          "#FFEDE8"
+        ]
+      },
+      "water-blue": {
+        "role": "tertiary",
+        "displayName": "Sky Water-Blue",
+        "canonical": "#3B9ED8",
+        "tonalRamp": [
+          "#0A2638",
+          "#124260",
+          "#1A608B",
+          "#1E7CB5",
+          "#3B9ED8",
+          "#70BAE6",
+          "#ABD7F2",
+          "#E5F2FF"
+        ]
+      },
+      "on-water-blue": {
+        "role": "tertiary",
+        "displayName": "On Sky Water-Blue",
+        "canonical": "#001E2F",
+        "tonalRamp": [
+          "#00121C",
+          "#001E2F",
+          "#0E3C56",
+          "#235E80",
+          "#4584A8",
+          "#77ADC9",
+          "#B4D4E5",
+          "#EAF4FA"
+        ]
+      },
+      "water-blue-deep": {
+        "role": "tertiary",
+        "displayName": "Water-Blue Deep",
+        "canonical": "#1E7CB5",
+        "tonalRamp": [
+          "#0A2538",
+          "#155882",
+          "#1E7CB5",
+          "#3B9ED8",
+          "#69B6E3",
+          "#9CD0EE",
+          "#C9E5F7",
+          "#E5F2FF"
+        ]
+      },
+      "on-water-blue-deep": {
+        "role": "tertiary",
+        "displayName": "On Water-Blue Deep",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#1B1C19",
+          "#3B3E3A",
+          "#5E635E",
+          "#848A84",
+          "#ACB1AC",
+          "#D2D6D2",
+          "#EFEFED",
+          "#FFFFFF"
+        ]
+      },
+      "water-blue-lip": {
+        "role": "tertiary",
+        "displayName": "Water-Blue 3D Lip",
+        "canonical": "#155882",
+        "tonalRamp": [
+          "#082131",
+          "#155882",
+          "#1E74AB",
+          "#3A95CC",
+          "#67B2DF",
+          "#9BCDE9",
+          "#CBE5F5",
+          "#E5F2FF"
+        ]
+      },
+      "water-tint": {
+        "role": "tertiary",
+        "displayName": "Water Tint",
+        "canonical": "#E5F2FF",
+        "tonalRamp": [
+          "#122638",
+          "#1F4261",
+          "#31628C",
+          "#4E86B6",
+          "#78ACDA",
+          "#A8CDEE",
+          "#CFE5FA",
+          "#E5F2FF"
+        ]
+      },
+      "on-water-tint": {
+        "role": "tertiary",
+        "displayName": "On Water Tint",
+        "canonical": "#004C6E",
+        "tonalRamp": [
+          "#001E2B",
+          "#00354D",
+          "#004C6E",
+          "#196C91",
+          "#4090B4",
+          "#74B5D1",
+          "#B2D7E8",
+          "#E5F2FF"
+        ]
+      },
+      "sun-amber": {
+        "role": "tertiary",
+        "displayName": "Sun Amber",
+        "canonical": "#E09624",
+        "tonalRamp": [
+          "#3B2505",
+          "#66410B",
+          "#945F12",
+          "#BF7D1B",
+          "#E09624",
+          "#ECB35B",
+          "#F5D29A",
+          "#FDF1DC"
+        ]
+      },
+      "success-leaf": {
+        "role": "primary",
+        "displayName": "Success Leaf",
+        "canonical": "#3A674F",
+        "tonalRamp": [
+          "#16291F",
+          "#264635",
+          "#3A674F",
+          "#51866A",
+          "#72A68A",
+          "#9DC4AF",
+          "#CAE0D4",
+          "#EFF6F2"
+        ]
+      },
+      "on-success-leaf": {
+        "role": "primary",
+        "displayName": "On Success Leaf",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#1B1C19",
+          "#3B3E3A",
+          "#5E635E",
+          "#848A84",
+          "#ACB1AC",
+          "#D2D6D2",
+          "#EFEFED",
+          "#FFFFFF"
+        ]
+      },
+      "cream-canvas": {
+        "role": "neutral",
+        "displayName": "Warm Cream Canvas",
+        "canonical": "#F7F6F1",
+        "tonalRamp": [
+          "#262522",
+          "#43423D",
+          "#64625B",
+          "#87857C",
+          "#ABA99F",
+          "#CECCC2",
+          "#EAE8DF",
+          "#F7F6F1"
+        ]
+      },
+      "on-cream-canvas": {
+        "role": "neutral",
+        "displayName": "Charcoal Paper Ink",
+        "canonical": "#1B1C19",
+        "tonalRamp": [
+          "#1B1C19",
+          "#32342F",
+          "#4E514A",
+          "#6D7168",
+          "#8F938A",
+          "#B3B7AF",
+          "#D7DAD4",
+          "#F2F3F0"
+        ]
+      },
+      "surface-card": {
+        "role": "neutral",
+        "displayName": "Pure White Card",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#222320",
+          "#3F413D",
+          "#60635E",
+          "#838781",
+          "#A8ACA6",
+          "#CED1CC",
+          "#ECEEEB",
+          "#FFFFFF"
+        ]
+      },
+      "on-surface-card": {
+        "role": "neutral",
+        "displayName": "Card Foreground Ink",
+        "canonical": "#1B1C19",
+        "tonalRamp": [
+          "#1B1C19",
+          "#32342F",
+          "#4E514A",
+          "#6D7168",
+          "#8F938A",
+          "#B3B7AF",
+          "#D7DAD4",
+          "#F2F3F0"
+        ]
+      },
+      "surface-subtle": {
+        "role": "neutral",
+        "displayName": "Subtle Paper Fill",
+        "canonical": "#F2F1EC",
+        "tonalRamp": [
+          "#242420",
+          "#403F3A",
+          "#616058",
+          "#85837A",
+          "#AAA89E",
+          "#CECCC3",
+          "#E8E6DF",
+          "#F2F1EC"
+        ]
+      },
+      "on-surface-subtle": {
+        "role": "neutral",
+        "displayName": "Subtle Surface Ink",
+        "canonical": "#414943",
+        "tonalRamp": [
+          "#1A1E1B",
+          "#2E3530",
+          "#414943",
+          "#5F6A62",
+          "#818E85",
+          "#A7B2AA",
+          "#CFD6D1",
+          "#EFF2F0"
+        ]
+      },
+      "text-muted": {
+        "role": "neutral",
+        "displayName": "Muted Leaf Gray",
+        "canonical": "#58605A",
+        "tonalRamp": [
+          "#1E221F",
+          "#343A36",
+          "#58605A",
+          "#747E77",
+          "#949E97",
+          "#B6BEB8",
+          "#D8DDD9",
+          "#F2F4F2"
+        ]
+      },
+      "outline-subtle": {
+        "role": "neutral",
+        "displayName": "Subtle Paper Outline",
+        "canonical": "#E3E3DE",
+        "tonalRamp": [
+          "#242422",
+          "#41413D",
+          "#62625C",
+          "#85857E",
+          "#A9A9A1",
+          "#CBCBC4",
+          "#E3E3DE",
+          "#F6F6F3"
+        ]
+      },
+      "dark-canvas": {
+        "role": "neutral",
+        "displayName": "Midnight-Moss Canvas",
+        "canonical": "#141816",
+        "tonalRamp": [
+          "#141816",
+          "#1C221F",
+          "#252D29",
+          "#313B35",
+          "#4D5C53",
+          "#778A7F",
+          "#B0C0B6",
+          "#E8EFEA"
+        ]
+      },
+      "dark-on-canvas": {
+        "role": "neutral",
+        "displayName": "Dark Warm Paper Ink",
+        "canonical": "#F2F1EC",
+        "tonalRamp": [
+          "#242420",
+          "#403F3A",
+          "#616058",
+          "#85837A",
+          "#AAA89E",
+          "#CECCC3",
+          "#E8E6DF",
+          "#F2F1EC"
+        ]
+      },
+      "dark-surface-card": {
+        "role": "neutral",
+        "displayName": "Dark Moss Card",
+        "canonical": "#1C221F",
+        "tonalRamp": [
+          "#141816",
+          "#1C221F",
+          "#2A332E",
+          "#3E4B44",
+          "#5C6E64",
+          "#86998F",
+          "#B9C7C0",
+          "#EAF0EC"
+        ]
+      },
+      "dark-on-surface-card": {
+        "role": "neutral",
+        "displayName": "Dark Card Foreground",
+        "canonical": "#F2F1EC",
+        "tonalRamp": [
+          "#242420",
+          "#403F3A",
+          "#616058",
+          "#85837A",
+          "#AAA89E",
+          "#CECCC3",
+          "#E8E6DF",
+          "#F2F1EC"
+        ]
+      },
+      "dark-surface-subtle": {
+        "role": "neutral",
+        "displayName": "Dark Subtle Moss",
+        "canonical": "#252D29",
+        "tonalRamp": [
+          "#141816",
+          "#252D29",
+          "#37433D",
+          "#506158",
+          "#72867B",
+          "#9BAEA4",
+          "#C7D4CD",
+          "#EEF3F0"
+        ]
+      },
+      "dark-on-surface-subtle": {
+        "role": "neutral",
+        "displayName": "Dark Subtle Ink",
+        "canonical": "#D5DDD8",
+        "tonalRamp": [
+          "#1C221E",
+          "#323C36",
+          "#4D5B53",
+          "#6D7E74",
+          "#90A297",
+          "#B4C3BA",
+          "#D5DDD8",
+          "#F1F5F2"
+        ]
+      },
+      "dark-text-muted": {
+        "role": "neutral",
+        "displayName": "Dark Muted Sage",
+        "canonical": "#A8B3AC",
+        "tonalRamp": [
+          "#1B201D",
+          "#303833",
+          "#4A564E",
+          "#69796F",
+          "#8A9B91",
+          "#A8B3AC",
+          "#D0D8D3",
+          "#EFF2F0"
+        ]
+      },
+      "dark-outline-subtle": {
+        "role": "neutral",
+        "displayName": "Dark Tonal Outline",
+        "canonical": "#313B35",
+        "tonalRamp": [
+          "#161B18",
+          "#313B35",
+          "#46554C",
+          "#62756A",
+          "#83978B",
+          "#A9B9B0",
+          "#D0DAD4",
+          "#EFF3F1"
+        ]
+      },
+      "dark-sage-border": {
+        "role": "primary",
+        "displayName": "Dark Sage Border",
+        "canonical": "#3E4D45",
+        "tonalRamp": [
+          "#171E1A",
+          "#2C3831",
+          "#3E4D45",
+          "#5A6F64",
+          "#7C9387",
+          "#A4B7AD",
+          "#CDD9D2",
+          "#EEF3F0"
+        ]
+      },
+      "dark-forest-green": {
+        "role": "primary",
+        "displayName": "Dark Luminous Moss",
+        "canonical": "#68B48B",
+        "tonalRamp": [
+          "#12261B",
+          "#214633",
+          "#326B4D",
+          "#48906A",
+          "#68B48B",
+          "#91CAA9",
+          "#C0E3CE",
+          "#ECF7F1"
+        ]
+      },
+      "dark-on-forest-green": {
+        "role": "primary",
+        "displayName": "Dark Deep Pine Ink",
+        "canonical": "#0A2418",
+        "tonalRamp": [
+          "#0A2418",
+          "#16402C",
+          "#256144",
+          "#3C8461",
+          "#61A684",
+          "#92C5AC",
+          "#C6E2D4",
+          "#EEF7F2"
+        ]
+      },
+      "dark-forest-green-lip": {
+        "role": "primary",
+        "displayName": "Dark Moss 3D Lip",
+        "canonical": "#458262",
+        "tonalRamp": [
+          "#12261C",
+          "#254A37",
+          "#458262",
+          "#5FA17E",
+          "#83BC9E",
+          "#AED5C0",
+          "#D3E9DD",
+          "#EFF7F3"
+        ]
+      },
+      "dark-sage-tint": {
+        "role": "primary",
+        "displayName": "Dark Sage Tint",
+        "canonical": "#213B2E",
+        "tonalRamp": [
+          "#112119",
+          "#213B2E",
+          "#345C48",
+          "#4E7F66",
+          "#72A289",
+          "#9DC3AF",
+          "#C9DFD3",
+          "#EEF5F1"
+        ]
+      },
+      "dark-on-sage-tint": {
+        "role": "primary",
+        "displayName": "Dark Sage Tint Ink",
+        "canonical": "#D5EFE0",
+        "tonalRamp": [
+          "#13261C",
+          "#244734",
+          "#396C51",
+          "#579172",
+          "#7EB497",
+          "#A9D1BB",
+          "#D5EFE0",
+          "#EFF9F3"
+        ]
+      },
+      "dark-terracotta-clay": {
+        "role": "secondary",
+        "displayName": "Dark Terracotta Clay",
+        "canonical": "#E08A6E",
+        "tonalRamp": [
+          "#36170D",
+          "#5E2B1A",
+          "#8A432C",
+          "#B66247",
+          "#E08A6E",
+          "#EAAB96",
+          "#F4CFC2",
+          "#FDF0EC"
+        ]
+      },
+      "dark-on-terracotta-clay": {
+        "role": "secondary",
+        "displayName": "Dark Terracotta Ink",
+        "canonical": "#331108",
+        "tonalRamp": [
+          "#210A04",
+          "#331108",
+          "#5A2415",
+          "#84402D",
+          "#AE644F",
+          "#D19381",
+          "#ECC6BB",
+          "#FBF0ED"
+        ]
+      },
+      "dark-terracotta-lip": {
+        "role": "secondary",
+        "displayName": "Dark Terracotta 3D Lip",
+        "canonical": "#B0634A",
+        "tonalRamp": [
+          "#33170F",
+          "#5B2C1D",
+          "#874631",
+          "#B0634A",
+          "#CD866F",
+          "#E1AC9A",
+          "#F0D1C6",
+          "#FCF1ED"
+        ]
+      },
+      "dark-terracotta-tint": {
+        "role": "secondary",
+        "displayName": "Dark Terracotta Tint",
+        "canonical": "#45261D",
+        "tonalRamp": [
+          "#26130E",
+          "#45261D",
+          "#6C3E31",
+          "#935C4C",
+          "#B88171",
+          "#D6AAA0",
+          "#ECD0C8",
+          "#FAF1EE"
+        ]
+      },
+      "dark-on-terracotta-tint": {
+        "role": "secondary",
+        "displayName": "Dark Terracotta Tint Ink",
+        "canonical": "#FAD8CC",
+        "tonalRamp": [
+          "#361910",
+          "#5E2F20",
+          "#8A4B37",
+          "#B56F59",
+          "#D79884",
+          "#ECBFB0",
+          "#FAD8CC",
+          "#FDF3EF"
+        ]
+      },
+      "dark-water-blue": {
+        "role": "tertiary",
+        "displayName": "Dark Sky Water-Blue",
+        "canonical": "#62B8EA",
+        "tonalRamp": [
+          "#0A2434",
+          "#14425E",
+          "#20658F",
+          "#348CC1",
+          "#62B8EA",
+          "#8CCDF1",
+          "#BCE1F7",
+          "#EBF6FD"
+        ]
+      },
+      "dark-on-water-blue": {
+        "role": "tertiary",
+        "displayName": "Dark Water Ink",
+        "canonical": "#062030",
+        "tonalRamp": [
+          "#062030",
+          "#103C57",
+          "#1F5D83",
+          "#3882AE",
+          "#61A5CE",
+          "#93C4E2",
+          "#C6E1F2",
+          "#EDF6FB"
+        ]
+      },
+      "dark-water-blue-lip": {
+        "role": "tertiary",
+        "displayName": "Dark Water 3D Lip",
+        "canonical": "#3E8BB8",
+        "tonalRamp": [
+          "#0D2534",
+          "#1B4660",
+          "#2C6B91",
+          "#3E8BB8",
+          "#6BAACF",
+          "#9AC8E3",
+          "#C9E2F1",
+          "#EDF6FB"
+        ]
+      },
+      "dark-water-tint": {
+        "role": "tertiary",
+        "displayName": "Dark Water Tint",
+        "canonical": "#19364A",
+        "tonalRamp": [
+          "#0C1D29",
+          "#19364A",
+          "#2A5674",
+          "#427A9E",
+          "#689EC0",
+          "#96C0DA",
+          "#C6DEED",
+          "#ECF4F9"
+        ]
+      },
+      "dark-on-water-tint": {
+        "role": "tertiary",
+        "displayName": "Dark Water Tint Ink",
+        "canonical": "#D0ECFC",
+        "tonalRamp": [
+          "#0C2331",
+          "#194159",
+          "#2A6487",
+          "#438BB5",
+          "#6FB0D6",
+          "#9FD0EC",
+          "#D0ECFC",
+          "#EFF8FE"
+        ]
+      },
+      "dark-sun-amber": {
+        "role": "tertiary",
+        "displayName": "Dark Sun Amber",
+        "canonical": "#F0AC42",
+        "tonalRamp": [
+          "#382406",
+          "#64420E",
+          "#946418",
+          "#C48929",
+          "#F0AC42",
+          "#F4C272",
+          "#F9DCA9",
+          "#FEF4E1"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline-lg": {
+        "displayName": "Headline Large",
+        "purpose": "Hero telemetry such as the Lux dial readout and wide display moments."
+      },
+      "headline-lg-mobile": {
+        "displayName": "Headline Large Mobile",
+        "purpose": "Primary screen headings on Today, My Plants, Propagate, Recipes, and Plant Passport."
+      },
+      "headline-md": {
+        "displayName": "Headline Medium",
+        "purpose": "Sub-screen headers, bottom-sheet headings, and Passport section titles."
+      },
+      "title-md": {
+        "displayName": "Title Medium",
+        "purpose": "Plant nicknames, card headers, and list row titles."
+      },
+      "body-md": {
+        "displayName": "Body Medium",
+        "purpose": "Standard body prose, care notes, banners, and form input values."
+      },
+      "body-sm": {
+        "displayName": "Body Small",
+        "purpose": "Secondary metadata, timestamps, space subtitles, and helper copy."
+      },
+      "label-lg": {
+        "displayName": "Label Large",
+        "purpose": "Primary button labels, filter pills, segmented toggles, and accordion titles."
+      },
+      "label-sm": {
+        "displayName": "Label Small",
+        "purpose": "Compact action labels, chips, badges, and bottom navigation labels."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card",
+        "value": "0 6px 20px -4px rgba(27, 28, 25, 0.06), 0 2px 6px -1px rgba(27, 28, 25, 0.04)",
+        "purpose": "Warm ambient lift on light-mode elevated cards (omitted in Dark Botanical mode in favor of 1px outlineSubtle borders)."
+      },
+      {
+        "name": "pill",
+        "value": "0 4px 12px -2px rgba(27, 28, 25, 0.05)",
+        "purpose": "Soft lift on circular header actions, progress pill, and active segmented toggle thumb in light mode."
+      },
+      {
+        "name": "nav-bar",
+        "value": "0 8px 24px -4px rgba(27, 28, 25, 0.10)",
+        "purpose": "Floating bottom navigation dock and sticky action bars in light mode."
+      },
+      {
+        "name": "nav-bar-dark",
+        "value": "0 8px 24px -4px rgba(0, 0, 0, 0.32)",
+        "purpose": "Floating bottom navigation dock and sticky action bars in Dark Botanical mode."
+      },
+      {
+        "name": "subtle",
+        "value": "0 2px 10px -2px rgba(27, 28, 25, 0.04)",
+        "purpose": "Low-emphasis collapsible accordions in light mode."
+      },
+      {
+        "name": "avatar",
+        "value": "0 1px 4px rgba(27, 28, 25, 0.08)",
+        "purpose": "Corner PlantMoodAvatar badge separation in light mode."
+      },
+      {
+        "name": "avatar-dark",
+        "value": "0 1px 4px rgba(0, 0, 0, 0.25)",
+        "purpose": "Corner PlantMoodAvatar badge separation in Dark Botanical mode."
+      }
+    ],
+    "motion": [
+      {
+        "name": "tap-press",
+        "value": "120ms cubic-bezier(0.2, 0, 0, 1)",
+        "purpose": "3px tactile button lip depression and filter pill/nav state transitions."
+      },
+      {
+        "name": "water-fill",
+        "value": "450ms cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Progress ring arc fill, daylight arc sweep, and organic ease-out reveals."
+      },
+      {
+        "name": "hold-to-act",
+        "value": "850ms linear",
+        "purpose": "Press-and-hold sine-wave liquid fill across watering and fertilizing buttons."
+      },
+      {
+        "name": "accordion-toggle",
+        "value": "220ms cubic-bezier(0.2, 0, 0, 1)",
+        "purpose": "Completed Today and Graduated Cuttings accordion expand/collapse."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact",
+        "value": "0px"
+      },
+      {
+        "name": "wide-rail",
+        "value": "600px"
+      },
+      {
+        "name": "expanded-grid",
+        "value": "900px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Tactile Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Forest-green pill CTA with a 3px darker 3D lip that depresses flat on press.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z\"/></svg><span>Add Plant</span></button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 12px 16px; border: none; border-radius: 9999px; background: #2D5A43; color: #FFFFFF; font: 700 14px/18px 'Plus Jakarta Sans', sans-serif; letter-spacing: 0.1px; box-shadow: 0 3px 0 #1D3C2C; cursor: pointer; transition: transform 120ms cubic-bezier(0.2,0,0,1), box-shadow 120ms cubic-bezier(0.2,0,0,1); } .ds-btn-primary:hover { filter: brightness(1.05); } .ds-btn-primary:active { transform: translateY(3px); box-shadow: 0 0 0 #1D3C2C; } .ds-btn-primary:focus-visible { outline: 2px solid #1B1C19; outline-offset: 2px; } .ds-btn-primary .ds-icon { width: 18px; height: 18px; }"
+    },
+    {
+      "name": "Hold-to-Water Button",
+      "kind": "button",
+      "refersTo": "button-water",
+      "description": "Sky water-blue press-and-hold watering button reserved strictly for watering tasks.",
+      "html": "<button class=\"ds-btn-water\" type=\"button\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z\"/></svg><span>Hold to Water</span></button>",
+      "css": ".ds-btn-water { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 12px 20px; border: none; border-radius: 9999px; background: #1E7CB5; color: #FFFFFF; font: 700 14px/18px 'Plus Jakarta Sans', sans-serif; letter-spacing: 0.1px; box-shadow: 0 3px 0 #155882; cursor: pointer; transition: transform 120ms cubic-bezier(0.2,0,0,1), box-shadow 120ms cubic-bezier(0.2,0,0,1); } .ds-btn-water:hover { filter: brightness(1.06); } .ds-btn-water:active { transform: translateY(3px); box-shadow: 0 0 0 #155882; } .ds-btn-water:focus-visible { outline: 2px solid #1B1C19; outline-offset: 2px; } .ds-btn-water .ds-icon { width: 18px; height: 18px; }"
+    },
+    {
+      "name": "Terracotta Action Button",
+      "kind": "button",
+      "refersTo": "button-terracotta",
+      "description": "Darkened terracotta pill button for pot rotation, repotting, and treatment actions.",
+      "html": "<button class=\"ds-btn-terracotta\" type=\"button\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M15.55 5.55L11 1v3.07C7.06 4.56 4 7.92 4 12s3.05 7.44 7 7.93v-2.02c-2.84-.48-5-2.94-5-5.91s2.16-5.43 5-5.91V10l4.55-4.45z\"/></svg><span>Mark Rotated</span></button>",
+      "css": ".ds-btn-terracotta { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 12px 16px; border: none; border-radius: 9999px; background: #A64B31; color: #FFFFFF; font: 700 14px/18px 'Plus Jakarta Sans', sans-serif; letter-spacing: 0.1px; box-shadow: 0 3px 0 #7D341E; cursor: pointer; transition: transform 120ms cubic-bezier(0.2,0,0,1), box-shadow 120ms cubic-bezier(0.2,0,0,1); } .ds-btn-terracotta:hover { filter: brightness(1.06); } .ds-btn-terracotta:active { transform: translateY(3px); box-shadow: 0 0 0 #7D341E; } .ds-btn-terracotta:focus-visible { outline: 2px solid #1B1C19; outline-offset: 2px; } .ds-btn-terracotta .ds-icon { width: 18px; height: 18px; }"
+    },
+    {
+      "name": "Subtle Secondary Button",
+      "kind": "button",
+      "refersTo": "button-subtle",
+      "description": "Flat warm-paper secondary pill used for Still Damp, Snooze, and Retry actions.",
+      "html": "<button class=\"ds-btn-subtle\" type=\"button\">Still Damp</button>",
+      "css": ".ds-btn-subtle { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 12px 16px; border: 1px solid #E3E3DE; border-radius: 9999px; background: #F2F1EC; color: #414943; font: 700 14px/18px 'Plus Jakarta Sans', sans-serif; letter-spacing: 0.1px; cursor: pointer; transition: background 120ms cubic-bezier(0.2,0,0,1); } .ds-btn-subtle:hover { background: #EBF3EB; color: #224F39; } .ds-btn-subtle:active { transform: scale(0.98); } .ds-btn-subtle:focus-visible { outline: 2px solid #1B1C19; outline-offset: 2px; }"
+    },
+    {
+      "name": "Space Filter Pills",
+      "kind": "chip",
+      "refersTo": "chip-filter",
+      "description": "Horizontal 48dp space filter chips switching between All Spaces and microclimates.",
+      "html": "<div class=\"ds-pill-row\"><button class=\"ds-pill ds-pill-active\" type=\"button\">All Spaces</button><button class=\"ds-pill\" type=\"button\">Shaded Veranda</button></div>",
+      "css": ".ds-pill-row { display: inline-flex; gap: 8px; } .ds-pill { min-height: 48px; padding: 8px 16px; border-radius: 9999px; border: 1px solid #E3E3DE; background: #FFFFFF; color: #414943; font: 700 14px/18px 'Plus Jakarta Sans', sans-serif; box-shadow: 0 4px 12px -2px rgba(27,28,25,0.05); cursor: pointer; transition: background 120ms cubic-bezier(0.2,0,0,1); } .ds-pill:hover { border-color: #C0C9C1; } .ds-pill:active { transform: scale(0.98); } .ds-pill:focus-visible { outline: 2px solid #1B1C19; outline-offset: 2px; } .ds-pill-active { background: #2D5A43; border-color: #2D5A43; color: #FFFFFF; box-shadow: none; }"
+    },
+    {
+      "name": "Care Task Card",
+      "kind": "card",
+      "refersTo": "card-surface",
+      "description": "Elevated 24px botanical card pairing plant identity, terracotta pot chip, and care actions.",
+      "html": "<article class=\"ds-task-card\"><div class=\"ds-task-head\"><div class=\"ds-thumb\"></div><div><div class=\"ds-title\">Monstera Deliciosa</div><div class=\"ds-meta\">Shaded Veranda &bull; Bright Indirect</div><span class=\"ds-pot-chip\">Water &bull; Terracotta 6 in</span></div></div></article>",
+      "css": ".ds-task-card { background: #FFFFFF; color: #1B1C19; border-radius: 24px; padding: 16px; box-shadow: 0 6px 20px -4px rgba(27,28,25,0.06), 0 2px 6px -1px rgba(27,28,25,0.04); font-family: 'Plus Jakarta Sans', sans-serif; max-width: 340px; } .ds-task-head { display: flex; gap: 12px; align-items: flex-start; } .ds-thumb { width: 64px; height: 64px; border-radius: 16px; background: #EBF3EB; border: 1px solid #E3E3DE; flex-shrink: 0; } .ds-title { font: 700 16px/22px 'Plus Jakarta Sans', sans-serif; letter-spacing: -0.1px; } .ds-meta { font: 500 12px/16px 'Plus Jakarta Sans', sans-serif; color: #58605A; margin-top: 4px; } .ds-pot-chip { display: inline-block; margin-top: 8px; padding: 4px 12px; border-radius: 9999px; background: #FFEDE8; color: #793019; font: 600 12px/16px 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Botanical Input Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "16px rounded text input with subtle paper outline and forest-green focus ring.",
+      "html": "<input class=\"ds-input\" type=\"text\" placeholder=\"Search by name, species, space, or soil mix...\" />",
+      "css": ".ds-input { width: 100%; max-width: 320px; padding: 12px 16px; border-radius: 16px; border: 1px solid #E3E3DE; background: #FFFFFF; color: #1B1C19; font: 500 14px/20px 'Plus Jakarta Sans', sans-serif; transition: border-color 120ms cubic-bezier(0.2,0,0,1); } .ds-input::placeholder { color: #58605A; } .ds-input:hover { border-color: #C0C9C1; } .ds-input:focus-visible { outline: none; border-color: #2D5A43; box-shadow: 0 0 0 1px #2D5A43; }"
+    },
+    {
+      "name": "Floating Bottom Nav Bar",
+      "kind": "nav",
+      "refersTo": "nav-floating-bar",
+      "description": "Floating 24px white navigation dock with sage-tinted active tab indicator.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-item ds-nav-active\" href=\"#\">Today</a><a class=\"ds-nav-item\" href=\"#\">My Plants</a><a class=\"ds-nav-item\" href=\"#\">Propagate</a><a class=\"ds-nav-item\" href=\"#\">Recipes</a></nav>",
+      "css": ".ds-nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 8px; border-radius: 24px; background: #FFFFFF; border: 1px solid #E3E3DE; box-shadow: 0 8px 24px -4px rgba(27,28,25,0.10); max-width: 360px; font-family: 'Plus Jakarta Sans', sans-serif; } .ds-nav-item { display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 20px; text-decoration: none; color: #58605A; font: 600 12px/16px 'Plus Jakarta Sans', sans-serif; } .ds-nav-item:hover { background: #F2F1EC; } .ds-nav-item:focus-visible { outline: 2px solid #1B1C19; outline-offset: -2px; } .ds-nav-active { background: #EBF3EB; color: #2D5A43; }"
+    },
+    {
+      "name": "Daylight Progress Arc",
+      "kind": "custom",
+      "description": "Floating sunrise-to-sunset solar progress arc rendered directly on the canvas.",
+      "html": "<div class=\"ds-daylight\"><span>6:15</span><svg class=\"ds-arc\" viewBox=\"0 0 56 24\" aria-hidden=\"true\"><line x1=\"1\" y1=\"20\" x2=\"55\" y2=\"20\" stroke=\"#E3E3DE\" stroke-width=\"1\"/><path d=\"M3 20 Q28 -2 53 20\" fill=\"none\" stroke=\"#E3E3DE\" stroke-width=\"1.75\" stroke-dasharray=\"2.5 2.5\"/><path d=\"M3 20 Q16 8 28 9\" fill=\"none\" stroke=\"#E09624\" stroke-width=\"2\" stroke-linecap=\"round\"/><circle cx=\"28\" cy=\"9\" r=\"6\" fill=\"rgba(224,150,36,0.25)\"/><circle cx=\"28\" cy=\"9\" r=\"3.8\" fill=\"#E09624\"/></svg><span>5:48</span></div>",
+      "css": ".ds-daylight { display: inline-flex; align-items: center; gap: 4px; color: #58605A; font: 500 12px/16px 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums; } .ds-arc { width: 56px; height: 24px; }"
+    },
+    {
+      "name": "Soil Mix Ratio Bar",
+      "kind": "custom",
+      "description": "100%-validated proportional stacked ratio bar for potting soil recipes.",
+      "html": "<div class=\"ds-ratio-bar\" role=\"img\" aria-label=\"40% Coco Peat, 25% Vermicompost, 20% Charcoal, 15% Coarse Sand\"><span class=\"ds-seg-1\"></span><span class=\"ds-seg-2\"></span><span class=\"ds-seg-3\"></span><span class=\"ds-seg-4\"></span></div>",
+      "css": ".ds-ratio-bar { display: flex; gap: 2px; height: 12px; width: 100%; max-width: 320px; border-radius: 9999px; overflow: hidden; background: #F2F1EC; } .ds-seg-1 { flex: 40; background: #C86D51; } .ds-seg-2 { flex: 25; background: #2D5A43; } .ds-seg-3 { flex: 20; background: #1B1C19; } .ds-seg-4 { flex: 15; background: #E09624; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Sunlit Conservatory Notebook",
+    "overview": "Leafwise Botanical pairs the warmth of a sunlit conservatory notebook in daylight with the calm hush of a midnight-moss greenhouse after dusk. Built for one-handed houseplant care on indoor sills and shaded verandas, every screen favors physical legibility and tactile feedback over sterile white clinical dashboards or frosted glass overlays.\n\nLight Botanical and Dark Botanical are first-class siblings resolved through `LeafiaPalette` (`ThemeExtension<LeafiaPalette>` via `context.leafia` in `lib/app/theme.dart`). In daylight, crisp pure white cards float softly over warm cream paper; at night, stepped deep-moss surfaces separate cleanly through subtle tonal borders rather than murky drop shadows. Color is semantic and restrained—each botanical hue signals a specific plant-care domain so a keeper can scan a watering queue in seconds.",
+    "keyCharacteristics": [
+      "Warm cream paper ground (`#F7F6F1`) in Light Botanical and deep midnight-moss canvas (`#141816`) in Dark Botanical—never harsh `#000000` black or clinical pure-gray chrome.",
+      "Tactile 3px physical button lips (`TactileButton`, `HoldToActButton`) that depress flat on touch with light haptics and spring back on release.",
+      "Strict domain color coding: Forest Green for brand/feeding/thriving, Terracotta Clay for pots/soil/rotation/thirsty alerts, and Sky Water-Blue reserved exclusively for watering and progress rings.",
+      "Friendly geometric `Plus Jakarta Sans` typography with mandatory tabular figures (`FontFeature.tabularFigures()`) on every date, temperature, Lux reading, task counter, and pot measurement.",
+      "Adaptive native ergonomics: `≥48×48dp` touch targets, `NavigationRail` at `≥600dp`, full keyboard/Switch focus rings, and instant reduced-motion fallbacks."
+    ],
+    "rules": [
+      {
+        "name": "The Water-Blue Discipline Rule",
+        "body": "Sky Water-Blue and Water Tint are reserved exclusively for watering, misting, water propagation refreshes, and daily progress rings. Never use blue for generic brand buttons, navigation active states, or informational cards; a keeper glancing at the queue must immediately recognize blue as \"grab the watering can.\"",
+        "section": "colors"
+      },
+      {
+        "name": "The Tonal Dark Layering Rule",
+        "body": "In Dark Botanical mode, never invert light colors or rely on dark drop shadows to lift cards. Resolve every surface through `context.leafia` so stepped moss surfaces (`#141816` → `#1C221F` → `#252D29`) carry `1px` `outlineSubtle` (`#313B35`) borders and zero card drop shadows.",
+        "section": "colors"
+      },
+      {
+        "name": "The No-Glassmorphism Rule",
+        "body": "Never use frosted `BackdropFilter` blur, translucent glass panels, or neon glows as decorative chrome. Surfaces remain solid warm paper or deep moss so outdoor veranda sunlight and dark-room readability never wash out.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Tactile Lip Rule",
+        "body": "Primary colored actions carry a solid `3px` darker bottom edge (`lipColor`) that translates `3px` downward on pointer-down (`120ms`, `cubic-bezier(0.2, 0, 0, 1)`) with `HapticFeedback.lightImpact()` and rebounds flat-to-lifted on release.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "Do resolve all colors, card borders, and shadows through `context.leafia` (`LeafiaPalette.of(context)`) so Light Botanical and Dark Botanical stay synchronized across every screen and modal.",
+      "Do import `package:material_ui/material_ui.dart` (not deprecated `package:flutter/material.dart`) and apply `LeafiaTypography.tabular(...)` to all counts, dates, temperatures, Lux readings, percentages, and pot sizes.",
+      "Do enforce `≥48×48dp` touch targets, `FocusableActionDetector` / `InkWell` focusability, and `MediaQuery.disableAnimationsOf(context)` zero-duration fallbacks on every interactive control and animation.",
+      "Do use `PlantPhotoBox` with DPR-scaled `cacheWidth` for every plant, cutting, or growth-journal thumbnail.",
+      "Do pair every care action (`Water`, `Log Zone`, `Still Damp`, `Snooze`, ad-hoc care) with a clear confirmation snackbar and one-tap `Undo`."
+    ],
+    "donts": [
+      "Don't hardcode raw hex `Color(0x...)` values or light-only `LeafiaColors.*` inside feature widgets (except intentional dark/white photo scrims and fixed soil-mix pigment swatches).",
+      "Don't bake fixed colors into `LeafiaTypography` constants—let text inherit theme foregrounds or explicitly tint with `context.leafia`.",
+      "Don't use Sky Water-Blue for non-watering actions, navigation highlights, or generic promotional badges.",
+      "Don't wrap interactive cards or primary buttons in raw `GestureDetector` without keyboard focus, ripple feedback, and `Semantics`.",
+      "Don't put decorative frosted glassmorphism, harsh black outlines, or nested cards inside Leafia surfaces."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "97c96f512b42fe747c659931a4f89064011316fcc9e9cbdba67f6f3040da217a"
+  }
+}
