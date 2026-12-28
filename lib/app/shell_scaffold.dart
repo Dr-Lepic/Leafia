@@ -57,27 +57,15 @@ class LeafiaShellScaffold extends StatelessWidget {
     final currentIndex = navigationShell.currentIndex;
     final isWide = MediaQuery.sizeOf(context).width >= 600;
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final palette = context.leafia;
 
-    final scaffoldBg = isDark
-        ? LeafiaDarkColors.canvas
-        : LeafiaColors.creamCanvas;
-    final navSurface = isDark
-        ? LeafiaDarkColors.surfaceCard
-        : LeafiaColors.surfaceCard;
-    final activeIndicator = isDark
-        ? LeafiaDarkColors.sageTint
-        : LeafiaColors.sageTint;
-    final activeForeground = isDark
-        ? LeafiaDarkColors.forestGreen
-        : LeafiaColors.forestGreen;
-    final inactiveForeground = isDark
-        ? LeafiaDarkColors.textMuted
-        : LeafiaColors.textMuted;
-    final outlineColor = isDark
-        ? LeafiaDarkColors.outlineSubtle
-        : LeafiaColors.outlineSubtle;
-    final navShadow = isDark ? LeafiaShadows.navBarDark : LeafiaShadows.navBar;
+    final scaffoldBg = palette.canvas;
+    final navSurface = palette.surfaceCard;
+    final activeIndicator = palette.sageTint;
+    final activeForeground = palette.forestGreen;
+    final inactiveForeground = palette.textMuted;
+    final outlineColor = palette.outlineSubtle;
+    final navShadow = palette.navBarShadow;
 
     if (isWide) {
       return Scaffold(

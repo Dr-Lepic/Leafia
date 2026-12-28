@@ -9,13 +9,13 @@ class TactileButton extends StatefulWidget {
     required this.label,
     required this.onPressed,
     this.icon,
-    this.backgroundColor = LeafiaColors.forestGreen,
-    this.foregroundColor = LeafiaColors.onForestGreen,
+    this.backgroundColor,
+    this.foregroundColor,
     this.lipColor,
     this.borderColor,
     this.compact = false,
     this.expand = false,
-  });
+  }) : _isSubtle = false;
 
   /// Secondary subtle pill button (used for `Still Damp` and `Snooze`).
   const TactileButton.subtle({
@@ -25,20 +25,22 @@ class TactileButton extends StatefulWidget {
     this.icon,
     this.compact = false,
     this.expand = false,
-  }) : backgroundColor = LeafiaColors.surfaceSubtle,
-       foregroundColor = LeafiaColors.onSurfaceSubtle,
+  }) : _isSubtle = true,
+       backgroundColor = null,
+       foregroundColor = null,
        lipColor = null,
-       borderColor = LeafiaColors.outlineSubtle;
+       borderColor = null;
 
   final String label;
   final VoidCallback? onPressed;
   final IconData? icon;
-  final Color backgroundColor;
-  final Color foregroundColor;
+  final Color? backgroundColor;
+  final Color? foregroundColor;
   final Color? lipColor;
   final Color? borderColor;
   final bool compact;
   final bool expand;
+  final bool _isSubtle;
 
   @override
   State<TactileButton> createState() => _TactileButtonState();
@@ -47,6 +49,7 @@ class TactileButton extends StatefulWidget {
 class _TactileButtonState extends State<TactileButton> {
   static const double _lipHeight = 3.0;
   bool _isPressed = false;
+  bool _isFocused = false;
 
   bool get _enabled => widget.onPressed != null;
 
@@ -68,8 +71,24 @@ class _TactileButtonState extends State<TactileButton> {
     }
   }
 
+  void _activateFromKeyboard() {
+    if (!_enabled) return;
+    HapticFeedback.lightImpact();
+    widget.onPressed?.call();
+  }
+
   @override
   Widget build(BuildContext context) {
+    final palette = context.leafia;
+    final resolvedBg = widget._isSubtle
+        ? palette.surfaceSubtle
+        : (widget.backgroundColor ?? palette.forestGreen);
+    final resolvedFg = widget._isSubtle
+        ? palette.onSurfaceSubtle
+        : (widget.foregroundColor ?? palette.onForestGreen);
+    final resolvedBorder = widget._isSubtle
+        ? palette.outlineSubtle
+        : widget.borderColor;
     final hasLip = widget.lipColor != null;
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
     final verticalPadding = widget.compact
@@ -80,7 +99,7 @@ class _TactileButtonState extends State<TactileButton> {
         : LeafiaSpacing.gutterLg;
     final textStyle =
         (widget.compact ? LeafiaTypography.labelSm : LeafiaTypography.labelLg)
-            .copyWith(color: widget.foregroundColor);
+            .copyWith(color: resolvedFg);
 
     final content = AnimatedContainer(
       duration: disableAnimations
@@ -101,13 +120,13 @@ class _TactileButtonState extends State<TactileButton> {
         minHeight: widget.compact ? 36 : 48,
       ),
       decoration: BoxDecoration(
-        color: _enabled
-            ? widget.backgroundColor
-            : widget.backgroundColor.withValues(alpha: 0.55),
+        color: _enabled ? resolvedBg : resolvedBg.withValues(alpha: 0.55),
         borderRadius: LeafiaRadii.borderFull,
-        border: widget.borderColor != null
-            ? Border.all(color: widget.borderColor!)
-            : null,
+        border: _isFocused
+            ? Border.all(color: palette.onCanvas, width: 2)
+            : (resolvedBorder != null
+                  ? Border.all(color: resolvedBorder)
+                  : null),
         boxShadow: hasLip && !_isPressed && _enabled
             ? [
                 BoxShadow(
@@ -127,7 +146,7 @@ class _TactileButtonState extends State<TactileButton> {
             Icon(
               widget.icon,
               size: widget.compact ? 16 : 18,
-              color: widget.foregroundColor,
+              color: resolvedFg,
             ),
             const SizedBox(width: LeafiaSpacing.gutterSm),
           ],
@@ -154,18 +173,39 @@ class _TactileButtonState extends State<TactileButton> {
       button: true,
       enabled: _enabled,
       label: widget.label,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapDown: _handleTapDown,
-        onTapUp: _handleTapUp,
-        onTapCancel: _handleTapCancel,
-        onTap: widget.onPressed,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-          child: Center(
-            widthFactor: widget.expand ? null : 1.0,
-            heightFactor: 1.0,
-            child: paddedContent,
+      onTap: _enabled ? widget.onPressed : null,
+      child: FocusableActionDetector(
+        enabled: _enabled,
+        shortcuts: const <ShortcutActivator, Intent>{
+          SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
+          SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),
+        },
+        actions: <Type, Action<Intent>>{
+          ActivateIntent: CallbackAction<ActivateIntent>(
+            onInvoke: (_) {
+              _activateFromKeyboard();
+              return null;
+            },
+          ),
+        },
+        onShowFocusHighlight: (focused) {
+          if (_isFocused != focused) {
+            setState(() => _isFocused = focused);
+          }
+        },
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: _handleTapDown,
+          onTapUp: _handleTapUp,
+          onTapCancel: _handleTapCancel,
+          onTap: widget.onPressed,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            child: Center(
+              widthFactor: widget.expand ? null : 1.0,
+              heightFactor: 1.0,
+              child: paddedContent,
+            ),
           ),
         ),
       ),

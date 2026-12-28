@@ -189,7 +189,7 @@ class _HoldToActButtonState extends State<HoldToActButton>
                 borderRadius: LeafiaRadii.borderFull,
                 border: _isFocused
                     ? Border.all(
-                        color: LeafiaColors.onCreamCanvas,
+                        color: context.leafia.onCanvas,
                         width: 2,
                       )
                     : null,
