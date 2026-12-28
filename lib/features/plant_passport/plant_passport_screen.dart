@@ -15,6 +15,7 @@ import 'package:leafia/features/plant_passport/widgets/care_cycle_editor_sheet.d
 import 'package:leafia/features/plant_passport/widgets/care_cycles_card.dart';
 import 'package:leafia/features/plant_passport/widgets/growth_journal_strip.dart';
 import 'package:leafia/features/plant_passport/widgets/growth_timeline_slider_sheet.dart';
+import 'package:leafia/features/plant_passport/widgets/health_diagnostics_card.dart';
 import 'package:leafia/features/plant_passport/widgets/plant_photo_box.dart';
 import 'package:leafia/features/plant_passport/widgets/potted_specs_strip.dart';
 import 'package:leafia/features/plants/widgets/add_edit_plant_sheet.dart';
@@ -508,6 +509,16 @@ class _PlantPassportScreenState extends ConsumerState<PlantPassportScreen> {
                                 _handleResolveAdaptive(accept: true),
                             onDeclineAdaptive: () =>
                                 _handleResolveAdaptive(accept: false),
+                          ),
+
+                          const SizedBox(height: LeafiaSpacing.section),
+
+                          // Health & Diagnostics Card
+                          HealthDiagnosticsCard(
+                            key: const ValueKey(
+                              'passport-health-diagnostics-card',
+                            ),
+                            data: data,
                           ),
 
                           const SizedBox(height: LeafiaSpacing.section),
