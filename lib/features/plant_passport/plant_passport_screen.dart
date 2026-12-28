@@ -315,6 +315,13 @@ class _PlantPassportScreenState extends ConsumerState<PlantPassportScreen> {
                         color: palette.textMuted,
                       ),
                     ),
+                    const SizedBox(height: LeafiaSpacing.gutterMd),
+                    TactileButton.subtle(
+                      label: 'Back to My Plants',
+                      icon: Icons.arrow_back_rounded,
+                      compact: true,
+                      onPressed: _navigateBack,
+                    ),
                   ],
                 ),
               ),

@@ -734,8 +734,8 @@ class _FirstRunCareTipCard extends StatelessWidget {
           const SizedBox(width: LeafiaSpacing.gutterSm),
           Expanded(
             child: Text(
-              'Tip: Press & hold water actions to log, or tap Still Damp if soil is moist.',
-              maxLines: 2,
+              'Press & hold water buttons to log. Tap Still Damp to snooze 2 days — after 2 damp cycles, Leafia suggests a longer interval.',
+              maxLines: 3,
               overflow: TextOverflow.ellipsis,
               style: LeafiaTypography.bodySm.copyWith(
                 color: palette.onSageTint,

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:leafia/app/theme.dart';
 import 'package:leafia/core/services/light_meter_service.dart';
+import 'package:leafia/core/widgets/leafia_circle_icon_button.dart';
 import 'package:leafia/core/widgets/tactile_button.dart';
 import 'package:leafia/data/db/app_database.dart';
 import 'package:leafia/data/db/daos/plants_dao.dart';
@@ -247,53 +248,29 @@ class _LightMeterScreenState extends ConsumerState<LightMeterScreen> {
     return Scaffold(
       backgroundColor: context.leafia.canvas,
       body: SafeArea(
-        child: CustomScrollView(
-          slivers: [
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(
-                LeafiaSpacing.pageMargin,
-                LeafiaSpacing.gutterMd,
-                LeafiaSpacing.pageMargin,
-                LeafiaSpacing.gutterMd,
-              ),
-              sliver: SliverToBoxAdapter(
-                child: Row(
-                  children: [
-                    Semantics(
-                      button: true,
-                      label: 'Back',
-                      child: Material(
-                        color: Colors.transparent,
-                        child: InkWell(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: LeafiaSpacing.maxContentWidth,
+            ),
+            child: CustomScrollView(
+              slivers: [
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(
+                    LeafiaSpacing.pageMargin,
+                    LeafiaSpacing.gutterMd,
+                    LeafiaSpacing.pageMargin,
+                    LeafiaSpacing.gutterMd,
+                  ),
+                  sliver: SliverToBoxAdapter(
+                    child: Row(
+                      children: [
+                        LeafiaCircleIconButton(
                           key: const ValueKey('light-meter-back-button'),
-                          customBorder: const CircleBorder(),
+                          icon: Icons.arrow_back_rounded,
+                          label: 'Back',
                           onTap: _handleBack,
-                          child: SizedBox(
-                            width: 48,
-                            height: 48,
-                            child: Center(
-                              child: Container(
-                                width: 40,
-                                height: 40,
-                                decoration: BoxDecoration(
-                                  color: context.leafia.surfaceCard,
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: context.leafia.outlineSubtle,
-                                  ),
-                                  boxShadow: context.leafia.pillShadow,
-                                ),
-                                child: Icon(
-                                  Icons.arrow_back_rounded,
-                                  size: 20,
-                                  color: context.leafia.forestGreen,
-                                ),
-                              ),
-                            ),
-                          ),
                         ),
-                      ),
-                    ),
                     const SizedBox(width: LeafiaSpacing.gutterSm),
                     const Expanded(
                       child: Text(
@@ -434,6 +411,10 @@ class _LightMeterScreenState extends ConsumerState<LightMeterScreen> {
                     const SizedBox(height: LeafiaSpacing.gutterLg),
                   ],
 
+                  // Compact Lux Bands Reference
+                  _LuxBandsGuideCard(activeLevel: bandInfo.level),
+                  const SizedBox(height: LeafiaSpacing.gutterLg),
+
                   // Best Plants for This Spot Header
                   Row(
                     children: [
@@ -564,6 +545,116 @@ class _LightMeterScreenState extends ConsumerState<LightMeterScreen> {
             ),
           ],
         ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LuxBandsGuideCard extends StatelessWidget {
+  const _LuxBandsGuideCard({required this.activeLevel});
+
+  final LightLevel activeLevel;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.leafia;
+    return Container(
+      key: const ValueKey('light-meter-lux-guide'),
+      padding: const EdgeInsets.all(LeafiaSpacing.gutterLg),
+      decoration: BoxDecoration(
+        color: palette.surfaceCard,
+        borderRadius: LeafiaRadii.borderXl,
+        border: Border.all(color: palette.outlineSubtle),
+        boxShadow: palette.subtleShadow,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.light_mode_outlined,
+                size: 18,
+                color: palette.sunAmber,
+              ),
+              const SizedBox(width: LeafiaSpacing.gutterSm),
+              Text(
+                'Lux Band Guide',
+                style: LeafiaTypography.titleMd.copyWith(
+                  color: palette.onSurfaceCard,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: LeafiaSpacing.gutterSm),
+          for (final level in LightLevel.values) ...[
+            Builder(
+              builder: (context) {
+                final info = LightMeterService.bandInfoFor(level);
+                final isCurrent = level == activeLevel;
+                return Container(
+                  margin: const EdgeInsets.only(bottom: LeafiaSpacing.gutterXs),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: LeafiaSpacing.gutterMd,
+                    vertical: LeafiaSpacing.gutterSm,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isCurrent ? palette.sageTint : Colors.transparent,
+                    borderRadius: LeafiaRadii.borderMd,
+                    border: isCurrent
+                        ? Border.all(color: palette.sageBorder)
+                        : null,
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${level.displayName} · ${info.rangeLabel}',
+                              style: LeafiaTypography.tabular(
+                                LeafiaTypography.labelSm,
+                              ).copyWith(
+                                color: isCurrent
+                                    ? palette.onSageTint
+                                    : palette.onSurfaceCard,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              info.windowGuidance,
+                              style: LeafiaTypography.bodySm.copyWith(
+                                color: isCurrent
+                                    ? palette.onSageTint
+                                    : palette.textMuted,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (isCurrent)
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(
+                            start: LeafiaSpacing.gutterSm,
+                            top: 2,
+                          ),
+                          child: Icon(
+                            Icons.check_circle_rounded,
+                            size: 16,
+                            color: palette.forestGreen,
+                          ),
+                        ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ],
+        ],
       ),
     );
   }

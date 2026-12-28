@@ -285,8 +285,18 @@ class CareTaskCard extends StatelessWidget {
     };
 
     final secondaryButton = taskType == CareTaskType.water
-        ? TactileButton.subtle(label: 'Still Damp', onPressed: onStillDamp)
-        : TactileButton.subtle(label: 'Snooze', onPressed: onSnooze);
+        ? Tooltip(
+            message:
+                'Snooze watering 2 days; suggests a longer interval after 2 damp cycles',
+            child: TactileButton.subtle(
+              label: 'Still Damp',
+              onPressed: onStillDamp,
+            ),
+          )
+        : Tooltip(
+            message: 'Snooze this task until tomorrow',
+            child: TactileButton.subtle(label: 'Snooze', onPressed: onSnooze),
+          );
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
