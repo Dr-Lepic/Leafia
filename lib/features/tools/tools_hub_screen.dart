@@ -115,6 +115,30 @@ class ToolsHubScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: LeafiaSpacing.gutterMd),
                   _ToolHubCard(
+                    key: const ValueKey('tool-card-doctor'),
+                    icon: Icons.healing_rounded,
+                    iconBg: LeafiaColors.terracottaTint,
+                    iconColor: LeafiaColors.terracottaDeep,
+                    badge: '26+ Ailments • AI + Offline',
+                    title: 'Sick Plant Doctor',
+                    subtitle:
+                        'Diagnose yellowing leaves, pests, or root rot via offline symptom triage or leaf photo AI, then start treatment.',
+                    onTap: () => context.push('/tools/doctor'),
+                  ),
+                  const SizedBox(height: LeafiaSpacing.gutterMd),
+                  _ToolHubCard(
+                    key: const ValueKey('tool-card-botanist'),
+                    icon: Icons.auto_awesome_rounded,
+                    iconBg: LeafiaColors.sageTint,
+                    iconColor: LeafiaColors.forestGreen,
+                    badge: 'Plant-Aware Q&A',
+                    title: 'AI Botanist Q&A',
+                    subtitle:
+                        'Ask tailored care questions using your plant\'s species, pot, soil mix, and light readings—with offline fallback tips.',
+                    onTap: () => context.push('/tools/botanist'),
+                  ),
+                  const SizedBox(height: LeafiaSpacing.gutterMd),
+                  _ToolHubCard(
                     key: const ValueKey('tool-card-light-meter'),
                     icon: Icons.wb_sunny_rounded,
                     iconBg: LeafiaColors.terracottaTint,

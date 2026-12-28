@@ -256,6 +256,19 @@ class _QuickActionSheetState extends ConsumerState<QuickActionSheet> {
             ),
             const SizedBox(height: LeafiaSpacing.gutterSm),
             _QuickSheetTile(
+              key: const ValueKey('quick-action-sick-plant-doctor'),
+              icon: Icons.healing_rounded,
+              iconBg: LeafiaColors.terracottaTint,
+              iconColor: LeafiaColors.terracottaDeep,
+              title: 'Sick Plant Doctor',
+              subtitle: 'Diagnose leaf issues, pests & start treatment',
+              onTap: () {
+                Navigator.of(context).pop();
+                context.push('/tools/doctor');
+              },
+            ),
+            const SizedBox(height: LeafiaSpacing.gutterSm),
+            _QuickSheetTile(
               icon: Icons.wb_sunny_rounded,
               iconBg: LeafiaColors.terracottaTint,
               iconColor: LeafiaColors.terracottaDeep,
@@ -299,6 +312,7 @@ class _QuickActionSheetState extends ConsumerState<QuickActionSheet> {
 
 class _QuickSheetTile extends StatelessWidget {
   const _QuickSheetTile({
+    super.key,
     required this.icon,
     required this.iconBg,
     required this.iconColor,
