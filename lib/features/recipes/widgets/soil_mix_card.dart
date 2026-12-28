@@ -28,10 +28,10 @@ class SoilMixCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(LeafiaSpacing.gutterLg),
       decoration: BoxDecoration(
-        color: LeafiaColors.surfaceCard,
+        color: context.leafia.surfaceCard,
         borderRadius: LeafiaRadii.borderXl,
-        border: Border.all(color: LeafiaColors.sageBorder),
-        boxShadow: LeafiaShadows.card,
+        border: Border.all(color: context.leafia.sageBorder),
+        boxShadow: context.leafia.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -56,14 +56,14 @@ class SoilMixCard extends StatelessWidget {
                         vertical: LeafiaSpacing.gutterXs,
                       ),
                       decoration: BoxDecoration(
-                        color: LeafiaColors.sageTint,
+                        color: context.leafia.sageTint,
                         borderRadius: LeafiaRadii.borderFull,
                       ),
                       child: Text(
                         _plantUsageLabel(item.plantCount),
                         style: LeafiaTypography.tabular(
                           LeafiaTypography.labelSm,
-                        ).copyWith(color: LeafiaColors.onSageTint),
+                        ).copyWith(color: context.leafia.onSageTint),
                       ),
                     ),
                     if (notes != null && notes.isNotEmpty) ...[
@@ -88,14 +88,14 @@ class SoilMixCard extends StatelessWidget {
                     key: ValueKey('edit-soil-mix-${mix.id}'),
                     customBorder: const CircleBorder(),
                     onTap: onEdit,
-                    child: const SizedBox(
+                    child: SizedBox(
                       width: 48,
                       height: 48,
                       child: Center(
                         child: Icon(
                           Icons.edit_outlined,
                           size: 20,
-                          color: LeafiaColors.forestGreen,
+                          color: context.leafia.forestGreen,
                         ),
                       ),
                     ),
@@ -176,7 +176,7 @@ class _LegendItem extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: LeafiaTypography.tabular(
               LeafiaTypography.bodySm,
-            ).copyWith(color: LeafiaColors.onSurfaceCard),
+            ).copyWith(color: context.leafia.onSurfaceCard),
           ),
         ),
       ],

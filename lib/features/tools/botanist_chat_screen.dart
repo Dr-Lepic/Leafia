@@ -308,7 +308,7 @@ class _BotanistChatScreenState extends ConsumerState<BotanistChatScreen> {
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
 
     return Scaffold(
-      backgroundColor: LeafiaColors.creamCanvas,
+      backgroundColor: context.leafia.canvas,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -340,17 +340,17 @@ class _BotanistChatScreenState extends ConsumerState<BotanistChatScreen> {
                               width: 40,
                               height: 40,
                               decoration: BoxDecoration(
-                                color: LeafiaColors.surfaceCard,
+                                color: context.leafia.surfaceCard,
                                 shape: BoxShape.circle,
                                 border: Border.all(
-                                  color: LeafiaColors.outlineSubtle,
+                                  color: context.leafia.outlineSubtle,
                                 ),
-                                boxShadow: LeafiaShadows.pill,
+                                boxShadow: context.leafia.pillShadow,
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.arrow_back_rounded,
                                 size: 20,
-                                color: LeafiaColors.forestGreen,
+                                color: context.leafia.forestGreen,
                               ),
                             ),
                           ),
@@ -525,13 +525,13 @@ class _BotanistAiStatusPill extends StatelessWidget {
                 ),
                 decoration: BoxDecoration(
                   color: hasApiKey
-                      ? LeafiaColors.sageTint
-                      : LeafiaColors.surfaceSubtle,
+                      ? context.leafia.sageTint
+                      : context.leafia.surfaceSubtle,
                   borderRadius: LeafiaRadii.borderFull,
                   border: Border.all(
                     color: hasApiKey
-                        ? LeafiaColors.sageBorder
-                        : LeafiaColors.outlineSubtle,
+                        ? context.leafia.sageBorder
+                        : context.leafia.outlineSubtle,
                   ),
                 ),
                 child: Row(
@@ -543,16 +543,16 @@ class _BotanistAiStatusPill extends StatelessWidget {
                           : Icons.menu_book_outlined,
                       size: 15,
                       color: hasApiKey
-                          ? LeafiaColors.forestGreen
-                          : LeafiaColors.textMuted,
+                          ? context.leafia.forestGreen
+                          : context.leafia.textMuted,
                     ),
                     const SizedBox(width: 6),
                     Text(
                       hasApiKey ? 'AI Ready' : 'Offline Tips',
                       style: LeafiaTypography.labelSm.copyWith(
                         color: hasApiKey
-                            ? LeafiaColors.onSageTint
-                            : LeafiaColors.onSurfaceSubtle,
+                            ? context.leafia.onSageTint
+                            : context.leafia.onSurfaceSubtle,
                       ),
                     ),
                   ],
@@ -605,15 +605,15 @@ class _PlantContextChip extends StatelessWidget {
             ),
             decoration: BoxDecoration(
               color: selected
-                  ? LeafiaColors.forestGreen
-                  : LeafiaColors.surfaceCard,
+                  ? context.leafia.forestGreen
+                  : context.leafia.surfaceCard,
               borderRadius: LeafiaRadii.borderFull,
               border: Border.all(
                 color: selected
-                    ? LeafiaColors.forestGreen
-                    : LeafiaColors.outlineSubtle,
+                    ? context.leafia.forestGreen
+                    : context.leafia.outlineSubtle,
               ),
-              boxShadow: selected ? const [] : LeafiaShadows.pill,
+              boxShadow: selected ? const [] : context.leafia.pillShadow,
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -622,8 +622,8 @@ class _PlantContextChip extends StatelessWidget {
                   icon,
                   size: 15,
                   color: selected
-                      ? LeafiaColors.onForestGreen
-                      : LeafiaColors.forestGreen,
+                      ? context.leafia.onForestGreen
+                      : context.leafia.forestGreen,
                 ),
                 const SizedBox(width: 6),
                 Text(
@@ -632,8 +632,8 @@ class _PlantContextChip extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: LeafiaTypography.labelSm.copyWith(
                     color: selected
-                        ? LeafiaColors.onForestGreen
-                        : LeafiaColors.onSurfaceCard,
+                        ? context.leafia.onForestGreen
+                        : context.leafia.onSurfaceCard,
                   ),
                 ),
               ],
@@ -685,19 +685,19 @@ class _PlantContextSummaryStrip extends StatelessWidget {
         vertical: LeafiaSpacing.gutterSm,
       ),
       decoration: BoxDecoration(
-        color: LeafiaColors.sageTint,
+        color: context.leafia.sageTint,
         borderRadius: LeafiaRadii.borderMd,
-        border: Border.all(color: LeafiaColors.sageBorder),
+        border: Border.all(color: context.leafia.sageBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.badge_outlined,
                 size: 15,
-                color: LeafiaColors.forestGreen,
+                color: context.leafia.forestGreen,
               ),
               const SizedBox(width: 6),
               Expanded(
@@ -708,7 +708,7 @@ class _PlantContextSummaryStrip extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: LeafiaTypography.labelSm.copyWith(
-                    color: LeafiaColors.onSageTint,
+                    color: context.leafia.onSageTint,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -721,7 +721,7 @@ class _PlantContextSummaryStrip extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: LeafiaTypography.bodySm.copyWith(
-                    color: LeafiaColors.onSageTint,
+                    color: context.leafia.onSageTint,
                   ),
                 ),
               ],
@@ -739,11 +739,11 @@ class _PlantContextSummaryStrip extends StatelessWidget {
                   tabular: true,
                 ),
               if (contextData.hasDrainage == false)
-                const _ContextMetricBadge(
+                _ContextMetricBadge(
                   icon: Icons.warning_amber_rounded,
                   label: 'No drainage',
-                  backgroundColor: LeafiaColors.terracottaTint,
-                  foregroundColor: LeafiaColors.onTerracottaTint,
+                  backgroundColor: context.leafia.terracottaTint,
+                  foregroundColor: context.leafia.onTerracottaTint,
                 ),
               if (soilMix.isNotEmpty)
                 _ContextMetricBadge(icon: Icons.layers_outlined, label: soilMix),
@@ -757,8 +757,8 @@ class _PlantContextSummaryStrip extends StatelessWidget {
                 _ContextMetricBadge(
                   icon: Icons.water_drop_outlined,
                   label: '${contextData.stillDampCount} Still Damp',
-                  backgroundColor: LeafiaColors.waterTint,
-                  foregroundColor: LeafiaColors.onWaterTint,
+                  backgroundColor: context.leafia.waterTint,
+                  foregroundColor: context.leafia.onWaterTint,
                   tabular: true,
                 ),
               if (activeDiagnosesCount > 0)
@@ -767,8 +767,8 @@ class _PlantContextSummaryStrip extends StatelessWidget {
                   label: activeDiagnosesCount == 1
                       ? '1 active issue'
                       : '$activeDiagnosesCount active issues',
-                  backgroundColor: LeafiaColors.terracottaTint,
-                  foregroundColor: LeafiaColors.onTerracottaTint,
+                  backgroundColor: context.leafia.terracottaTint,
+                  foregroundColor: context.leafia.onTerracottaTint,
                   tabular: true,
                 ),
             ],
@@ -783,22 +783,25 @@ class _ContextMetricBadge extends StatelessWidget {
   const _ContextMetricBadge({
     required this.icon,
     required this.label,
-    this.backgroundColor = LeafiaColors.surfaceCard,
-    this.foregroundColor = LeafiaColors.onSageTint,
+    this.backgroundColor,
+    this.foregroundColor,
     this.tabular = false,
   });
 
   final IconData icon;
   final String label;
-  final Color backgroundColor;
-  final Color foregroundColor;
+  final Color? backgroundColor;
+  final Color? foregroundColor;
   final bool tabular;
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.leafia;
+    final bg = backgroundColor ?? palette.surfaceCard;
+    final fg = foregroundColor ?? palette.onSageTint;
     final baseStyle = LeafiaTypography.labelSm.copyWith(
       fontSize: 11,
-      color: foregroundColor,
+      color: fg,
     );
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -806,13 +809,13 @@ class _ContextMetricBadge extends StatelessWidget {
         vertical: 3,
       ),
       decoration: BoxDecoration(
-        color: backgroundColor,
+        color: bg,
         borderRadius: LeafiaRadii.borderFull,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 12, color: foregroundColor),
+          Icon(icon, size: 12, color: fg),
           const SizedBox(width: 4),
           Text(
             label,
@@ -855,10 +858,10 @@ class _EmptyChatWelcome extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(LeafiaSpacing.gutterLg),
             decoration: BoxDecoration(
-              color: LeafiaColors.surfaceCard,
+              color: context.leafia.surfaceCard,
               borderRadius: LeafiaRadii.borderXl,
-              border: Border.all(color: LeafiaColors.outlineSubtle),
-              boxShadow: LeafiaShadows.card,
+              border: Border.all(color: context.leafia.outlineSubtle),
+              boxShadow: context.leafia.cardShadow,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -869,13 +872,13 @@ class _EmptyChatWelcome extends StatelessWidget {
                       width: 44,
                       height: 44,
                       decoration: BoxDecoration(
-                        color: LeafiaColors.sageTint,
+                        color: context.leafia.sageTint,
                         shape: BoxShape.circle,
-                        border: Border.all(color: LeafiaColors.sageBorder),
+                        border: Border.all(color: context.leafia.sageBorder),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.spa_rounded,
-                        color: LeafiaColors.forestGreen,
+                        color: context.leafia.forestGreen,
                         size: 22,
                       ),
                     ),
@@ -944,7 +947,7 @@ class _StarterQuestionChip extends StatelessWidget {
       button: true,
       label: label,
       child: Material(
-        color: LeafiaColors.surfaceCard,
+        color: context.leafia.surfaceCard,
         borderRadius: LeafiaRadii.borderFull,
         child: InkWell(
           borderRadius: LeafiaRadii.borderFull,
@@ -957,23 +960,23 @@ class _StarterQuestionChip extends StatelessWidget {
             ),
             decoration: BoxDecoration(
               borderRadius: LeafiaRadii.borderFull,
-              border: Border.all(color: LeafiaColors.outlineSubtle),
-              boxShadow: LeafiaShadows.pill,
+              border: Border.all(color: context.leafia.outlineSubtle),
+              boxShadow: context.leafia.pillShadow,
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
+                Icon(
                   Icons.chat_bubble_outline_rounded,
                   size: 15,
-                  color: LeafiaColors.forestGreen,
+                  color: context.leafia.forestGreen,
                 ),
                 const SizedBox(width: LeafiaSpacing.gutterSm),
                 Flexible(
                   child: Text(
                     label,
                     style: LeafiaTypography.labelSm.copyWith(
-                      color: LeafiaColors.onSurfaceCard,
+                      color: context.leafia.onSurfaceCard,
                     ),
                   ),
                 ),
@@ -1008,8 +1011,8 @@ class _ChatMessageBubble extends StatelessWidget {
               LeafiaSpacing.gutterLg,
               LeafiaSpacing.gutterSm,
             ),
-            decoration: const BoxDecoration(
-              color: LeafiaColors.forestGreen,
+            decoration: BoxDecoration(
+              color: context.leafia.forestGreen,
               borderRadius: BorderRadius.only(
                 topLeft: Radius.circular(LeafiaRadii.lg),
                 topRight: Radius.circular(LeafiaRadii.lg),
@@ -1023,7 +1026,7 @@ class _ChatMessageBubble extends StatelessWidget {
                 Text(
                   message.content,
                   style: LeafiaTypography.bodyMd.copyWith(
-                    color: LeafiaColors.onForestGreen,
+                    color: context.leafia.onForestGreen,
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -1032,7 +1035,7 @@ class _ChatMessageBubble extends StatelessWidget {
                   style: LeafiaTypography.tabular(
                     LeafiaTypography.bodySm.copyWith(
                       fontSize: 11,
-                      color: LeafiaColors.onForestGreen.withValues(alpha: 0.78),
+                      color: context.leafia.onForestGreen.withValues(alpha: 0.78),
                     ),
                   ),
                 ),
@@ -1062,15 +1065,15 @@ class _ChatMessageBubble extends StatelessWidget {
             LeafiaSpacing.gutterSm,
           ),
           decoration: BoxDecoration(
-            color: LeafiaColors.surfaceCard,
+            color: context.leafia.surfaceCard,
             borderRadius: const BorderRadius.only(
               topLeft: Radius.circular(LeafiaRadii.lg),
               topRight: Radius.circular(LeafiaRadii.lg),
               bottomLeft: Radius.circular(LeafiaRadii.sm),
               bottomRight: Radius.circular(LeafiaRadii.lg),
             ),
-            border: Border.all(color: LeafiaColors.outlineSubtle),
-            boxShadow: LeafiaShadows.card,
+            border: Border.all(color: context.leafia.outlineSubtle),
+            boxShadow: context.leafia.cardShadow,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1080,14 +1083,14 @@ class _ChatMessageBubble extends StatelessWidget {
                   Container(
                     width: 24,
                     height: 24,
-                    decoration: const BoxDecoration(
-                      color: LeafiaColors.sageTint,
+                    decoration: BoxDecoration(
+                      color: context.leafia.sageTint,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.spa_rounded,
                       size: 14,
-                      color: LeafiaColors.forestGreen,
+                      color: context.leafia.forestGreen,
                     ),
                   ),
                   const SizedBox(width: LeafiaSpacing.gutterSm),
@@ -1101,8 +1104,8 @@ class _ChatMessageBubble extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         color: isOffline
-                            ? LeafiaColors.terracottaTint
-                            : LeafiaColors.sageTint,
+                            ? context.leafia.terracottaTint
+                            : context.leafia.sageTint,
                         borderRadius: LeafiaRadii.borderFull,
                       ),
                       child: Row(
@@ -1114,8 +1117,8 @@ class _ChatMessageBubble extends StatelessWidget {
                                 : Icons.auto_awesome_rounded,
                             size: 11,
                             color: isOffline
-                                ? LeafiaColors.onTerracottaTint
-                                : LeafiaColors.onSageTint,
+                                ? context.leafia.onTerracottaTint
+                                : context.leafia.onSageTint,
                           ),
                           const SizedBox(width: 4),
                           Flexible(
@@ -1126,8 +1129,8 @@ class _ChatMessageBubble extends StatelessWidget {
                               style: LeafiaTypography.labelSm.copyWith(
                                 fontSize: 11,
                                 color: isOffline
-                                    ? LeafiaColors.onTerracottaTint
-                                    : LeafiaColors.onSageTint,
+                                    ? context.leafia.onTerracottaTint
+                                    : context.leafia.onSageTint,
                               ),
                             ),
                           ),
@@ -1170,34 +1173,34 @@ class _TypingIndicatorBubble extends StatelessWidget {
           vertical: LeafiaSpacing.gutterMd,
         ),
         decoration: BoxDecoration(
-          color: LeafiaColors.surfaceCard,
+          color: context.leafia.surfaceCard,
           borderRadius: LeafiaRadii.borderLg,
-          border: Border.all(color: LeafiaColors.outlineSubtle),
-          boxShadow: LeafiaShadows.card,
+          border: Border.all(color: context.leafia.outlineSubtle),
+          boxShadow: context.leafia.cardShadow,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (disableAnimations)
-              const Icon(
+              Icon(
                 Icons.spa_rounded,
                 size: 16,
-                color: LeafiaColors.forestGreen,
+                color: context.leafia.forestGreen,
               )
             else
-              const SizedBox(
+              SizedBox(
                 width: 16,
                 height: 16,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  color: LeafiaColors.forestGreen,
+                  color: context.leafia.forestGreen,
                 ),
               ),
             const SizedBox(width: LeafiaSpacing.gutterSm),
             Text(
               'Dr. Flora is checking notes...',
               style: LeafiaTypography.bodySm.copyWith(
-                color: LeafiaColors.onSurfaceSubtle,
+                color: context.leafia.onSurfaceSubtle,
               ),
             ),
           ],
@@ -1236,10 +1239,10 @@ class _BotanistComposerBar extends StatelessWidget {
         : 'Ask Dr. Flora about plant care...';
 
     return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: LeafiaColors.surfaceCard,
-        border: Border(top: BorderSide(color: LeafiaColors.outlineSubtle)),
-        boxShadow: LeafiaShadows.pill,
+      decoration: BoxDecoration(
+        color: context.leafia.surfaceCard,
+        border: Border(top: BorderSide(color: context.leafia.outlineSubtle)),
+        boxShadow: context.leafia.pillShadow,
       ),
       child: SafeArea(
         top: false,
@@ -1258,7 +1261,7 @@ class _BotanistComposerBar extends StatelessWidget {
                   button: true,
                   label: 'Reset chat',
                   child: Material(
-                    color: LeafiaColors.surfaceSubtle,
+                    color: context.leafia.surfaceSubtle,
                     shape: const CircleBorder(),
                     child: InkWell(
                       key: const ValueKey('botanist-clear-button'),
@@ -1269,12 +1272,12 @@ class _BotanistComposerBar extends StatelessWidget {
                         height: 48,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          border: Border.all(color: LeafiaColors.outlineSubtle),
+                          border: Border.all(color: context.leafia.outlineSubtle),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.refresh_rounded,
                           size: 20,
-                          color: LeafiaColors.onSurfaceSubtle,
+                          color: context.leafia.onSurfaceSubtle,
                         ),
                       ),
                     ),
@@ -1295,27 +1298,27 @@ class _BotanistComposerBar extends StatelessWidget {
                   decoration: InputDecoration(
                     hintText: hintText,
                     filled: true,
-                    fillColor: LeafiaColors.surfaceSubtle,
+                    fillColor: context.leafia.surfaceSubtle,
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: LeafiaSpacing.gutterLg,
                       vertical: LeafiaSpacing.gutterMd,
                     ),
                     border: OutlineInputBorder(
                       borderRadius: LeafiaRadii.borderXl,
-                      borderSide: const BorderSide(
-                        color: LeafiaColors.outlineSubtle,
+                      borderSide: BorderSide(
+                        color: context.leafia.outlineSubtle,
                       ),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: LeafiaRadii.borderXl,
-                      borderSide: const BorderSide(
-                        color: LeafiaColors.outlineSubtle,
+                      borderSide: BorderSide(
+                        color: context.leafia.outlineSubtle,
                       ),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: LeafiaRadii.borderXl,
-                      borderSide: const BorderSide(
-                        color: LeafiaColors.forestGreen,
+                      borderSide: BorderSide(
+                        color: context.leafia.forestGreen,
                         width: 1.5,
                       ),
                     ),
@@ -1346,37 +1349,37 @@ class _BotanistComposerBar extends StatelessWidget {
                           height: 48,
                           decoration: BoxDecoration(
                             color: (canSend || isSending)
-                                ? LeafiaColors.forestGreen
-                                : LeafiaColors.surfaceSubtle,
+                                ? context.leafia.forestGreen
+                                : context.leafia.surfaceSubtle,
                             shape: BoxShape.circle,
                             border: Border.all(
                               color: (canSend || isSending)
-                                  ? LeafiaColors.forestGreen
-                                  : LeafiaColors.outlineSubtle,
+                                  ? context.leafia.forestGreen
+                                  : context.leafia.outlineSubtle,
                             ),
                           ),
                           child: Center(
                             child: isSending
                                 ? (disableAnimations
-                                      ? const Icon(
+                                      ? Icon(
                                           Icons.more_horiz_rounded,
                                           size: 20,
-                                          color: LeafiaColors.onForestGreen,
+                                          color: context.leafia.onForestGreen,
                                         )
-                                      : const SizedBox(
+                                      : SizedBox(
                                           width: 18,
                                           height: 18,
                                           child: CircularProgressIndicator(
                                             strokeWidth: 2,
-                                            color: LeafiaColors.onForestGreen,
+                                            color: context.leafia.onForestGreen,
                                           ),
                                         ))
                                 : Icon(
                                     Icons.send_rounded,
                                     size: 20,
                                     color: canSend
-                                        ? LeafiaColors.onForestGreen
-                                        : LeafiaColors.textMuted,
+                                        ? context.leafia.onForestGreen
+                                        : context.leafia.textMuted,
                                   ),
                           ),
                         ),

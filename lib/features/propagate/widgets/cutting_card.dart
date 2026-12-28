@@ -50,7 +50,7 @@ class CuttingCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final days = propagationElapsedDays(cutting.startedAt, now);
-    final mediumStyle = _mediumVisualStyle(cutting.medium);
+    final mediumStyle = _mediumVisualStyle(cutting.medium, context.leafia);
     final isWater = cutting.medium == PropagationMedium.water;
     final isPotted = cutting.stage == PropagationStage.potted;
     final isRooted = cutting.stage == PropagationStage.rooted;
@@ -74,10 +74,10 @@ class CuttingCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: LeafiaColors.surfaceCard,
+        color: context.leafia.surfaceCard,
         borderRadius: LeafiaRadii.borderXl,
-        border: Border.all(color: LeafiaColors.sageBorder),
-        boxShadow: LeafiaShadows.card,
+        border: Border.all(color: context.leafia.sageBorder),
+        boxShadow: context.leafia.cardShadow,
       ),
       child: Material(
         type: MaterialType.transparency,
@@ -125,8 +125,8 @@ class CuttingCard extends StatelessWidget {
                           _InfoPill(
                             icon: Icons.schedule_rounded,
                             label: 'Day $days',
-                            backgroundColor: LeafiaColors.surfaceSubtle,
-                            foregroundColor: LeafiaColors.onSurfaceSubtle,
+                            backgroundColor: context.leafia.surfaceSubtle,
+                            foregroundColor: context.leafia.onSurfaceSubtle,
                             tabular: true,
                           ),
                           _InfoPill(
@@ -139,9 +139,9 @@ class CuttingCard extends StatelessWidget {
                             _InfoPill(
                               icon: Icons.eco_rounded,
                               label: 'Ready to Pot',
-                              backgroundColor: LeafiaColors.successLeaf
+                              backgroundColor: context.leafia.successLeaf
                                   .withValues(alpha: 0.14),
-                              foregroundColor: LeafiaColors.successLeaf,
+                              foregroundColor: context.leafia.successLeaf,
                             ),
                         ],
                       ),
@@ -157,10 +157,10 @@ class CuttingCard extends StatelessWidget {
                     minHeight: 48,
                   ),
                   onPressed: onEdit,
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.edit_outlined,
                     size: 20,
-                    color: LeafiaColors.textMuted,
+                    color: context.leafia.textMuted,
                   ),
                 ),
               ],
@@ -185,18 +185,18 @@ class CuttingCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(LeafiaSpacing.gutterMd),
                 decoration: BoxDecoration(
-                  color: LeafiaColors.surfaceSubtle,
+                  color: context.leafia.surfaceSubtle,
                   borderRadius: LeafiaRadii.borderMd,
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.only(top: 1),
                       child: Icon(
                         Icons.sticky_note_2_outlined,
                         size: 16,
-                        color: LeafiaColors.textMuted,
+                        color: context.leafia.textMuted,
                       ),
                     ),
                     const SizedBox(width: LeafiaSpacing.gutterSm),
@@ -204,7 +204,7 @@ class CuttingCard extends StatelessWidget {
                       child: Text(
                         trimmedNotes,
                         style: LeafiaTypography.bodySm.copyWith(
-                          color: LeafiaColors.onSurfaceSubtle,
+                          color: context.leafia.onSurfaceSubtle,
                         ),
                       ),
                     ),
@@ -219,9 +219,9 @@ class CuttingCard extends StatelessWidget {
                   key: ValueKey('refresh-water-${cutting.id}'),
                   label: 'Refresh Water (Due)',
                   icon: Icons.water_drop_rounded,
-                  backgroundColor: LeafiaColors.waterBlueDeep,
-                  foregroundColor: LeafiaColors.onWaterBlueDeep,
-                  lipColor: LeafiaColors.waterBlueLip,
+                  backgroundColor: context.leafia.waterBlueDeep,
+                  foregroundColor: context.leafia.onWaterBlueDeep,
+                  lipColor: context.leafia.waterBlueLip,
                   expand: true,
                   onPressed: onRefreshWater,
                 )
@@ -238,9 +238,9 @@ class CuttingCard extends StatelessWidget {
                 key: ValueKey('graduate-cutting-${cutting.id}'),
                 label: 'Move to My Plants',
                 icon: Icons.local_florist_rounded,
-                backgroundColor: LeafiaColors.forestGreen,
-                foregroundColor: LeafiaColors.onForestGreen,
-                lipColor: LeafiaColors.forestGreenLip,
+                backgroundColor: context.leafia.forestGreen,
+                foregroundColor: context.leafia.onForestGreen,
+                lipColor: context.leafia.forestGreenLip,
                 expand: true,
                 onPressed: onGraduate,
               ),
@@ -389,8 +389,8 @@ class _PropagationStepper extends StatelessWidget {
                       height: 3,
                       decoration: BoxDecoration(
                         color: isReached
-                            ? LeafiaColors.forestGreen
-                            : LeafiaColors.outlineSubtle,
+                            ? context.leafia.forestGreen
+                            : context.leafia.outlineSubtle,
                         borderRadius: LeafiaRadii.borderFull,
                       ),
                     ),
@@ -409,8 +409,8 @@ class _PropagationStepper extends StatelessWidget {
                     (stage == PropagationStage.rooted ||
                         stage == PropagationStage.potted) &&
                     isCurrent
-                    ? LeafiaColors.successLeaf
-                    : LeafiaColors.forestGreen;
+                    ? context.leafia.successLeaf
+                    : context.leafia.forestGreen;
 
                 return Expanded(
                   child: Semantics(
@@ -442,18 +442,18 @@ class _PropagationStepper extends StatelessWidget {
                                 decoration: BoxDecoration(
                                   color: isHighlighted
                                       ? activeColor
-                                      : LeafiaColors.surfaceCard,
+                                      : context.leafia.surfaceCard,
                                   shape: BoxShape.circle,
                                   border: Border.all(
                                     color: isHighlighted
                                         ? activeColor
-                                        : LeafiaColors.sageBorder,
+                                        : context.leafia.sageBorder,
                                     width: isCurrent ? 2 : 1.5,
                                   ),
                                   boxShadow: isCurrent
                                       ? [
                                           BoxShadow(
-                                            color: LeafiaColors.sageTint,
+                                            color: context.leafia.sageTint,
                                             spreadRadius: 3,
                                             blurRadius: 0,
                                           ),
@@ -466,8 +466,8 @@ class _PropagationStepper extends StatelessWidget {
                                       : _iconForStage(stage),
                                   size: 16,
                                   color: isHighlighted
-                                      ? LeafiaColors.onForestGreen
-                                      : LeafiaColors.textMuted,
+                                      ? context.leafia.onForestGreen
+                                      : context.leafia.textMuted,
                                 ),
                               ),
                               const SizedBox(height: LeafiaSpacing.gutterXs),
@@ -482,7 +482,7 @@ class _PropagationStepper extends StatelessWidget {
                                       : FontWeight.w600,
                                   color: isHighlighted
                                       ? activeColor
-                                      : LeafiaColors.textMuted,
+                                      : context.leafia.textMuted,
                                 ),
                               ),
                             ],
@@ -520,15 +520,15 @@ class _WaterCountdownRow extends StatelessWidget {
         vertical: LeafiaSpacing.gutterXs,
       ),
       decoration: BoxDecoration(
-        color: LeafiaColors.waterTint,
+        color: context.leafia.waterTint,
         borderRadius: LeafiaRadii.borderMd,
       ),
       child: Row(
         children: [
-          const Icon(
+          Icon(
             Icons.water_drop_outlined,
             size: 18,
-            color: LeafiaColors.waterBlueDeep,
+            color: context.leafia.waterBlueDeep,
           ),
           const SizedBox(width: LeafiaSpacing.gutterSm),
           Expanded(
@@ -537,14 +537,14 @@ class _WaterCountdownRow extends StatelessWidget {
               key: ValueKey('water-countdown-$cuttingId'),
               style: LeafiaTypography.tabular(
                 LeafiaTypography.labelSm,
-              ).copyWith(color: LeafiaColors.onWaterTint),
+              ).copyWith(color: context.leafia.onWaterTint),
             ),
           ),
           TextButton(
             key: ValueKey('refresh-water-early-$cuttingId'),
             onPressed: onRefreshNow,
             style: TextButton.styleFrom(
-              foregroundColor: LeafiaColors.waterBlueDeep,
+              foregroundColor: context.leafia.waterBlueDeep,
               minimumSize: const Size(48, 48),
               padding: const EdgeInsets.symmetric(
                 horizontal: LeafiaSpacing.gutterSm,
@@ -553,7 +553,7 @@ class _WaterCountdownRow extends StatelessWidget {
             child: Text(
               'Refresh',
               style: LeafiaTypography.labelSm.copyWith(
-                color: LeafiaColors.waterBlueDeep,
+                color: context.leafia.waterBlueDeep,
               ),
             ),
           ),
@@ -575,31 +575,34 @@ class _MediumVisualStyle {
   final IconData icon;
 }
 
-_MediumVisualStyle _mediumVisualStyle(PropagationMedium medium) {
+_MediumVisualStyle _mediumVisualStyle(
+  PropagationMedium medium,
+  LeafiaPalette palette,
+) {
   return switch (medium) {
-    PropagationMedium.water => const _MediumVisualStyle(
-      background: LeafiaColors.waterTint,
-      foreground: LeafiaColors.onWaterTint,
+    PropagationMedium.water => _MediumVisualStyle(
+      background: palette.waterTint,
+      foreground: palette.onWaterTint,
       icon: Icons.water_drop_rounded,
     ),
-    PropagationMedium.sphagnumMoss => const _MediumVisualStyle(
-      background: LeafiaColors.sageTint,
-      foreground: LeafiaColors.onSageTint,
+    PropagationMedium.sphagnumMoss => _MediumVisualStyle(
+      background: palette.sageTint,
+      foreground: palette.onSageTint,
       icon: Icons.eco_rounded,
     ),
-    PropagationMedium.perlite => const _MediumVisualStyle(
-      background: LeafiaColors.surfaceSubtle,
-      foreground: LeafiaColors.onSurfaceSubtle,
+    PropagationMedium.perlite => _MediumVisualStyle(
+      background: palette.surfaceSubtle,
+      foreground: palette.onSurfaceSubtle,
       icon: Icons.grain_rounded,
     ),
-    PropagationMedium.cocoPeat => const _MediumVisualStyle(
-      background: LeafiaColors.terracottaTint,
-      foreground: LeafiaColors.onTerracottaTint,
+    PropagationMedium.cocoPeat => _MediumVisualStyle(
+      background: palette.terracottaTint,
+      foreground: palette.onTerracottaTint,
       icon: Icons.grass_rounded,
     ),
-    PropagationMedium.soil => const _MediumVisualStyle(
-      background: LeafiaColors.terracottaTint,
-      foreground: LeafiaColors.onTerracottaTint,
+    PropagationMedium.soil => _MediumVisualStyle(
+      background: palette.terracottaTint,
+      foreground: palette.onTerracottaTint,
       icon: Icons.yard_rounded,
     ),
   };

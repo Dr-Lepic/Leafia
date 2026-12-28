@@ -141,7 +141,7 @@ class _SpacesManagerSheetState extends ConsumerState<SpacesManagerSheet> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: LeafiaColors.surfaceCard,
+        backgroundColor: context.leafia.surfaceCard,
         title: const Text(
           'Delete Space?',
           style: LeafiaTypography.headlineMd,
@@ -158,7 +158,7 @@ class _SpacesManagerSheetState extends ConsumerState<SpacesManagerSheet> {
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
             style: TextButton.styleFrom(
-              foregroundColor: LeafiaColors.terracottaDeep,
+              foregroundColor: context.leafia.terracottaDeep,
             ),
             child: const Text('Delete'),
           ),
@@ -230,7 +230,7 @@ class _SpacesManagerSheetState extends ConsumerState<SpacesManagerSheet> {
             top: Radius.circular(LeafiaRadii.xl),
           ),
           child: Scaffold(
-            backgroundColor: LeafiaColors.creamCanvas,
+            backgroundColor: context.leafia.canvas,
             body: SafeArea(
               top: false,
               child: Column(
@@ -242,7 +242,7 @@ class _SpacesManagerSheetState extends ConsumerState<SpacesManagerSheet> {
                       width: 36,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: LeafiaColors.outlineSubtle,
+                        color: context.leafia.outlineSubtle,
                         borderRadius: LeafiaRadii.borderFull,
                       ),
                     ),
@@ -277,9 +277,9 @@ class _SpacesManagerSheetState extends ConsumerState<SpacesManagerSheet> {
                             label: 'Add Space',
                             icon: Icons.add_rounded,
                             compact: true,
-                            backgroundColor: LeafiaColors.forestGreen,
-                            foregroundColor: LeafiaColors.onForestGreen,
-                            lipColor: LeafiaColors.forestGreenLip,
+                            backgroundColor: context.leafia.forestGreen,
+                            foregroundColor: context.leafia.onForestGreen,
+                            lipColor: context.leafia.forestGreenLip,
                             onPressed: _openCreateForm,
                           ),
                       ],
@@ -309,9 +309,9 @@ class _SpacesManagerSheetState extends ConsumerState<SpacesManagerSheet> {
                     ),
                   Expanded(
                     child: spacesAsync.isLoading && !spacesAsync.hasValue
-                        ? const Center(
+                        ? Center(
                             child: CircularProgressIndicator(
-                              color: LeafiaColors.forestGreen,
+                              color: context.leafia.forestGreen,
                             ),
                           )
                         : spaces.isEmpty
@@ -390,10 +390,10 @@ class _SpaceEditorCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(LeafiaSpacing.gutterLg),
       decoration: BoxDecoration(
-        color: LeafiaColors.surfaceCard,
+        color: context.leafia.surfaceCard,
         borderRadius: LeafiaRadii.borderXl,
-        border: Border.all(color: LeafiaColors.sageBorder),
-        boxShadow: LeafiaShadows.card,
+        border: Border.all(color: context.leafia.sageBorder),
+        boxShadow: context.leafia.cardShadow,
       ),
       child: Form(
         key: formKey,
@@ -432,17 +432,17 @@ class _SpaceEditorCard extends StatelessWidget {
                   ChoiceChip(
                     label: Text(level.displayName),
                     selected: selectedLight == level,
-                    selectedColor: LeafiaColors.sageTint,
-                    backgroundColor: LeafiaColors.surfaceSubtle,
+                    selectedColor: context.leafia.sageTint,
+                    backgroundColor: context.leafia.surfaceSubtle,
                     side: BorderSide(
                       color: selectedLight == level
-                          ? LeafiaColors.forestGreen
-                          : LeafiaColors.outlineSubtle,
+                          ? context.leafia.forestGreen
+                          : context.leafia.outlineSubtle,
                     ),
                     labelStyle: LeafiaTypography.labelSm.copyWith(
                       color: selectedLight == level
-                          ? LeafiaColors.onSageTint
-                          : LeafiaColors.onSurfaceSubtle,
+                          ? context.leafia.onSageTint
+                          : context.leafia.onSurfaceSubtle,
                     ),
                     onSelected: (_) => onLightChanged(level),
                   ),
@@ -471,9 +471,9 @@ class _SpaceEditorCard extends StatelessWidget {
                 TactileButton(
                   label: isEditing ? 'Save Space' : 'Create Space',
                   compact: true,
-                  backgroundColor: LeafiaColors.forestGreen,
-                  foregroundColor: LeafiaColors.onForestGreen,
-                  lipColor: LeafiaColors.forestGreenLip,
+                  backgroundColor: context.leafia.forestGreen,
+                  foregroundColor: context.leafia.onForestGreen,
+                  lipColor: context.leafia.forestGreenLip,
                   onPressed: isSaving ? null : onSubmit,
                 ),
               ],
@@ -507,10 +507,10 @@ class _SpaceManagerTile extends StatelessWidget {
         vertical: LeafiaSpacing.gutterMd,
       ),
       decoration: BoxDecoration(
-        color: LeafiaColors.surfaceCard,
+        color: context.leafia.surfaceCard,
         borderRadius: LeafiaRadii.borderLg,
-        border: Border.all(color: LeafiaColors.outlineSubtle),
-        boxShadow: LeafiaShadows.card,
+        border: Border.all(color: context.leafia.outlineSubtle),
+        boxShadow: context.leafia.cardShadow,
       ),
       child: Row(
         children: [
@@ -521,21 +521,21 @@ class _SpaceManagerTile extends StatelessWidget {
               child: Icon(
                 Icons.drag_indicator_rounded,
                 key: ValueKey('space-drag-${space.id}'),
-                color: LeafiaColors.textMuted,
+                color: context.leafia.textMuted,
               ),
             ),
           ),
           Container(
             width: 38,
             height: 38,
-            decoration: const BoxDecoration(
-              color: LeafiaColors.sageTint,
+            decoration: BoxDecoration(
+              color: context.leafia.sageTint,
               shape: BoxShape.circle,
             ),
             child: Icon(
               iconForSpace(space.name, space.lightLevel),
               size: 18,
-              color: LeafiaColors.forestGreen,
+              color: context.leafia.forestGreen,
             ),
           ),
           const SizedBox(width: LeafiaSpacing.gutterMd),
@@ -562,19 +562,19 @@ class _SpaceManagerTile extends StatelessWidget {
           IconButton(
             tooltip: 'Edit ${space.name}',
             onPressed: onEdit,
-            icon: const Icon(
+            icon: Icon(
               Icons.edit_outlined,
               size: 20,
-              color: LeafiaColors.forestGreen,
+              color: context.leafia.forestGreen,
             ),
           ),
           IconButton(
             tooltip: 'Delete ${space.name}',
             onPressed: onDelete,
-            icon: const Icon(
+            icon: Icon(
               Icons.delete_outline_rounded,
               size: 20,
-              color: LeafiaColors.terracottaDeep,
+              color: context.leafia.terracottaDeep,
             ),
           ),
         ],
@@ -596,10 +596,10 @@ class _EmptySpacesNotice extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
+            Icon(
               Icons.home_outlined,
               size: 40,
-              color: LeafiaColors.forestGreen,
+              color: context.leafia.forestGreen,
             ),
             const SizedBox(height: LeafiaSpacing.gutterMd),
             const Text(
@@ -617,9 +617,9 @@ class _EmptySpacesNotice extends StatelessWidget {
             TactileButton(
               label: 'Add First Space',
               icon: Icons.add_rounded,
-              backgroundColor: LeafiaColors.forestGreen,
-              foregroundColor: LeafiaColors.onForestGreen,
-              lipColor: LeafiaColors.forestGreenLip,
+              backgroundColor: context.leafia.forestGreen,
+              foregroundColor: context.leafia.onForestGreen,
+              lipColor: context.leafia.forestGreenLip,
               onPressed: onAddSpace,
             ),
           ],

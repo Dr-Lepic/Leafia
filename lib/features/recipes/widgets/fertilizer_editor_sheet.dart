@@ -126,7 +126,7 @@ class _FertilizerEditorSheetState extends ConsumerState<FertilizerEditorSheet> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: LeafiaColors.surfaceCard,
+        backgroundColor: context.leafia.surfaceCard,
         title: const Text(
           'Delete Fertilizer?',
           style: LeafiaTypography.headlineMd,
@@ -143,7 +143,7 @@ class _FertilizerEditorSheetState extends ConsumerState<FertilizerEditorSheet> {
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
             style: TextButton.styleFrom(
-              foregroundColor: LeafiaColors.terracottaDeep,
+              foregroundColor: context.leafia.terracottaDeep,
             ),
             child: const Text('Delete'),
           ),
@@ -175,7 +175,7 @@ class _FertilizerEditorSheetState extends ConsumerState<FertilizerEditorSheet> {
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
 
     return Material(
-      color: LeafiaColors.creamCanvas,
+      color: context.leafia.canvas,
       borderRadius: BorderRadius.vertical(
         top: Radius.circular(LeafiaRadii.xl),
       ),
@@ -204,7 +204,7 @@ class _FertilizerEditorSheetState extends ConsumerState<FertilizerEditorSheet> {
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: LeafiaColors.outlineSubtle,
+                      color: context.leafia.outlineSubtle,
                       borderRadius: LeafiaRadii.borderFull,
                     ),
                   ),
@@ -224,13 +224,13 @@ class _FertilizerEditorSheetState extends ConsumerState<FertilizerEditorSheet> {
                       child: InkWell(
                         customBorder: const CircleBorder(),
                         onTap: () => Navigator.of(context).pop(),
-                        child: const SizedBox(
+                        child: SizedBox(
                           width: 48,
                           height: 48,
                           child: Center(
                             child: Icon(
                               Icons.close_rounded,
-                              color: LeafiaColors.textMuted,
+                              color: context.leafia.textMuted,
                             ),
                           ),
                         ),
@@ -297,9 +297,9 @@ class _FertilizerEditorSheetState extends ConsumerState<FertilizerEditorSheet> {
                   key: const ValueKey('save-fertilizer-button'),
                   label: _isEditing ? 'Save Changes' : 'Save Fertilizer',
                   icon: Icons.check_rounded,
-                  backgroundColor: LeafiaColors.forestGreen,
-                  foregroundColor: LeafiaColors.onForestGreen,
-                  lipColor: LeafiaColors.forestGreenLip,
+                  backgroundColor: context.leafia.forestGreen,
+                  foregroundColor: context.leafia.onForestGreen,
+                  lipColor: context.leafia.forestGreenLip,
                   expand: true,
                   onPressed: canSave ? _save : null,
                 ),
@@ -311,7 +311,7 @@ class _FertilizerEditorSheetState extends ConsumerState<FertilizerEditorSheet> {
                       key: const ValueKey('delete-fertilizer-button'),
                       onPressed: _isSaving ? null : _confirmAndDelete,
                       style: TextButton.styleFrom(
-                        foregroundColor: LeafiaColors.terracottaDeep,
+                        foregroundColor: context.leafia.terracottaDeep,
                         shape: RoundedRectangleBorder(
                           borderRadius: LeafiaRadii.borderFull,
                         ),

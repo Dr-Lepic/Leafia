@@ -245,7 +245,7 @@ class _LightMeterScreenState extends ConsumerState<LightMeterScreen> {
     final isHolding = _holdSnapshot != null;
 
     return Scaffold(
-      backgroundColor: LeafiaColors.creamCanvas,
+      backgroundColor: context.leafia.canvas,
       body: SafeArea(
         child: CustomScrollView(
           slivers: [
@@ -276,17 +276,17 @@ class _LightMeterScreenState extends ConsumerState<LightMeterScreen> {
                                 width: 40,
                                 height: 40,
                                 decoration: BoxDecoration(
-                                  color: LeafiaColors.surfaceCard,
+                                  color: context.leafia.surfaceCard,
                                   shape: BoxShape.circle,
                                   border: Border.all(
-                                    color: LeafiaColors.outlineSubtle,
+                                    color: context.leafia.outlineSubtle,
                                   ),
-                                  boxShadow: LeafiaShadows.pill,
+                                  boxShadow: context.leafia.pillShadow,
                                 ),
-                                child: const Icon(
+                                child: Icon(
                                   Icons.arrow_back_rounded,
                                   size: 20,
-                                  color: LeafiaColors.forestGreen,
+                                  color: context.leafia.forestGreen,
                                 ),
                               ),
                             ),
@@ -328,10 +328,10 @@ class _LightMeterScreenState extends ConsumerState<LightMeterScreen> {
                   Container(
                     padding: const EdgeInsets.all(LeafiaSpacing.gutterXl),
                     decoration: BoxDecoration(
-                      color: LeafiaColors.surfaceCard,
+                      color: context.leafia.surfaceCard,
                       borderRadius: LeafiaRadii.borderXl,
-                      border: Border.all(color: LeafiaColors.outlineSubtle),
-                      boxShadow: LeafiaShadows.card,
+                      border: Border.all(color: context.leafia.outlineSubtle),
+                      boxShadow: context.leafia.cardShadow,
                     ),
                     child: Column(
                       children: [
@@ -388,10 +388,10 @@ class _LightMeterScreenState extends ConsumerState<LightMeterScreen> {
                                       ),
                                       label: 'Hold 3s Average',
                                       icon: Icons.timer_outlined,
-                                      backgroundColor: LeafiaColors.forestGreen,
+                                      backgroundColor: context.leafia.forestGreen,
                                       foregroundColor:
-                                          LeafiaColors.onForestGreen,
-                                      lipColor: LeafiaColors.forestGreenLip,
+                                          context.leafia.onForestGreen,
+                                      lipColor: context.leafia.forestGreenLip,
                                       expand: true,
                                       onPressed: _startStabilityHold,
                                     ),
@@ -404,9 +404,9 @@ class _LightMeterScreenState extends ConsumerState<LightMeterScreen> {
                                 ),
                                 label: 'Save to Space',
                                 icon: Icons.bookmark_add_outlined,
-                                backgroundColor: LeafiaColors.terracottaDeep,
-                                foregroundColor: LeafiaColors.onTerracottaDeep,
-                                lipColor: LeafiaColors.terracottaLip,
+                                backgroundColor: context.leafia.terracottaDeep,
+                                foregroundColor: context.leafia.onTerracottaDeep,
+                                lipColor: context.leafia.terracottaLip,
                                 expand: true,
                                 onPressed: isHolding
                                     ? null
@@ -458,18 +458,18 @@ class _LightMeterScreenState extends ConsumerState<LightMeterScreen> {
                         key: const ValueKey('light-meter-pet-safe-filter'),
                         label: const Text('Pet-Safe'),
                         selected: _petSafeOnly,
-                        selectedColor: LeafiaColors.sageTint,
-                        backgroundColor: LeafiaColors.surfaceCard,
-                        checkmarkColor: LeafiaColors.forestGreen,
+                        selectedColor: context.leafia.sageTint,
+                        backgroundColor: context.leafia.surfaceCard,
+                        checkmarkColor: context.leafia.forestGreen,
                         side: BorderSide(
                           color: _petSafeOnly
-                              ? LeafiaColors.forestGreen
-                              : LeafiaColors.outlineSubtle,
+                              ? context.leafia.forestGreen
+                              : context.leafia.outlineSubtle,
                         ),
                         labelStyle: LeafiaTypography.labelSm.copyWith(
                           color: _petSafeOnly
-                              ? LeafiaColors.onSageTint
-                              : LeafiaColors.onSurfaceSubtle,
+                              ? context.leafia.onSageTint
+                              : context.leafia.onSurfaceSubtle,
                         ),
                         onSelected: (value) {
                           HapticFeedback.selectionClick();
@@ -485,17 +485,17 @@ class _LightMeterScreenState extends ConsumerState<LightMeterScreen> {
                   if (collectionMatches.isNotEmpty) ...[
                     Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.local_florist_rounded,
                           size: 16,
-                          color: LeafiaColors.forestGreen,
+                          color: context.leafia.forestGreen,
                         ),
                         const SizedBox(width: LeafiaSpacing.gutterXs),
                         Text(
                           'From Your Collection (${collectionMatches.length})',
                           style: LeafiaTypography.tabular(
                             LeafiaTypography.labelLg,
-                          ).copyWith(color: LeafiaColors.forestGreen),
+                          ).copyWith(color: context.leafia.forestGreen),
                         ),
                       ],
                     ),
@@ -514,17 +514,17 @@ class _LightMeterScreenState extends ConsumerState<LightMeterScreen> {
                   // Encyclopedia matches
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.menu_book_rounded,
                         size: 16,
-                        color: LeafiaColors.forestGreen,
+                        color: context.leafia.forestGreen,
                       ),
                       const SizedBox(width: LeafiaSpacing.gutterXs),
                       Text(
                         'Thrives Here — Encyclopedia (${encyclopediaMatches.length})',
                         style: LeafiaTypography.tabular(
                           LeafiaTypography.labelLg,
-                        ).copyWith(color: LeafiaColors.onCreamCanvas),
+                        ).copyWith(color: context.leafia.onCanvas),
                       ),
                     ],
                   ),
@@ -533,9 +533,9 @@ class _LightMeterScreenState extends ConsumerState<LightMeterScreen> {
                     Container(
                       padding: const EdgeInsets.all(LeafiaSpacing.gutterLg),
                       decoration: BoxDecoration(
-                        color: LeafiaColors.surfaceCard,
+                        color: context.leafia.surfaceCard,
                         borderRadius: LeafiaRadii.borderXl,
-                        border: Border.all(color: LeafiaColors.outlineSubtle),
+                        border: Border.all(color: context.leafia.outlineSubtle),
                       ),
                       child: const Text(
                         'No matching encyclopedia plants for this exact filter. Try turning off Pet-Safe or adjusting the light level.',
@@ -584,8 +584,8 @@ class _SourceBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final isLive = hasHardwareSensor && !manualMode;
     final label = isLive ? 'Live Sensor' : 'Manual Lux';
-    final bg = isLive ? LeafiaColors.sageTint : LeafiaColors.surfaceSubtle;
-    final fg = isLive ? LeafiaColors.onSageTint : LeafiaColors.onSurfaceSubtle;
+    final bg = isLive ? context.leafia.sageTint : context.leafia.surfaceSubtle;
+    final fg = isLive ? context.leafia.onSageTint : context.leafia.onSurfaceSubtle;
 
     return Semantics(
       button: onToggle != null,
@@ -607,8 +607,8 @@ class _SourceBadge extends StatelessWidget {
               borderRadius: LeafiaRadii.borderFull,
               border: Border.all(
                 color: isLive
-                    ? LeafiaColors.sageBorder
-                    : LeafiaColors.outlineSubtle,
+                    ? context.leafia.sageBorder
+                    : context.leafia.outlineSubtle,
               ),
             ),
             child: Row(
@@ -661,20 +661,20 @@ class _ManualLuxCard extends StatelessWidget {
       key: const ValueKey('light-meter-manual-card'),
       padding: const EdgeInsets.all(LeafiaSpacing.gutterLg),
       decoration: BoxDecoration(
-        color: LeafiaColors.surfaceCard,
+        color: context.leafia.surfaceCard,
         borderRadius: LeafiaRadii.borderXl,
-        border: Border.all(color: LeafiaColors.outlineSubtle),
-        boxShadow: LeafiaShadows.card,
+        border: Border.all(color: context.leafia.outlineSubtle),
+        boxShadow: context.leafia.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.wb_sunny_outlined,
                 size: 18,
-                color: LeafiaColors.forestGreen,
+                color: context.leafia.forestGreen,
               ),
               const SizedBox(width: LeafiaSpacing.gutterSm),
               Expanded(
@@ -703,8 +703,8 @@ class _ManualLuxCard extends StatelessWidget {
           Slider(
             key: const ValueKey('light-meter-manual-slider'),
             value: sliderValue,
-            activeColor: LeafiaColors.forestGreen,
-            inactiveColor: LeafiaColors.outlineSubtle,
+            activeColor: context.leafia.forestGreen,
+            inactiveColor: context.leafia.outlineSubtle,
             onChanged: (fraction) {
               onChangedLux(LightMeterService.dialFractionToLux(fraction));
             },
@@ -720,8 +720,8 @@ class _ManualLuxCard extends StatelessWidget {
                     label,
                     style: LeafiaTypography.tabular(LeafiaTypography.labelSm),
                   ),
-                  backgroundColor: LeafiaColors.surfaceSubtle,
-                  side: const BorderSide(color: LeafiaColors.outlineSubtle),
+                  backgroundColor: context.leafia.surfaceSubtle,
+                  side: BorderSide(color: context.leafia.outlineSubtle),
                   onPressed: () {
                     HapticFeedback.selectionClick();
                     onChangedLux(presetLux);
@@ -744,7 +744,7 @@ class _CollectionMatchTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: LeafiaColors.surfaceCard,
+      color: context.leafia.surfaceCard,
       borderRadius: LeafiaRadii.borderLg,
       child: InkWell(
         borderRadius: LeafiaRadii.borderLg,
@@ -755,8 +755,8 @@ class _CollectionMatchTile extends StatelessWidget {
             borderRadius: LeafiaRadii.borderLg,
             border: Border.all(
               color: match.isIdealMatch
-                  ? LeafiaColors.sageBorder
-                  : LeafiaColors.outlineSubtle,
+                  ? context.leafia.sageBorder
+                  : context.leafia.outlineSubtle,
             ),
           ),
           child: Row(
@@ -766,16 +766,16 @@ class _CollectionMatchTile extends StatelessWidget {
                 height: 40,
                 decoration: BoxDecoration(
                   color: match.isIdealMatch
-                      ? LeafiaColors.sageTint
-                      : LeafiaColors.surfaceSubtle,
+                      ? context.leafia.sageTint
+                      : context.leafia.surfaceSubtle,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   Icons.eco_rounded,
                   size: 20,
                   color: match.isIdealMatch
-                      ? LeafiaColors.forestGreen
-                      : LeafiaColors.textMuted,
+                      ? context.leafia.forestGreen
+                      : context.leafia.textMuted,
                 ),
               ),
               const SizedBox(width: LeafiaSpacing.gutterMd),
@@ -798,14 +798,14 @@ class _CollectionMatchTile extends StatelessWidget {
                       match.matchReason,
                       style: LeafiaTypography.tabular(
                         LeafiaTypography.labelSm,
-                      ).copyWith(color: LeafiaColors.forestGreen),
+                      ).copyWith(color: context.leafia.forestGreen),
                     ),
                   ],
                 ),
               ),
-              const Icon(
+              Icon(
                 Icons.chevron_right_rounded,
-                color: LeafiaColors.textMuted,
+                color: context.leafia.textMuted,
               ),
             ],
           ),
@@ -832,7 +832,7 @@ class _EncyclopediaMatchTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final entry = match.entry;
     return Material(
-      color: LeafiaColors.surfaceCard,
+      color: context.leafia.surfaceCard,
       borderRadius: LeafiaRadii.borderLg,
       child: InkWell(
         borderRadius: LeafiaRadii.borderLg,
@@ -841,7 +841,7 @@ class _EncyclopediaMatchTile extends StatelessWidget {
           padding: const EdgeInsets.all(LeafiaSpacing.gutterMd),
           decoration: BoxDecoration(
             borderRadius: LeafiaRadii.borderLg,
-            border: Border.all(color: LeafiaColors.outlineSubtle),
+            border: Border.all(color: context.leafia.outlineSubtle),
           ),
           child: Row(
             children: [
@@ -867,14 +867,14 @@ class _EncyclopediaMatchTile extends StatelessWidget {
                               vertical: 2,
                             ),
                             decoration: BoxDecoration(
-                              color: LeafiaColors.sageTint,
+                              color: context.leafia.sageTint,
                               borderRadius: LeafiaRadii.borderFull,
                             ),
                             child: Text(
                               'Pet-Safe',
                               style: LeafiaTypography.labelSm.copyWith(
                                 fontSize: 10,
-                                color: LeafiaColors.onSageTint,
+                                color: context.leafia.onSageTint,
                               ),
                             ),
                           ),
@@ -895,8 +895,8 @@ class _EncyclopediaMatchTile extends StatelessWidget {
                         LeafiaTypography.labelSm,
                       ).copyWith(
                         color: match.isExactLuxRange
-                            ? LeafiaColors.forestGreen
-                            : LeafiaColors.textMuted,
+                            ? context.leafia.forestGreen
+                            : context.leafia.textMuted,
                       ),
                     ),
                   ],
@@ -912,8 +912,8 @@ class _EncyclopediaMatchTile extends StatelessWidget {
                       ? Icons.favorite_rounded
                       : Icons.favorite_border_rounded,
                   color: isSavedToWishlist
-                      ? LeafiaColors.terracottaDeep
-                      : LeafiaColors.textMuted,
+                      ? context.leafia.terracottaDeep
+                      : context.leafia.textMuted,
                 ),
               ),
             ],
@@ -1001,7 +1001,7 @@ class _SaveLuxToSpaceSheetState extends ConsumerState<_SaveLuxToSpaceSheet> {
         : (spaces.isNotEmpty ? spaces.first.id : null);
 
     return Material(
-      color: LeafiaColors.creamCanvas,
+      color: context.leafia.canvas,
       borderRadius: BorderRadius.vertical(
         top: Radius.circular(LeafiaRadii.xl),
       ),
@@ -1024,7 +1024,7 @@ class _SaveLuxToSpaceSheetState extends ConsumerState<_SaveLuxToSpaceSheet> {
                   width: 36,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: LeafiaColors.outlineSubtle,
+                    color: context.leafia.outlineSubtle,
                     borderRadius: LeafiaRadii.borderFull,
                   ),
                 ),
@@ -1039,7 +1039,7 @@ class _SaveLuxToSpaceSheetState extends ConsumerState<_SaveLuxToSpaceSheet> {
                 '${LightMeterService.formatLux(widget.measuredLux.toDouble())} • ${widget.classifiedLevel.displayName}',
                 style: LeafiaTypography.tabular(
                   LeafiaTypography.labelLg,
-                ).copyWith(color: LeafiaColors.forestGreen),
+                ).copyWith(color: context.leafia.forestGreen),
               ),
               const SizedBox(height: LeafiaSpacing.gutterMd),
               if (spaces.isEmpty) ...[
@@ -1055,8 +1055,8 @@ class _SaveLuxToSpaceSheetState extends ConsumerState<_SaveLuxToSpaceSheet> {
                 for (final space in spaces) ...[
                   Material(
                     color: space.id == activeSpaceId
-                        ? LeafiaColors.sageTint
-                        : LeafiaColors.surfaceCard,
+                        ? context.leafia.sageTint
+                        : context.leafia.surfaceCard,
                     borderRadius: LeafiaRadii.borderLg,
                     child: InkWell(
                       key: ValueKey('save-lux-space-${space.id}'),
@@ -1071,8 +1071,8 @@ class _SaveLuxToSpaceSheetState extends ConsumerState<_SaveLuxToSpaceSheet> {
                           borderRadius: LeafiaRadii.borderLg,
                           border: Border.all(
                             color: space.id == activeSpaceId
-                                ? LeafiaColors.forestGreen
-                                : LeafiaColors.outlineSubtle,
+                                ? context.leafia.forestGreen
+                                : context.leafia.outlineSubtle,
                           ),
                         ),
                         child: Row(
@@ -1101,8 +1101,8 @@ class _SaveLuxToSpaceSheetState extends ConsumerState<_SaveLuxToSpaceSheet> {
                                   ? Icons.radio_button_checked_rounded
                                   : Icons.radio_button_off_rounded,
                               color: space.id == activeSpaceId
-                                  ? LeafiaColors.forestGreen
-                                  : LeafiaColors.textMuted,
+                                  ? context.leafia.forestGreen
+                                  : context.leafia.textMuted,
                             ),
                           ],
                         ),
@@ -1114,7 +1114,7 @@ class _SaveLuxToSpaceSheetState extends ConsumerState<_SaveLuxToSpaceSheet> {
                 SwitchListTile.adaptive(
                   key: const ValueKey('save-lux-update-light-level-switch'),
                   contentPadding: EdgeInsets.zero,
-                  activeTrackColor: LeafiaColors.forestGreen,
+                  activeTrackColor: context.leafia.forestGreen,
                   title: Text(
                     'Update space light level to ${widget.classifiedLevel.displayName}',
                     style: LeafiaTypography.bodyMd,
@@ -1130,9 +1130,9 @@ class _SaveLuxToSpaceSheetState extends ConsumerState<_SaveLuxToSpaceSheet> {
                 key: const ValueKey('save-lux-confirm-button'),
                 label: 'Save Reading',
                 icon: Icons.check_rounded,
-                backgroundColor: LeafiaColors.forestGreen,
-                foregroundColor: LeafiaColors.onForestGreen,
-                lipColor: LeafiaColors.forestGreenLip,
+                backgroundColor: context.leafia.forestGreen,
+                foregroundColor: context.leafia.onForestGreen,
+                lipColor: context.leafia.forestGreenLip,
                 expand: true,
                 onPressed: _saving ? null : () => _saveToSelectedSpace(spaces),
               ),

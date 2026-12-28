@@ -126,14 +126,14 @@ class _CareHistoryTimelineCardState
                 vertical: LeafiaSpacing.gutterXs,
               ),
               decoration: BoxDecoration(
-                color: LeafiaColors.sageTint,
+                color: context.leafia.sageTint,
                 borderRadius: LeafiaRadii.borderFull,
               ),
               child: Text(
                 countLabel,
                 style: LeafiaTypography.tabular(
                   LeafiaTypography.labelSm,
-                ).copyWith(color: LeafiaColors.onSageTint),
+                ).copyWith(color: context.leafia.onSageTint),
               ),
             ),
           ],
@@ -258,21 +258,21 @@ class _FilterChip extends StatelessWidget {
                 ),
                 decoration: BoxDecoration(
                   color: selected
-                      ? LeafiaColors.forestGreen
-                      : LeafiaColors.surfaceCard,
+                      ? context.leafia.forestGreen
+                      : context.leafia.surfaceCard,
                   borderRadius: LeafiaRadii.borderFull,
                   border: Border.all(
                     color: selected
-                        ? LeafiaColors.forestGreen
-                        : LeafiaColors.outlineSubtle,
+                        ? context.leafia.forestGreen
+                        : context.leafia.outlineSubtle,
                   ),
                 ),
                 child: Text(
                   label,
                   style: LeafiaTypography.labelSm.copyWith(
                     color: selected
-                        ? LeafiaColors.onForestGreen
-                        : LeafiaColors.onSurfaceSubtle,
+                        ? context.leafia.onForestGreen
+                        : context.leafia.onSurfaceSubtle,
                   ),
                 ),
               ),
@@ -302,9 +302,9 @@ class _EmptyHistoryCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(LeafiaSpacing.gutterLg),
       decoration: BoxDecoration(
-        color: LeafiaColors.surfaceCard,
+        color: context.leafia.surfaceCard,
         borderRadius: LeafiaRadii.borderXl,
-        boxShadow: LeafiaShadows.card,
+        boxShadow: context.leafia.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -315,13 +315,13 @@ class _EmptyHistoryCard extends StatelessWidget {
               Container(
                 width: 40,
                 height: 40,
-                decoration: const BoxDecoration(
-                  color: LeafiaColors.sageTint,
+                decoration: BoxDecoration(
+                  color: context.leafia.sageTint,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.history_rounded,
-                  color: LeafiaColors.forestGreen,
+                  color: context.leafia.forestGreen,
                   size: 20,
                 ),
               ),
@@ -371,9 +371,9 @@ class _TimelineFeedCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(LeafiaSpacing.gutterLg),
       decoration: BoxDecoration(
-        color: LeafiaColors.surfaceCard,
+        color: context.leafia.surfaceCard,
         borderRadius: LeafiaRadii.borderXl,
-        boxShadow: LeafiaShadows.card,
+        boxShadow: context.leafia.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -412,63 +412,69 @@ class _TimelineEntryRow extends StatelessWidget {
   final CareLog log;
   final bool isLast;
 
-  ({Color bg, Color fg, IconData icon}) _taskVisuals(CareTaskType type) {
+  ({Color bg, Color fg, IconData icon}) _taskVisuals(
+    CareTaskType type,
+    LeafiaPalette palette,
+  ) {
     return switch (type) {
       CareTaskType.water => (
-        bg: LeafiaColors.waterTint,
-        fg: LeafiaColors.waterBlueDeep,
+        bg: palette.waterTint,
+        fg: palette.waterBlueDeep,
         icon: Icons.water_drop_rounded,
       ),
       CareTaskType.fertilize => (
-        bg: LeafiaColors.sageTint,
-        fg: LeafiaColors.forestGreen,
+        bg: palette.sageTint,
+        fg: palette.forestGreen,
         icon: Icons.science_rounded,
       ),
       CareTaskType.rotate => (
-        bg: LeafiaColors.terracottaTint,
-        fg: LeafiaColors.terracottaDeep,
+        bg: palette.terracottaTint,
+        fg: palette.terracottaDeep,
         icon: Icons.rotate_right_rounded,
       ),
       CareTaskType.mist => (
-        bg: LeafiaColors.waterTint,
-        fg: LeafiaColors.waterBlueDeep,
+        bg: palette.waterTint,
+        fg: palette.waterBlueDeep,
         icon: Icons.grain_rounded,
       ),
       CareTaskType.wipeLeaves => (
-        bg: LeafiaColors.sageTint,
-        fg: LeafiaColors.forestGreen,
+        bg: palette.sageTint,
+        fg: palette.forestGreen,
         icon: Icons.cleaning_services_rounded,
       ),
       CareTaskType.repot => (
-        bg: LeafiaColors.terracottaTint,
-        fg: LeafiaColors.terracottaDeep,
+        bg: palette.terracottaTint,
+        fg: palette.terracottaDeep,
         icon: Icons.yard_rounded,
       ),
       CareTaskType.treatment => (
-        bg: LeafiaColors.terracottaTint,
-        fg: LeafiaColors.terracottaDeep,
+        bg: palette.terracottaTint,
+        fg: palette.terracottaDeep,
         icon: Icons.healing_rounded,
       ),
     };
   }
 
-  ({Color bg, Color fg}) _actionPillColors(CareLogAction action) {
+  ({Color bg, Color fg}) _actionPillColors(
+    CareLogAction action,
+    LeafiaPalette palette,
+  ) {
     return switch (action) {
       CareLogAction.completed => (
-        bg: LeafiaColors.sageTint,
-        fg: LeafiaColors.onSageTint,
+        bg: palette.sageTint,
+        fg: palette.onSageTint,
       ),
       CareLogAction.stillDampSnoozed => (
-        bg: LeafiaColors.waterTint,
-        fg: LeafiaColors.onWaterTint,
+        bg: palette.waterTint,
+        fg: palette.onWaterTint,
       ),
       CareLogAction.snoozed => (
-        bg: LeafiaColors.terracottaTint,
-        fg: LeafiaColors.onTerracottaTint,
+        bg: palette.terracottaTint,
+        fg: palette.onTerracottaTint,
       ),
       CareLogAction.skipped => (
-        bg: LeafiaColors.surfaceSubtle,
-        fg: LeafiaColors.onSurfaceSubtle,
+        bg: palette.surfaceSubtle,
+        fg: palette.onSurfaceSubtle,
       ),
     };
   }
@@ -482,8 +488,9 @@ class _TimelineEntryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final visuals = _taskVisuals(log.taskType);
-    final actionColors = _actionPillColors(log.action);
+    final palette = context.leafia;
+    final visuals = _taskVisuals(log.taskType, palette);
+    final actionColors = _actionPillColors(log.action, palette);
     final dilution = log.dilutionUsed?.trim();
     final notes = log.notes?.trim();
 
@@ -511,7 +518,7 @@ class _TimelineEntryRow extends StatelessWidget {
                       margin: const EdgeInsets.symmetric(
                         vertical: LeafiaSpacing.gutterXs,
                       ),
-                      color: LeafiaColors.outlineSubtle,
+                      color: context.leafia.outlineSubtle,
                     ),
                   ),
               ],
@@ -569,17 +576,17 @@ class _TimelineEntryRow extends StatelessWidget {
                         vertical: 3,
                       ),
                       decoration: BoxDecoration(
-                        color: LeafiaColors.surfaceSubtle,
+                        color: context.leafia.surfaceSubtle,
                         borderRadius: LeafiaRadii.borderSm,
-                        border: Border.all(color: LeafiaColors.outlineSubtle),
+                        border: Border.all(color: context.leafia.outlineSubtle),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.science_outlined,
                             size: 13,
-                            color: LeafiaColors.forestGreen,
+                            color: context.leafia.forestGreen,
                           ),
                           const SizedBox(width: LeafiaSpacing.gutterXs),
                           Flexible(
@@ -587,7 +594,7 @@ class _TimelineEntryRow extends StatelessWidget {
                               'Dilution: $dilution',
                               style: LeafiaTypography.tabular(
                                 LeafiaTypography.bodySm,
-                              ).copyWith(color: LeafiaColors.onSurfaceSubtle),
+                              ).copyWith(color: context.leafia.onSurfaceSubtle),
                             ),
                           ),
                         ],
@@ -599,7 +606,7 @@ class _TimelineEntryRow extends StatelessWidget {
                     Text(
                       notes,
                       style: LeafiaTypography.bodyMd.copyWith(
-                        color: LeafiaColors.onSurfaceSubtle,
+                        color: context.leafia.onSurfaceSubtle,
                       ),
                     ),
                   ],

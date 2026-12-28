@@ -160,7 +160,7 @@ class _SaveWishlistSheetState extends ConsumerState<SaveWishlistSheet> {
           top: Radius.circular(LeafiaRadii.xl),
         ),
         child: Container(
-          color: LeafiaColors.creamCanvas,
+          color: context.leafia.canvas,
           child: SafeArea(
             top: false,
             child: SingleChildScrollView(
@@ -181,7 +181,7 @@ class _SaveWishlistSheetState extends ConsumerState<SaveWishlistSheet> {
                         width: 36,
                         height: 4,
                         decoration: BoxDecoration(
-                          color: LeafiaColors.outlineSubtle,
+                          color: context.leafia.outlineSubtle,
                           borderRadius: LeafiaRadii.borderFull,
                         ),
                       ),
@@ -198,9 +198,9 @@ class _SaveWishlistSheetState extends ConsumerState<SaveWishlistSheet> {
                         IconButton(
                           tooltip: 'Close',
                           onPressed: () => Navigator.of(context).pop(),
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.close_rounded,
-                            color: LeafiaColors.textMuted,
+                            color: context.leafia.textMuted,
                           ),
                         ),
                       ],
@@ -248,17 +248,17 @@ class _SaveWishlistSheetState extends ConsumerState<SaveWishlistSheet> {
                           ChoiceChip(
                             label: Text(p.displayName),
                             selected: _priority == p,
-                            selectedColor: LeafiaColors.sageTint,
-                            backgroundColor: LeafiaColors.surfaceCard,
+                            selectedColor: context.leafia.sageTint,
+                            backgroundColor: context.leafia.surfaceCard,
                             side: BorderSide(
                               color: _priority == p
-                                  ? LeafiaColors.forestGreen
-                                  : LeafiaColors.outlineSubtle,
+                                  ? context.leafia.forestGreen
+                                  : context.leafia.outlineSubtle,
                             ),
                             labelStyle: LeafiaTypography.labelSm.copyWith(
                               color: _priority == p
-                                  ? LeafiaColors.onSageTint
-                                  : LeafiaColors.onSurfaceSubtle,
+                                  ? context.leafia.onSageTint
+                                  : context.leafia.onSurfaceSubtle,
                             ),
                             onSelected: (_) => setState(() => _priority = p),
                           ),
@@ -278,12 +278,12 @@ class _SaveWishlistSheetState extends ConsumerState<SaveWishlistSheet> {
                           ChoiceChip(
                             label: const Text('Any Space'),
                             selected: _targetSpaceId == null,
-                            selectedColor: LeafiaColors.sageTint,
-                            backgroundColor: LeafiaColors.surfaceCard,
+                            selectedColor: context.leafia.sageTint,
+                            backgroundColor: context.leafia.surfaceCard,
                             side: BorderSide(
                               color: _targetSpaceId == null
-                                  ? LeafiaColors.forestGreen
-                                  : LeafiaColors.outlineSubtle,
+                                  ? context.leafia.forestGreen
+                                  : context.leafia.outlineSubtle,
                             ),
                             onSelected: (_) =>
                                 setState(() => _targetSpaceId = null),
@@ -296,12 +296,12 @@ class _SaveWishlistSheetState extends ConsumerState<SaveWishlistSheet> {
                                     : space.name,
                               ),
                               selected: _targetSpaceId == space.id,
-                              selectedColor: LeafiaColors.sageTint,
-                              backgroundColor: LeafiaColors.surfaceCard,
+                              selectedColor: context.leafia.sageTint,
+                              backgroundColor: context.leafia.surfaceCard,
                               side: BorderSide(
                                 color: _targetSpaceId == space.id
-                                    ? LeafiaColors.forestGreen
-                                    : LeafiaColors.outlineSubtle,
+                                    ? context.leafia.forestGreen
+                                    : context.leafia.outlineSubtle,
                               ),
                               onSelected: (_) =>
                                   setState(() => _targetSpaceId = space.id),
@@ -326,9 +326,9 @@ class _SaveWishlistSheetState extends ConsumerState<SaveWishlistSheet> {
                           ? 'Save Wishlist Changes'
                           : 'Add to Wishlist',
                       icon: Icons.favorite_rounded,
-                      backgroundColor: LeafiaColors.forestGreen,
-                      foregroundColor: LeafiaColors.onForestGreen,
-                      lipColor: LeafiaColors.forestGreenLip,
+                      backgroundColor: context.leafia.forestGreen,
+                      foregroundColor: context.leafia.onForestGreen,
+                      lipColor: context.leafia.forestGreenLip,
                       expand: true,
                       onPressed: _isSaving ? null : _save,
                     ),

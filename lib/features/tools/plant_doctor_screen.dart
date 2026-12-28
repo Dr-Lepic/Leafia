@@ -337,7 +337,7 @@ class _PlantDoctorScreenState extends ConsumerState<PlantDoctorScreen> {
                   itemBuilder: (context, index) {
                     final item = summaries[index];
                     return Material(
-                      color: LeafiaColors.surfaceCard,
+                      color: context.leafia.surfaceCard,
                       borderRadius: LeafiaRadii.borderMd,
                       child: InkWell(
                         key: ValueKey('doctor-picker-plant-${item.plant.id}'),
@@ -350,14 +350,14 @@ class _PlantDoctorScreenState extends ConsumerState<PlantDoctorScreen> {
                           decoration: BoxDecoration(
                             borderRadius: LeafiaRadii.borderMd,
                             border: Border.all(
-                              color: LeafiaColors.outlineSubtle,
+                              color: context.leafia.outlineSubtle,
                             ),
                           ),
                           child: Row(
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.eco_rounded,
-                                color: LeafiaColors.forestGreen,
+                                color: context.leafia.forestGreen,
                                 size: 20,
                               ),
                               const SizedBox(width: LeafiaSpacing.gutterSm),
@@ -376,9 +376,9 @@ class _PlantDoctorScreenState extends ConsumerState<PlantDoctorScreen> {
                                   ],
                                 ),
                               ),
-                              const Icon(
+                              Icon(
                                 Icons.chevron_right_rounded,
-                                color: LeafiaColors.textMuted,
+                                color: context.leafia.textMuted,
                               ),
                             ],
                           ),
@@ -461,7 +461,7 @@ class _PlantDoctorScreenState extends ConsumerState<PlantDoctorScreen> {
             action: router != null
                 ? SnackBarAction(
                     label: 'View',
-                    textColor: LeafiaColors.sageTint,
+                    textColor: context.leafia.sageTint,
                     onPressed: () => router.push('/plants/${target.plant.id}'),
                   )
                 : null,
@@ -607,7 +607,7 @@ class _PlantDoctorScreenState extends ConsumerState<PlantDoctorScreen> {
         PlantStatus.quarantined;
 
     return Scaffold(
-      backgroundColor: LeafiaColors.creamCanvas,
+      backgroundColor: context.leafia.canvas,
       body: SafeArea(
         child: CustomScrollView(
           slivers: [
@@ -639,17 +639,17 @@ class _PlantDoctorScreenState extends ConsumerState<PlantDoctorScreen> {
                                 width: 40,
                                 height: 40,
                                 decoration: BoxDecoration(
-                                  color: LeafiaColors.surfaceCard,
+                                  color: context.leafia.surfaceCard,
                                   shape: BoxShape.circle,
                                   border: Border.all(
-                                    color: LeafiaColors.outlineSubtle,
+                                    color: context.leafia.outlineSubtle,
                                   ),
-                                  boxShadow: LeafiaShadows.pill,
+                                  boxShadow: context.leafia.pillShadow,
                                 ),
-                                child: const Icon(
+                                child: Icon(
                                   Icons.arrow_back_rounded,
                                   size: 20,
-                                  color: LeafiaColors.forestGreen,
+                                  color: context.leafia.forestGreen,
                                 ),
                               ),
                             ),
@@ -841,9 +841,9 @@ class _PlantDoctorScreenState extends ConsumerState<PlantDoctorScreen> {
                     Container(
                       padding: const EdgeInsets.all(LeafiaSpacing.gutterXl),
                       decoration: BoxDecoration(
-                        color: LeafiaColors.surfaceCard,
+                        color: context.leafia.surfaceCard,
                         borderRadius: LeafiaRadii.borderXl,
-                        border: Border.all(color: LeafiaColors.outlineSubtle),
+                        border: Border.all(color: context.leafia.outlineSubtle),
                       ),
                       child: const Text(
                         'No ailments matched that exact combination. Try clearing a symptom tag or searching with a simpler keyword.',
@@ -876,7 +876,7 @@ class _DoctorAiStatusPill extends StatelessWidget {
           ? 'OpenRouter AI ready, open settings'
           : 'Configure OpenRouter API key in settings',
       child: Material(
-        color: hasApiKey ? LeafiaColors.sageTint : LeafiaColors.surfaceSubtle,
+        color: hasApiKey ? context.leafia.sageTint : context.leafia.surfaceSubtle,
         borderRadius: LeafiaRadii.borderFull,
         child: InkWell(
           key: const ValueKey('doctor-ai-settings-pill'),
@@ -892,8 +892,8 @@ class _DoctorAiStatusPill extends StatelessWidget {
               borderRadius: LeafiaRadii.borderFull,
               border: Border.all(
                 color: hasApiKey
-                    ? LeafiaColors.sageBorder
-                    : LeafiaColors.outlineSubtle,
+                    ? context.leafia.sageBorder
+                    : context.leafia.outlineSubtle,
               ),
             ),
             child: Row(
@@ -905,16 +905,16 @@ class _DoctorAiStatusPill extends StatelessWidget {
                       : Icons.vpn_key_outlined,
                   size: 15,
                   color: hasApiKey
-                      ? LeafiaColors.forestGreen
-                      : LeafiaColors.textMuted,
+                      ? context.leafia.forestGreen
+                      : context.leafia.textMuted,
                 ),
                 const SizedBox(width: 6),
                 Text(
                   hasApiKey ? 'AI Ready' : 'Set Key',
                   style: LeafiaTypography.labelSm.copyWith(
                     color: hasApiKey
-                        ? LeafiaColors.onSageTint
-                        : LeafiaColors.onSurfaceSubtle,
+                        ? context.leafia.onSageTint
+                        : context.leafia.onSurfaceSubtle,
                   ),
                 ),
               ],
@@ -947,20 +947,20 @@ class _PlantContextSelectorCard extends StatelessWidget {
       key: const ValueKey('doctor-plant-context-card'),
       padding: const EdgeInsets.all(LeafiaSpacing.gutterMd),
       decoration: BoxDecoration(
-        color: LeafiaColors.surfaceCard,
+        color: context.leafia.surfaceCard,
         borderRadius: LeafiaRadii.borderXl,
-        border: Border.all(color: LeafiaColors.outlineSubtle),
-        boxShadow: LeafiaShadows.card,
+        border: Border.all(color: context.leafia.outlineSubtle),
+        boxShadow: context.leafia.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.local_florist_outlined,
                 size: 18,
-                color: LeafiaColors.forestGreen,
+                color: context.leafia.forestGreen,
               ),
               const SizedBox(width: LeafiaSpacing.gutterSm),
               const Expanded(
@@ -976,14 +976,14 @@ class _PlantContextSelectorCard extends StatelessWidget {
                     vertical: 2,
                   ),
                   decoration: BoxDecoration(
-                    color: LeafiaColors.terracottaTint,
+                    color: context.leafia.terracottaTint,
                     borderRadius: LeafiaRadii.borderFull,
                   ),
                   child: Text(
                     'Quarantined',
                     style: LeafiaTypography.labelSm.copyWith(
                       fontSize: 11,
-                      color: LeafiaColors.onTerracottaTint,
+                      color: context.leafia.onTerracottaTint,
                     ),
                   ),
                 )
@@ -992,8 +992,8 @@ class _PlantContextSelectorCard extends StatelessWidget {
                   selectedPlantId != null ? 'Linked' : 'Optional',
                   style: LeafiaTypography.labelSm.copyWith(
                     color: selectedPlantId != null
-                        ? LeafiaColors.forestGreen
-                        : LeafiaColors.textMuted,
+                        ? context.leafia.forestGreen
+                        : context.leafia.textMuted,
                   ),
                 ),
             ],
@@ -1013,17 +1013,17 @@ class _PlantContextSelectorCard extends StatelessWidget {
                     key: const ValueKey('doctor-plant-chip-none'),
                     label: const Text('General Check'),
                     selected: selectedPlantId == null,
-                    selectedColor: LeafiaColors.sageTint,
-                    backgroundColor: LeafiaColors.surfaceSubtle,
+                    selectedColor: context.leafia.sageTint,
+                    backgroundColor: context.leafia.surfaceSubtle,
                     side: BorderSide(
                       color: selectedPlantId == null
-                          ? LeafiaColors.forestGreen
-                          : LeafiaColors.outlineSubtle,
+                          ? context.leafia.forestGreen
+                          : context.leafia.outlineSubtle,
                     ),
                     labelStyle: LeafiaTypography.labelSm.copyWith(
                       color: selectedPlantId == null
-                          ? LeafiaColors.onSageTint
-                          : LeafiaColors.onSurfaceSubtle,
+                          ? context.leafia.onSageTint
+                          : context.leafia.onSurfaceSubtle,
                     ),
                     showCheckmark: false,
                     onSelected: (_) => onSelectPlant(null),
@@ -1034,17 +1034,17 @@ class _PlantContextSelectorCard extends StatelessWidget {
                       key: ValueKey('doctor-plant-chip-${summary.plant.id}'),
                       label: Text(summary.plant.nickname),
                       selected: selectedPlantId == summary.plant.id,
-                      selectedColor: LeafiaColors.sageTint,
-                      backgroundColor: LeafiaColors.surfaceSubtle,
+                      selectedColor: context.leafia.sageTint,
+                      backgroundColor: context.leafia.surfaceSubtle,
                       side: BorderSide(
                         color: selectedPlantId == summary.plant.id
-                            ? LeafiaColors.forestGreen
-                            : LeafiaColors.outlineSubtle,
+                            ? context.leafia.forestGreen
+                            : context.leafia.outlineSubtle,
                       ),
                       labelStyle: LeafiaTypography.labelSm.copyWith(
                         color: selectedPlantId == summary.plant.id
-                            ? LeafiaColors.onSageTint
-                            : LeafiaColors.onSurfaceSubtle,
+                            ? context.leafia.onSageTint
+                            : context.leafia.onSurfaceSubtle,
                       ),
                       showCheckmark: false,
                       onSelected: (_) => onSelectPlant(summary.plant.id),
@@ -1059,7 +1059,7 @@ class _PlantContextSelectorCard extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(LeafiaSpacing.gutterSm),
               decoration: BoxDecoration(
-                color: LeafiaColors.surfaceSubtle,
+                color: context.leafia.surfaceSubtle,
                 borderRadius: LeafiaRadii.borderMd,
               ),
               child: Wrap(
@@ -1136,8 +1136,8 @@ class _ContextPill extends StatelessWidget {
     final baseStyle = LeafiaTypography.labelSm.copyWith(
       fontSize: 11,
       color: highlightWarning
-          ? LeafiaColors.onWaterTint
-          : LeafiaColors.onSurfaceSubtle,
+          ? context.leafia.onWaterTint
+          : context.leafia.onSurfaceSubtle,
     );
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -1146,13 +1146,13 @@ class _ContextPill extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: highlightWarning
-            ? LeafiaColors.waterTint
-            : LeafiaColors.surfaceCard,
+            ? context.leafia.waterTint
+            : context.leafia.surfaceCard,
         borderRadius: LeafiaRadii.borderFull,
         border: Border.all(
           color: highlightWarning
-              ? LeafiaColors.waterBlue.withValues(alpha: 0.45)
-              : LeafiaColors.outlineSubtle,
+              ? context.leafia.waterBlue.withValues(alpha: 0.45)
+              : context.leafia.outlineSubtle,
         ),
       ),
       child: Row(
@@ -1162,8 +1162,8 @@ class _ContextPill extends StatelessWidget {
             icon,
             size: 12,
             color: highlightWarning
-                ? LeafiaColors.waterBlueDeep
-                : LeafiaColors.forestGreen,
+                ? context.leafia.waterBlueDeep
+                : context.leafia.forestGreen,
           ),
           const SizedBox(width: 4),
           Text(
@@ -1188,10 +1188,10 @@ class _DoctorModeSwitch extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: LeafiaColors.surfaceCard,
+        color: context.leafia.surfaceCard,
         borderRadius: LeafiaRadii.borderFull,
-        border: Border.all(color: LeafiaColors.outlineSubtle),
-        boxShadow: LeafiaShadows.pill,
+        border: Border.all(color: context.leafia.outlineSubtle),
+        boxShadow: context.leafia.pillShadow,
       ),
       child: Row(
         children: [
@@ -1257,7 +1257,7 @@ class _DoctorModeSegment extends StatelessWidget {
             vertical: LeafiaSpacing.gutterSm,
           ),
           decoration: BoxDecoration(
-            color: selected ? LeafiaColors.forestGreen : Colors.transparent,
+            color: selected ? context.leafia.forestGreen : Colors.transparent,
             borderRadius: LeafiaRadii.borderFull,
           ),
           child: Row(
@@ -1267,8 +1267,8 @@ class _DoctorModeSegment extends StatelessWidget {
                 icon,
                 size: 16,
                 color: selected
-                    ? LeafiaColors.onForestGreen
-                    : LeafiaColors.textMuted,
+                    ? context.leafia.onForestGreen
+                    : context.leafia.textMuted,
               ),
               const SizedBox(width: 6),
               Flexible(
@@ -1278,8 +1278,8 @@ class _DoctorModeSegment extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: LeafiaTypography.labelSm.copyWith(
                     color: selected
-                        ? LeafiaColors.onForestGreen
-                        : LeafiaColors.textMuted,
+                        ? context.leafia.onForestGreen
+                        : context.leafia.textMuted,
                   ),
                 ),
               ),
@@ -1320,10 +1320,10 @@ class _SymptomCheckerCard extends StatelessWidget {
       key: const ValueKey('doctor-symptom-checker-card'),
       padding: const EdgeInsets.all(LeafiaSpacing.gutterLg),
       decoration: BoxDecoration(
-        color: LeafiaColors.surfaceCard,
+        color: context.leafia.surfaceCard,
         borderRadius: LeafiaRadii.borderXl,
-        border: Border.all(color: LeafiaColors.outlineSubtle),
-        boxShadow: LeafiaShadows.card,
+        border: Border.all(color: context.leafia.outlineSubtle),
+        boxShadow: context.leafia.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1358,12 +1358,12 @@ class _SymptomCheckerCard extends StatelessWidget {
             key: const ValueKey('doctor-symptom-search-field'),
             controller: searchController,
             onChanged: onSearchChanged,
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               hintText:
                   'Search symptoms or pests (e.g. webbing, yellow leaves, gnats)',
               prefixIcon: Icon(
                 Icons.search_rounded,
-                color: LeafiaColors.forestGreen,
+                color: context.leafia.forestGreen,
               ),
             ),
           ),
@@ -1379,17 +1379,17 @@ class _SymptomCheckerCard extends StatelessWidget {
                 key: ValueKey('doctor-part-${part.name}'),
                 label: Text(part.displayName),
                 selected: selected,
-                selectedColor: LeafiaColors.sageTint,
-                backgroundColor: LeafiaColors.surfaceSubtle,
+                selectedColor: context.leafia.sageTint,
+                backgroundColor: context.leafia.surfaceSubtle,
                 side: BorderSide(
                   color: selected
-                      ? LeafiaColors.forestGreen
-                      : LeafiaColors.outlineSubtle,
+                      ? context.leafia.forestGreen
+                      : context.leafia.outlineSubtle,
                 ),
                 labelStyle: LeafiaTypography.labelSm.copyWith(
                   color: selected
-                      ? LeafiaColors.onSageTint
-                      : LeafiaColors.onSurfaceSubtle,
+                      ? context.leafia.onSageTint
+                      : context.leafia.onSurfaceSubtle,
                 ),
                 showCheckmark: false,
                 onSelected: (_) => onSelectPart(part),
@@ -1410,7 +1410,7 @@ class _SymptomCheckerCard extends StatelessWidget {
                   '${selectedSymptoms.length} selected',
                   style: LeafiaTypography.tabular(
                     LeafiaTypography.labelSm,
-                  ).copyWith(color: LeafiaColors.forestGreen),
+                  ).copyWith(color: context.leafia.forestGreen),
                 ),
             ],
           ),
@@ -1424,18 +1424,18 @@ class _SymptomCheckerCard extends StatelessWidget {
                 key: ValueKey('doctor-symptom-${_slugifyKey(tag)}'),
                 label: Text(tag),
                 selected: selected,
-                selectedColor: LeafiaColors.terracottaTint,
-                backgroundColor: LeafiaColors.surfaceSubtle,
-                checkmarkColor: LeafiaColors.terracottaDeep,
+                selectedColor: context.leafia.terracottaTint,
+                backgroundColor: context.leafia.surfaceSubtle,
+                checkmarkColor: context.leafia.terracottaDeep,
                 side: BorderSide(
                   color: selected
-                      ? LeafiaColors.terracottaClay
-                      : LeafiaColors.outlineSubtle,
+                      ? context.leafia.terracottaClay
+                      : context.leafia.outlineSubtle,
                 ),
                 labelStyle: LeafiaTypography.labelSm.copyWith(
                   color: selected
-                      ? LeafiaColors.onTerracottaTint
-                      : LeafiaColors.onSurfaceSubtle,
+                      ? context.leafia.onTerracottaTint
+                      : context.leafia.onSurfaceSubtle,
                 ),
                 onSelected: (_) => onToggleSymptom(tag),
               );
@@ -1462,26 +1462,26 @@ class _DoctorNoKeyBanner extends StatelessWidget {
       key: const ValueKey('doctor-no-key-banner'),
       padding: const EdgeInsets.all(LeafiaSpacing.gutterMd),
       decoration: BoxDecoration(
-        color: LeafiaColors.sageTint,
+        color: context.leafia.sageTint,
         borderRadius: LeafiaRadii.borderLg,
-        border: Border.all(color: LeafiaColors.sageBorder),
+        border: Border.all(color: context.leafia.sageBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.info_outline_rounded,
                 size: 18,
-                color: LeafiaColors.forestGreen,
+                color: context.leafia.forestGreen,
               ),
               const SizedBox(width: LeafiaSpacing.gutterSm),
               Expanded(
                 child: Text(
                   'Optional OpenRouter API key not configured',
                   style: LeafiaTypography.labelLg.copyWith(
-                    color: LeafiaColors.onSageTint,
+                    color: context.leafia.onSageTint,
                   ),
                 ),
               ),
@@ -1491,7 +1491,7 @@ class _DoctorNoKeyBanner extends StatelessWidget {
           Text(
             'Add a free OpenRouter key in Settings for AI visual leaf diagnosis, or diagnose 100% offline with the built-in Symptom Checker.',
             style: LeafiaTypography.bodySm.copyWith(
-              color: LeafiaColors.onSageTint,
+              color: context.leafia.onSageTint,
             ),
           ),
           const SizedBox(height: LeafiaSpacing.gutterSm),
@@ -1502,9 +1502,9 @@ class _DoctorNoKeyBanner extends StatelessWidget {
               TactileButton(
                 label: 'Open Settings',
                 compact: true,
-                backgroundColor: LeafiaColors.forestGreen,
-                foregroundColor: LeafiaColors.onForestGreen,
-                lipColor: LeafiaColors.forestGreenLip,
+                backgroundColor: context.leafia.forestGreen,
+                foregroundColor: context.leafia.onForestGreen,
+                lipColor: context.leafia.forestGreenLip,
                 onPressed: onOpenSettings,
               ),
               TactileButton.subtle(
@@ -1542,10 +1542,10 @@ class _DoctorPhotoStageCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(LeafiaSpacing.gutterLg),
       decoration: BoxDecoration(
-        color: LeafiaColors.surfaceCard,
+        color: context.leafia.surfaceCard,
         borderRadius: LeafiaRadii.borderXl,
-        border: Border.all(color: LeafiaColors.outlineSubtle),
-        boxShadow: LeafiaShadows.card,
+        border: Border.all(color: context.leafia.outlineSubtle),
+        boxShadow: context.leafia.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1579,13 +1579,13 @@ class _DoctorPhotoStageCard extends StatelessWidget {
           TextField(
             key: const ValueKey('doctor-photo-notes-field'),
             controller: notesController,
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               hintText:
                   'Optional symptom notes (e.g. sticky leaves, soil stayed wet)',
               prefixIcon: Icon(
                 Icons.notes_rounded,
                 size: 18,
-                color: LeafiaColors.textMuted,
+                color: context.leafia.textMuted,
               ),
             ),
           ),
@@ -1597,9 +1597,9 @@ class _DoctorPhotoStageCard extends StatelessWidget {
                   key: const ValueKey('doctor-take-photo-button'),
                   label: 'Take Photo',
                   icon: Icons.camera_alt_rounded,
-                  backgroundColor: LeafiaColors.forestGreen,
-                  foregroundColor: LeafiaColors.onForestGreen,
-                  lipColor: LeafiaColors.forestGreenLip,
+                  backgroundColor: context.leafia.forestGreen,
+                  foregroundColor: context.leafia.onForestGreen,
+                  lipColor: context.leafia.forestGreenLip,
                   expand: true,
                   onPressed: isDiagnosing ? null : onCaptureCamera,
                 ),
@@ -1610,9 +1610,9 @@ class _DoctorPhotoStageCard extends StatelessWidget {
                   key: const ValueKey('doctor-gallery-button'),
                   label: 'Gallery',
                   icon: Icons.photo_library_outlined,
-                  backgroundColor: LeafiaColors.waterBlueDeep,
-                  foregroundColor: LeafiaColors.onWaterBlueDeep,
-                  lipColor: LeafiaColors.waterBlueLip,
+                  backgroundColor: context.leafia.waterBlueDeep,
+                  foregroundColor: context.leafia.onWaterBlueDeep,
+                  lipColor: context.leafia.waterBlueLip,
                   expand: true,
                   onPressed: isDiagnosing ? null : onPickGallery,
                 ),
@@ -1644,7 +1644,7 @@ class _DoctorPhotoPlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: const BoxDecoration(color: LeafiaColors.sageTint),
+      decoration: BoxDecoration(color: context.leafia.sageTint),
       child: Center(
         child: Padding(
           padding: const EdgeInsets.all(LeafiaSpacing.gutterLg),
@@ -1655,14 +1655,14 @@ class _DoctorPhotoPlaceholder extends StatelessWidget {
                 width: 60,
                 height: 60,
                 decoration: BoxDecoration(
-                  color: LeafiaColors.surfaceCard,
+                  color: context.leafia.surfaceCard,
                   shape: BoxShape.circle,
-                  border: Border.all(color: LeafiaColors.sageBorder),
+                  border: Border.all(color: context.leafia.sageBorder),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.healing_rounded,
                   size: 30,
-                  color: LeafiaColors.forestGreen,
+                  color: context.leafia.forestGreen,
                 ),
               ),
               const SizedBox(height: LeafiaSpacing.gutterMd),
@@ -1670,7 +1670,7 @@ class _DoctorPhotoPlaceholder extends StatelessWidget {
                 label,
                 textAlign: TextAlign.center,
                 style: LeafiaTypography.bodyMd.copyWith(
-                  color: LeafiaColors.onSageTint,
+                  color: context.leafia.onSageTint,
                 ),
               ),
             ],
@@ -1723,7 +1723,7 @@ class _BotanicalDiagnosisOverlayState extends State<_BotanicalDiagnosisOverlay>
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: LeafiaColors.onCreamCanvas.withValues(alpha: 0.45),
+      color: context.leafia.onCanvas.withValues(alpha: 0.45),
       child: AnimatedBuilder(
         animation: _controller,
         builder: (context, _) {
@@ -1731,7 +1731,11 @@ class _BotanicalDiagnosisOverlayState extends State<_BotanicalDiagnosisOverlay>
             fit: StackFit.expand,
             children: [
               CustomPaint(
-                painter: _DoctorScanLinePainter(progress: _controller.value),
+                painter: _DoctorScanLinePainter(
+                  progress: _controller.value,
+                  lineColor: context.leafia.sageTint,
+                  glowColor: context.leafia.forestGreen,
+                ),
               ),
               Center(
                 child: Container(
@@ -1740,11 +1744,11 @@ class _BotanicalDiagnosisOverlayState extends State<_BotanicalDiagnosisOverlay>
                     vertical: LeafiaSpacing.gutterSm,
                   ),
                   decoration: BoxDecoration(
-                    color: LeafiaColors.surfaceCard,
+                    color: context.leafia.surfaceCard,
                     borderRadius: LeafiaRadii.borderFull,
-                    boxShadow: LeafiaShadows.card,
+                    boxShadow: context.leafia.cardShadow,
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       SizedBox(
@@ -1752,7 +1756,7 @@ class _BotanicalDiagnosisOverlayState extends State<_BotanicalDiagnosisOverlay>
                         height: 16,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: LeafiaColors.forestGreen,
+                          color: context.leafia.forestGreen,
                         ),
                       ),
                       SizedBox(width: LeafiaSpacing.gutterSm),
@@ -1773,27 +1777,35 @@ class _BotanicalDiagnosisOverlayState extends State<_BotanicalDiagnosisOverlay>
 }
 
 class _DoctorScanLinePainter extends CustomPainter {
-  const _DoctorScanLinePainter({required this.progress});
+  const _DoctorScanLinePainter({
+    required this.progress,
+    required this.lineColor,
+    required this.glowColor,
+  });
 
   final double progress;
+  final Color lineColor;
+  final Color glowColor;
 
   @override
   void paint(Canvas canvas, Size size) {
     final y = 16 + (size.height - 32) * progress;
     final linePaint = Paint()
-      ..color = LeafiaColors.sageTint
+      ..color = lineColor
       ..strokeWidth = 2.5;
     canvas.drawLine(Offset(16, y), Offset(size.width - 16, y), linePaint);
 
     final glowPaint = Paint()
-      ..color = LeafiaColors.forestGreen.withValues(alpha: 0.25)
+      ..color = glowColor.withValues(alpha: 0.25)
       ..strokeWidth = 10;
     canvas.drawLine(Offset(16, y), Offset(size.width - 16, y), glowPaint);
   }
 
   @override
   bool shouldRepaint(covariant _DoctorScanLinePainter oldDelegate) {
-    return oldDelegate.progress != progress;
+    return oldDelegate.progress != progress ||
+        oldDelegate.lineColor != lineColor ||
+        oldDelegate.glowColor != glowColor;
   }
 }
 
@@ -1816,26 +1828,26 @@ class _DoctorResultSourceHeader extends StatelessWidget {
             key: const ValueKey('doctor-fallback-banner'),
             padding: const EdgeInsets.all(LeafiaSpacing.gutterMd),
             decoration: BoxDecoration(
-              color: LeafiaColors.terracottaTint,
+              color: context.leafia.terracottaTint,
               borderRadius: LeafiaRadii.borderLg,
-              border: Border.all(color: LeafiaColors.terracottaClay),
+              border: Border.all(color: context.leafia.terracottaClay),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.cloud_off_rounded,
                       size: 18,
-                      color: LeafiaColors.terracottaDeep,
+                      color: context.leafia.terracottaDeep,
                     ),
                     const SizedBox(width: LeafiaSpacing.gutterSm),
                     Expanded(
                       child: Text(
                         result.fallbackReason!,
                         style: LeafiaTypography.bodySm.copyWith(
-                          color: LeafiaColors.onTerracottaTint,
+                          color: context.leafia.onTerracottaTint,
                         ),
                       ),
                     ),
@@ -1869,7 +1881,7 @@ class _DoctorResultSourceHeader extends StatelessWidget {
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: LeafiaColors.sageTint,
+                  color: context.leafia.sageTint,
                   borderRadius: LeafiaRadii.borderFull,
                 ),
                 child: Text(
@@ -1878,7 +1890,7 @@ class _DoctorResultSourceHeader extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: LeafiaTypography.labelSm.copyWith(
                     fontSize: 11,
-                    color: LeafiaColors.onSageTint,
+                    color: context.leafia.onSageTint,
                   ),
                 ),
               ),
@@ -1921,19 +1933,19 @@ class _DiagnosisCandidateCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final severityStyle = _severityVisuals(candidate.severity);
+    final severityStyle = _severityVisuals(candidate.severity, context.leafia);
 
     return Container(
       padding: const EdgeInsets.all(LeafiaSpacing.gutterLg),
       decoration: BoxDecoration(
-        color: LeafiaColors.surfaceCard,
+        color: context.leafia.surfaceCard,
         borderRadius: LeafiaRadii.borderXl,
         border: Border.all(
           color: index == 0
-              ? LeafiaColors.forestGreen.withValues(alpha: 0.4)
-              : LeafiaColors.outlineSubtle,
+              ? context.leafia.forestGreen.withValues(alpha: 0.4)
+              : context.leafia.outlineSubtle,
         ),
-        boxShadow: LeafiaShadows.card,
+        boxShadow: context.leafia.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1949,8 +1961,8 @@ class _DiagnosisCandidateCard extends StatelessWidget {
                 ),
                 decoration: BoxDecoration(
                   color: index == 0
-                      ? LeafiaColors.forestGreen
-                      : LeafiaColors.surfaceSubtle,
+                      ? context.leafia.forestGreen
+                      : context.leafia.surfaceSubtle,
                   borderRadius: LeafiaRadii.borderFull,
                 ),
                 child: Text(
@@ -1958,8 +1970,8 @@ class _DiagnosisCandidateCard extends StatelessWidget {
                   style: LeafiaTypography.tabular(LeafiaTypography.labelSm)
                       .copyWith(
                         color: index == 0
-                            ? LeafiaColors.onForestGreen
-                            : LeafiaColors.onSurfaceSubtle,
+                            ? context.leafia.onForestGreen
+                            : context.leafia.onSurfaceSubtle,
                       ),
                 ),
               ),
@@ -2010,14 +2022,14 @@ class _DiagnosisCandidateCard extends StatelessWidget {
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
-                            color: LeafiaColors.surfaceSubtle,
+                            color: context.leafia.surfaceSubtle,
                             borderRadius: LeafiaRadii.borderFull,
                           ),
                           child: Text(
                             _formatCategoryLabel(candidate.causeCategory),
                             style: LeafiaTypography.labelSm.copyWith(
                               fontSize: 11,
-                              color: LeafiaColors.onSurfaceSubtle,
+                              color: context.leafia.onSurfaceSubtle,
                             ),
                           ),
                         ),
@@ -2028,7 +2040,7 @@ class _DiagnosisCandidateCard extends StatelessWidget {
                               vertical: 2,
                             ),
                             decoration: BoxDecoration(
-                              color: LeafiaColors.waterTint,
+                              color: context.leafia.waterTint,
                               borderRadius: LeafiaRadii.borderFull,
                             ),
                             child: Text(
@@ -2037,7 +2049,7 @@ class _DiagnosisCandidateCard extends StatelessWidget {
                                 LeafiaTypography.labelSm,
                               ).copyWith(
                                 fontSize: 11,
-                                color: LeafiaColors.onWaterTint,
+                                color: context.leafia.onWaterTint,
                               ),
                             ),
                           ),
@@ -2054,14 +2066,14 @@ class _DiagnosisCandidateCard extends StatelessWidget {
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: LeafiaColors.sageTint,
+                  color: context.leafia.sageTint,
                   borderRadius: LeafiaRadii.borderFull,
                 ),
                 child: Text(
                   '${candidate.confidencePercent}%',
                   style: LeafiaTypography.tabular(
                     LeafiaTypography.labelSm,
-                  ).copyWith(color: LeafiaColors.onSageTint),
+                  ).copyWith(color: context.leafia.onSageTint),
                 ),
               ),
             ],
@@ -2076,25 +2088,25 @@ class _DiagnosisCandidateCard extends StatelessWidget {
                 vertical: LeafiaSpacing.gutterSm,
               ),
               decoration: BoxDecoration(
-                color: LeafiaColors.terracottaTint,
+                color: context.leafia.terracottaTint,
                 borderRadius: LeafiaRadii.borderMd,
                 border: Border.all(
-                  color: LeafiaColors.terracottaClay.withValues(alpha: 0.5),
+                  color: context.leafia.terracottaClay.withValues(alpha: 0.5),
                 ),
               ),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.warning_amber_rounded,
                     size: 16,
-                    color: LeafiaColors.terracottaDeep,
+                    color: context.leafia.terracottaDeep,
                   ),
                   const SizedBox(width: LeafiaSpacing.gutterSm),
                   Expanded(
                     child: Text(
                       'Contagious risk — isolate from neighboring plants until cleared.',
                       style: LeafiaTypography.labelSm.copyWith(
-                        color: LeafiaColors.onTerracottaTint,
+                        color: context.leafia.onTerracottaTint,
                       ),
                     ),
                   ),
@@ -2131,19 +2143,19 @@ class _DiagnosisCandidateCard extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(LeafiaSpacing.gutterMd),
               decoration: BoxDecoration(
-                color: LeafiaColors.surfaceSubtle,
+                color: context.leafia.surfaceSubtle,
                 borderRadius: LeafiaRadii.borderMd,
-                border: Border.all(color: LeafiaColors.outlineSubtle),
+                border: Border.all(color: context.leafia.outlineSubtle),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(top: 1),
                     child: Icon(
                       Icons.shield_outlined,
                       size: 16,
-                      color: LeafiaColors.forestGreen,
+                      color: context.leafia.forestGreen,
                     ),
                   ),
                   const SizedBox(width: LeafiaSpacing.gutterSm),
@@ -2159,7 +2171,7 @@ class _DiagnosisCandidateCard extends StatelessWidget {
                         Text(
                           candidate.preventionAdvice,
                           style: LeafiaTypography.bodySm.copyWith(
-                            color: LeafiaColors.onSurfaceSubtle,
+                            color: context.leafia.onSurfaceSubtle,
                           ),
                         ),
                       ],
@@ -2192,9 +2204,9 @@ class _DiagnosisCandidateCard extends StatelessWidget {
                     ? Icons.check_circle_outline_rounded
                     : Icons.assignment_turned_in_outlined,
                 compact: true,
-                backgroundColor: LeafiaColors.forestGreen,
-                foregroundColor: LeafiaColors.onForestGreen,
-                lipColor: LeafiaColors.forestGreenLip,
+                backgroundColor: context.leafia.forestGreen,
+                foregroundColor: context.leafia.onForestGreen,
+                lipColor: context.leafia.forestGreenLip,
                 onPressed: isBusy ? null : onSaveToHealthHistory,
               ),
               TactileButton(
@@ -2202,9 +2214,9 @@ class _DiagnosisCandidateCard extends StatelessWidget {
                 label: 'Start Treatment',
                 icon: Icons.event_repeat_rounded,
                 compact: true,
-                backgroundColor: LeafiaColors.waterBlueDeep,
-                foregroundColor: LeafiaColors.onWaterBlueDeep,
-                lipColor: LeafiaColors.waterBlueLip,
+                backgroundColor: context.leafia.waterBlueDeep,
+                foregroundColor: context.leafia.onWaterBlueDeep,
+                lipColor: context.leafia.waterBlueLip,
                 onPressed: isBusy ? null : onStartTreatment,
               ),
               if (candidate.recommendQuarantine)
@@ -2213,9 +2225,9 @@ class _DiagnosisCandidateCard extends StatelessWidget {
                   label: isPlantQuarantined ? 'Quarantined' : 'Quarantine',
                   icon: Icons.shield_outlined,
                   compact: true,
-                  backgroundColor: LeafiaColors.terracottaDeep,
-                  foregroundColor: LeafiaColors.onTerracottaDeep,
-                  lipColor: LeafiaColors.terracottaLip,
+                  backgroundColor: context.leafia.terracottaDeep,
+                  foregroundColor: context.leafia.onTerracottaDeep,
+                  lipColor: context.leafia.terracottaLip,
                   onPressed: isBusy ? null : onQuarantine,
                 )
               else
@@ -2255,7 +2267,7 @@ class _TreatmentStepTile extends StatelessWidget {
       checked: checked,
       label: 'Step $stepNumber: $text',
       child: Material(
-        color: checked ? LeafiaColors.sageTint : LeafiaColors.surfaceSubtle,
+        color: checked ? context.leafia.sageTint : context.leafia.surfaceSubtle,
         borderRadius: LeafiaRadii.borderMd,
         child: InkWell(
           borderRadius: LeafiaRadii.borderMd,
@@ -2270,8 +2282,8 @@ class _TreatmentStepTile extends StatelessWidget {
               borderRadius: LeafiaRadii.borderMd,
               border: Border.all(
                 color: checked
-                    ? LeafiaColors.sageBorder
-                    : LeafiaColors.outlineSubtle,
+                    ? context.leafia.sageBorder
+                    : context.leafia.outlineSubtle,
               ),
             ),
             child: Row(
@@ -2285,8 +2297,8 @@ class _TreatmentStepTile extends StatelessWidget {
                         : Icons.radio_button_unchecked_rounded,
                     size: 18,
                     color: checked
-                        ? LeafiaColors.forestGreen
-                        : LeafiaColors.textMuted,
+                        ? context.leafia.forestGreen
+                        : context.leafia.textMuted,
                   ),
                 ),
                 const SizedBox(width: LeafiaSpacing.gutterSm),
@@ -2296,8 +2308,8 @@ class _TreatmentStepTile extends StatelessWidget {
                     style: LeafiaTypography.tabular(LeafiaTypography.bodySm)
                         .copyWith(
                           color: checked
-                              ? LeafiaColors.onSageTint
-                              : LeafiaColors.onSurfaceCard,
+                              ? context.leafia.onSageTint
+                              : context.leafia.onSurfaceCard,
                           decoration: checked
                               ? TextDecoration.lineThrough
                               : TextDecoration.none,
@@ -2314,26 +2326,26 @@ class _TreatmentStepTile extends StatelessWidget {
 }
 
 ({Color bg, Color fg, Color border, IconData icon, String label})
-_severityVisuals(String severity) {
+_severityVisuals(String severity, LeafiaPalette palette) {
   return switch (severity.trim().toLowerCase()) {
     'high' || 'severe' || 'critical' => (
-      bg: LeafiaColors.terracottaTint,
-      fg: LeafiaColors.onTerracottaTint,
-      border: LeafiaColors.terracottaClay,
+      bg: palette.terracottaTint,
+      fg: palette.onTerracottaTint,
+      border: palette.terracottaClay,
       icon: Icons.priority_high_rounded,
       label: 'High',
     ),
     'low' || 'mild' => (
-      bg: LeafiaColors.sageTint,
-      fg: LeafiaColors.onSageTint,
-      border: LeafiaColors.sageBorder,
+      bg: palette.sageTint,
+      fg: palette.onSageTint,
+      border: palette.sageBorder,
       icon: Icons.check_circle_outline_rounded,
       label: 'Low',
     ),
     _ => (
-      bg: LeafiaColors.surfaceSubtle,
-      fg: LeafiaColors.onSurfaceCard,
-      border: LeafiaColors.sunAmber,
+      bg: palette.surfaceSubtle,
+      fg: palette.onSurfaceCard,
+      border: palette.sunAmber,
       icon: Icons.info_outline_rounded,
       label: 'Moderate',
     ),

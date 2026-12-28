@@ -140,7 +140,7 @@ class _EncyclopediaScreenState extends ConsumerState<EncyclopediaScreen> {
     );
 
     return Scaffold(
-      backgroundColor: LeafiaColors.creamCanvas,
+      backgroundColor: context.leafia.canvas,
       bottomNavigationBar: _compareKeys.isNotEmpty
           ? _CompareTrayBar(
               compareKeys: _compareKeys,
@@ -167,9 +167,9 @@ class _EncyclopediaScreenState extends ConsumerState<EncyclopediaScreen> {
                         IconButton(
                           tooltip: 'Back',
                           onPressed: _navigateBack,
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.arrow_back_rounded,
-                            color: LeafiaColors.forestGreen,
+                            color: context.leafia.forestGreen,
                           ),
                         ),
                         const SizedBox(width: LeafiaSpacing.gutterXs),
@@ -209,9 +209,9 @@ class _EncyclopediaScreenState extends ConsumerState<EncyclopediaScreen> {
                       decoration: InputDecoration(
                         hintText:
                             'Search species, family, origin, or soil mix...',
-                        prefixIcon: const Icon(
+                        prefixIcon: Icon(
                           Icons.search_rounded,
-                          color: LeafiaColors.forestGreen,
+                          color: context.leafia.forestGreen,
                         ),
                         suffixIcon: _query.isNotEmpty
                             ? IconButton(
@@ -237,22 +237,22 @@ class _EncyclopediaScreenState extends ConsumerState<EncyclopediaScreen> {
                               Icons.pets_rounded,
                               size: 16,
                               color: _petSafeOnly
-                                  ? LeafiaColors.onSageTint
-                                  : LeafiaColors.forestGreen,
+                                  ? context.leafia.onSageTint
+                                  : context.leafia.forestGreen,
                             ),
                             label: const Text('Pet-Safe'),
                             selected: _petSafeOnly,
-                            selectedColor: LeafiaColors.sageTint,
-                            backgroundColor: LeafiaColors.surfaceCard,
+                            selectedColor: context.leafia.sageTint,
+                            backgroundColor: context.leafia.surfaceCard,
                             side: BorderSide(
                               color: _petSafeOnly
-                                  ? LeafiaColors.forestGreen
-                                  : LeafiaColors.outlineSubtle,
+                                  ? context.leafia.forestGreen
+                                  : context.leafia.outlineSubtle,
                             ),
                             labelStyle: LeafiaTypography.labelSm.copyWith(
                               color: _petSafeOnly
-                                  ? LeafiaColors.onSageTint
-                                  : LeafiaColors.onSurfaceCard,
+                                  ? context.leafia.onSageTint
+                                  : context.leafia.onSurfaceCard,
                             ),
                             showCheckmark: false,
                             onSelected: (selected) {
@@ -268,22 +268,22 @@ class _EncyclopediaScreenState extends ConsumerState<EncyclopediaScreen> {
                                 Icons.wb_sunny_outlined,
                                 size: 16,
                                 color: _fitsMySpaceOnly
-                                    ? LeafiaColors.onSageTint
-                                    : LeafiaColors.forestGreen,
+                                    ? context.leafia.onSageTint
+                                    : context.leafia.forestGreen,
                               ),
                               label: const Text('Fits My Space'),
                               selected: _fitsMySpaceOnly,
-                              selectedColor: LeafiaColors.sageTint,
-                              backgroundColor: LeafiaColors.surfaceCard,
+                              selectedColor: context.leafia.sageTint,
+                              backgroundColor: context.leafia.surfaceCard,
                               side: BorderSide(
                                 color: _fitsMySpaceOnly
-                                    ? LeafiaColors.forestGreen
-                                    : LeafiaColors.outlineSubtle,
+                                    ? context.leafia.forestGreen
+                                    : context.leafia.outlineSubtle,
                               ),
                               labelStyle: LeafiaTypography.labelSm.copyWith(
                                 color: _fitsMySpaceOnly
-                                    ? LeafiaColors.onSageTint
-                                    : LeafiaColors.onSurfaceCard,
+                                    ? context.leafia.onSageTint
+                                    : context.leafia.onSurfaceCard,
                               ),
                               showCheckmark: false,
                               onSelected: (selected) {
@@ -301,17 +301,17 @@ class _EncyclopediaScreenState extends ConsumerState<EncyclopediaScreen> {
                               key: ValueKey('filter-diff-${diff.name}'),
                               label: Text(diff.displayName),
                               selected: _difficultyFilter == diff,
-                              selectedColor: LeafiaColors.sageTint,
-                              backgroundColor: LeafiaColors.surfaceCard,
+                              selectedColor: context.leafia.sageTint,
+                              backgroundColor: context.leafia.surfaceCard,
                               side: BorderSide(
                                 color: _difficultyFilter == diff
-                                    ? LeafiaColors.forestGreen
-                                    : LeafiaColors.outlineSubtle,
+                                    ? context.leafia.forestGreen
+                                    : context.leafia.outlineSubtle,
                               ),
                               labelStyle: LeafiaTypography.labelSm.copyWith(
                                 color: _difficultyFilter == diff
-                                    ? LeafiaColors.onSageTint
-                                    : LeafiaColors.onSurfaceCard,
+                                    ? context.leafia.onSageTint
+                                    : context.leafia.onSurfaceCard,
                               ),
                               showCheckmark: false,
                               onSelected: (_) {
@@ -339,17 +339,17 @@ class _EncyclopediaScreenState extends ConsumerState<EncyclopediaScreen> {
                               key: ValueKey('filter-light-${light.name}'),
                               label: Text(light.displayName),
                               selected: _lightFilter == light,
-                              selectedColor: LeafiaColors.waterTint,
-                              backgroundColor: LeafiaColors.surfaceCard,
+                              selectedColor: context.leafia.waterTint,
+                              backgroundColor: context.leafia.surfaceCard,
                               side: BorderSide(
                                 color: _lightFilter == light
-                                    ? LeafiaColors.waterBlueDeep
-                                    : LeafiaColors.outlineSubtle,
+                                    ? context.leafia.waterBlueDeep
+                                    : context.leafia.outlineSubtle,
                               ),
                               labelStyle: LeafiaTypography.labelSm.copyWith(
                                 color: _lightFilter == light
-                                    ? LeafiaColors.onWaterTint
-                                    : LeafiaColors.onSurfaceSubtle,
+                                    ? context.leafia.onWaterTint
+                                    : context.leafia.onSurfaceSubtle,
                               ),
                               showCheckmark: false,
                               onSelected: (_) {
@@ -376,8 +376,8 @@ class _EncyclopediaScreenState extends ConsumerState<EncyclopediaScreen> {
                             ChoiceChip(
                               label: const Text('All My Spaces'),
                               selected: _selectedSpaceId == null,
-                              selectedColor: LeafiaColors.sageTint,
-                              backgroundColor: LeafiaColors.surfaceSubtle,
+                              selectedColor: context.leafia.sageTint,
+                              backgroundColor: context.leafia.surfaceSubtle,
                               onSelected: (_) =>
                                   setState(() => _selectedSpaceId = null),
                             ),
@@ -388,8 +388,8 @@ class _EncyclopediaScreenState extends ConsumerState<EncyclopediaScreen> {
                                   '${space.name} (${space.lightLevel.displayName})',
                                 ),
                                 selected: _selectedSpaceId == space.id,
-                                selectedColor: LeafiaColors.sageTint,
-                                backgroundColor: LeafiaColors.surfaceSubtle,
+                                selectedColor: context.leafia.sageTint,
+                                backgroundColor: context.leafia.surfaceSubtle,
                                 onSelected: (_) =>
                                     setState(() => _selectedSpaceId = space.id),
                               ),
@@ -416,7 +416,7 @@ class _EncyclopediaScreenState extends ConsumerState<EncyclopediaScreen> {
                             child: Text(
                               'Reset filters',
                               style: LeafiaTypography.labelSm.copyWith(
-                                color: LeafiaColors.forestGreen,
+                                color: context.leafia.forestGreen,
                               ),
                             ),
                           ),
@@ -435,16 +435,16 @@ class _EncyclopediaScreenState extends ConsumerState<EncyclopediaScreen> {
                   child: Container(
                     padding: const EdgeInsets.all(LeafiaSpacing.gutterXl),
                     decoration: BoxDecoration(
-                      color: LeafiaColors.surfaceCard,
+                      color: context.leafia.surfaceCard,
                       borderRadius: LeafiaRadii.borderXl,
-                      boxShadow: LeafiaShadows.card,
+                      boxShadow: context.leafia.cardShadow,
                     ),
                     child: Column(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.search_off_rounded,
                           size: 36,
-                          color: LeafiaColors.textMuted,
+                          color: context.leafia.textMuted,
                         ),
                         const SizedBox(height: LeafiaSpacing.gutterSm),
                         const Text(
@@ -532,7 +532,7 @@ class _EncyclopediaCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final toxStyle = toxicityStyle(entry.toxicity.worstLevel);
+    final toxStyle = toxicityStyle(entry.toxicity.worstLevel, context.leafia);
     final safetyText = entry.petSafe
         ? 'Pet-Safe'
         : entry.toxicity.worstLevel == ToxicityLevel.mildIrritant
@@ -540,7 +540,7 @@ class _EncyclopediaCard extends StatelessWidget {
         : 'Toxic to Pets';
 
     return Material(
-      color: LeafiaColors.surfaceCard,
+      color: context.leafia.surfaceCard,
       borderRadius: LeafiaRadii.borderXl,
       child: InkWell(
         onTap: onTap,
@@ -551,11 +551,11 @@ class _EncyclopediaCard extends StatelessWidget {
             borderRadius: LeafiaRadii.borderXl,
             border: Border.all(
               color: isQueuedCompare
-                  ? LeafiaColors.forestGreen
-                  : LeafiaColors.outlineSubtle,
+                  ? context.leafia.forestGreen
+                  : context.leafia.outlineSubtle,
               width: isQueuedCompare ? 1.5 : 1.0,
             ),
-            boxShadow: LeafiaShadows.card,
+            boxShadow: context.leafia.cardShadow,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -567,12 +567,12 @@ class _EncyclopediaCard extends StatelessWidget {
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
-                      color: LeafiaColors.sageTint,
+                      color: context.leafia.sageTint,
                       borderRadius: LeafiaRadii.borderMd,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.eco_rounded,
-                      color: LeafiaColors.forestGreen,
+                      color: context.leafia.forestGreen,
                       size: 22,
                     ),
                   ),
@@ -602,8 +602,8 @@ class _EncyclopediaCard extends StatelessWidget {
                     icon: Icon(
                       Icons.compare_arrows_rounded,
                       color: isQueuedCompare
-                          ? LeafiaColors.forestGreen
-                          : LeafiaColors.textMuted,
+                          ? context.leafia.forestGreen
+                          : context.leafia.textMuted,
                     ),
                   ),
                   IconButton(
@@ -616,8 +616,8 @@ class _EncyclopediaCard extends StatelessWidget {
                           ? Icons.favorite_rounded
                           : Icons.favorite_border_rounded,
                       color: isSavedToWishlist
-                          ? LeafiaColors.terracottaDeep
-                          : LeafiaColors.textMuted,
+                          ? context.leafia.terracottaDeep
+                          : context.leafia.textMuted,
                     ),
                   ),
                 ],
@@ -630,21 +630,21 @@ class _EncyclopediaCard extends StatelessWidget {
                   _MiniBadge(
                     icon: Icons.wb_sunny_outlined,
                     label: entry.recommendedLight.displayName,
-                    bg: LeafiaColors.surfaceSubtle,
-                    fg: LeafiaColors.onSurfaceSubtle,
+                    bg: context.leafia.surfaceSubtle,
+                    fg: context.leafia.onSurfaceSubtle,
                   ),
                   _MiniBadge(
                     icon: Icons.water_drop_outlined,
                     label: 'Every ${entry.defaultWateringDays}d',
-                    bg: LeafiaColors.waterTint,
-                    fg: LeafiaColors.onWaterTint,
+                    bg: context.leafia.waterTint,
+                    fg: context.leafia.onWaterTint,
                     tabular: true,
                   ),
                   _MiniBadge(
                     icon: Icons.signal_cellular_alt_rounded,
                     label: entry.difficulty.displayName,
-                    bg: LeafiaColors.surfaceSubtle,
-                    fg: LeafiaColors.onSurfaceSubtle,
+                    bg: context.leafia.surfaceSubtle,
+                    fg: context.leafia.onSurfaceSubtle,
                   ),
                   _MiniBadge(
                     icon: toxStyle.icon,
@@ -658,8 +658,8 @@ class _EncyclopediaCard extends StatelessWidget {
                       label: matchingSpaceCount == 1
                           ? 'Fits 1 space'
                           : 'Fits $matchingSpaceCount spaces',
-                      bg: LeafiaColors.sageTint,
-                      fg: LeafiaColors.onSageTint,
+                      bg: context.leafia.sageTint,
+                      fg: context.leafia.onSageTint,
                       tabular: true,
                     ),
                 ],
@@ -731,10 +731,10 @@ class _CompareTrayBar extends StatelessWidget {
         .map((k) => PlantEncyclopedia.byKey(k)?.commonName ?? k)
         .join(' vs ');
     return Container(
-      decoration: const BoxDecoration(
-        color: LeafiaColors.surfaceCard,
-        border: Border(top: BorderSide(color: LeafiaColors.outlineSubtle)),
-        boxShadow: LeafiaShadows.navBar,
+      decoration: BoxDecoration(
+        color: context.leafia.surfaceCard,
+        border: Border(top: BorderSide(color: context.leafia.outlineSubtle)),
+        boxShadow: context.leafia.navBarShadow,
       ),
       child: SafeArea(
         top: false,
@@ -770,18 +770,18 @@ class _CompareTrayBar extends StatelessWidget {
               IconButton(
                 tooltip: 'Clear compare selection',
                 onPressed: onClear,
-                icon: const Icon(
+                icon: Icon(
                   Icons.close_rounded,
-                  color: LeafiaColors.textMuted,
+                  color: context.leafia.textMuted,
                 ),
               ),
               TactileButton(
                 label: 'Compare',
                 icon: Icons.compare_arrows_rounded,
                 compact: true,
-                backgroundColor: LeafiaColors.forestGreen,
-                foregroundColor: LeafiaColors.onForestGreen,
-                lipColor: LeafiaColors.forestGreenLip,
+                backgroundColor: context.leafia.forestGreen,
+                foregroundColor: context.leafia.onForestGreen,
+                lipColor: context.leafia.forestGreenLip,
                 onPressed: onCompare,
               ),
             ],

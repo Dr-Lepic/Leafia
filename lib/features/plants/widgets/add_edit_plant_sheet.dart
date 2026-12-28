@@ -370,7 +370,7 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
             top: Radius.circular(LeafiaRadii.xl),
           ),
           child: Scaffold(
-            backgroundColor: LeafiaColors.creamCanvas,
+            backgroundColor: context.leafia.canvas,
             body: SafeArea(
               top: false,
               child: Column(
@@ -381,7 +381,7 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
                       width: 36,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: LeafiaColors.outlineSubtle,
+                        color: context.leafia.outlineSubtle,
                         borderRadius: LeafiaRadii.borderFull,
                       ),
                     ),
@@ -404,9 +404,9 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
                         IconButton(
                           tooltip: 'Close',
                           onPressed: () => Navigator.of(context).pop(),
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.close_rounded,
-                            color: LeafiaColors.textMuted,
+                            color: context.leafia.textMuted,
                           ),
                         ),
                       ],
@@ -449,19 +449,19 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
                       LeafiaSpacing.pageMargin,
                       LeafiaSpacing.gutterLg,
                     ),
-                    decoration: const BoxDecoration(
-                      color: LeafiaColors.surfaceCard,
+                    decoration: BoxDecoration(
+                      color: context.leafia.surfaceCard,
                       border: Border(
-                        top: BorderSide(color: LeafiaColors.outlineSubtle),
+                        top: BorderSide(color: context.leafia.outlineSubtle),
                       ),
                     ),
                     child: TactileButton(
                       key: const ValueKey('save-plant-button'),
                       label: _isEditing ? 'Save Changes' : 'Save Plant',
                       icon: Icons.check_rounded,
-                      backgroundColor: LeafiaColors.forestGreen,
-                      foregroundColor: LeafiaColors.onForestGreen,
-                      lipColor: LeafiaColors.forestGreenLip,
+                      backgroundColor: context.leafia.forestGreen,
+                      foregroundColor: context.leafia.onForestGreen,
+                      lipColor: context.leafia.forestGreenLip,
                       expand: true,
                       onPressed: _isSaving ? null : () => _savePlant(spaces),
                     ),
@@ -489,9 +489,9 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
             onChanged: (value) => setState(() => _starterQuery = value),
             decoration: InputDecoration(
               hintText: 'Search Monstera, Pothos, Calathea...',
-              prefixIcon: const Icon(
+              prefixIcon: Icon(
                 Icons.search_rounded,
-                color: LeafiaColors.forestGreen,
+                color: context.leafia.forestGreen,
                 size: 20,
               ),
               suffixIcon: _starterQuery.isNotEmpty
@@ -543,13 +543,13 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
                       padding: const EdgeInsets.all(LeafiaSpacing.gutterMd),
                       decoration: BoxDecoration(
                         color: isSelected
-                            ? LeafiaColors.sageTint
-                            : LeafiaColors.surfaceSubtle,
+                            ? context.leafia.sageTint
+                            : context.leafia.surfaceSubtle,
                         borderRadius: LeafiaRadii.borderMd,
                         border: Border.all(
                           color: isSelected
-                              ? LeafiaColors.forestGreen
-                              : LeafiaColors.outlineSubtle,
+                              ? context.leafia.forestGreen
+                              : context.leafia.outlineSubtle,
                           width: isSelected ? 1.5 : 1.0,
                         ),
                       ),
@@ -563,8 +563,8 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
                             overflow: TextOverflow.ellipsis,
                             style: LeafiaTypography.labelLg.copyWith(
                               color: isSelected
-                                  ? LeafiaColors.onSageTint
-                                  : LeafiaColors.onSurfaceCard,
+                                  ? context.leafia.onSageTint
+                                  : context.leafia.onSurfaceCard,
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -581,7 +581,7 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
                             overflow: TextOverflow.ellipsis,
                             style: LeafiaTypography.tabular(
                               LeafiaTypography.labelSm,
-                            ).copyWith(color: LeafiaColors.forestGreen),
+                            ).copyWith(color: context.leafia.forestGreen),
                           ),
                         ],
                       ),
@@ -595,23 +595,23 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
             Container(
               padding: const EdgeInsets.all(LeafiaSpacing.gutterMd),
               decoration: BoxDecoration(
-                color: LeafiaColors.sageTint,
+                color: context.leafia.sageTint,
                 borderRadius: LeafiaRadii.borderBase,
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.tips_and_updates_outlined,
                     size: 16,
-                    color: LeafiaColors.forestGreen,
+                    color: context.leafia.forestGreen,
                   ),
                   const SizedBox(width: LeafiaSpacing.gutterSm),
                   Expanded(
                     child: Text(
                       _selectedEntry!.careTip,
                       style: LeafiaTypography.bodySm.copyWith(
-                        color: LeafiaColors.onSageTint,
+                        color: context.leafia.onSageTint,
                       ),
                     ),
                   ),
@@ -721,15 +721,15 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
       trailing: spaces.isNotEmpty && !_showInlineSpaceCreator
           ? TextButton.icon(
               onPressed: () => setState(() => _showInlineSpaceCreator = true),
-              icon: const Icon(
+              icon: Icon(
                 Icons.add_rounded,
                 size: 18,
-                color: LeafiaColors.forestGreen,
+                color: context.leafia.forestGreen,
               ),
               label: Text(
                 'New Space',
                 style: LeafiaTypography.labelSm.copyWith(
-                  color: LeafiaColors.forestGreen,
+                  color: context.leafia.forestGreen,
                 ),
               ),
             )
@@ -746,17 +746,17 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
                   ChoiceChip(
                     label: Text(space.name),
                     selected: activeSpaceId == space.id,
-                    selectedColor: LeafiaColors.sageTint,
-                    backgroundColor: LeafiaColors.surfaceSubtle,
+                    selectedColor: context.leafia.sageTint,
+                    backgroundColor: context.leafia.surfaceSubtle,
                     side: BorderSide(
                       color: activeSpaceId == space.id
-                          ? LeafiaColors.forestGreen
-                          : LeafiaColors.outlineSubtle,
+                          ? context.leafia.forestGreen
+                          : context.leafia.outlineSubtle,
                     ),
                     labelStyle: LeafiaTypography.labelSm.copyWith(
                       color: activeSpaceId == space.id
-                          ? LeafiaColors.onSageTint
-                          : LeafiaColors.onSurfaceSubtle,
+                          ? context.leafia.onSageTint
+                          : context.leafia.onSurfaceSubtle,
                     ),
                     onSelected: (_) =>
                         setState(() => _selectedSpaceId = space.id),
@@ -769,9 +769,9 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
             Container(
               padding: const EdgeInsets.all(LeafiaSpacing.gutterMd),
               decoration: BoxDecoration(
-                color: LeafiaColors.surfaceSubtle,
+                color: context.leafia.surfaceSubtle,
                 borderRadius: LeafiaRadii.borderMd,
-                border: Border.all(color: LeafiaColors.sageBorder),
+                border: Border.all(color: context.leafia.sageBorder),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -801,8 +801,8 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
                         ChoiceChip(
                           label: Text(level.displayName),
                           selected: _newSpaceLight == level,
-                          selectedColor: LeafiaColors.sageTint,
-                          backgroundColor: LeafiaColors.surfaceCard,
+                          selectedColor: context.leafia.sageTint,
+                          backgroundColor: context.leafia.surfaceCard,
                           onSelected: (_) =>
                               setState(() => _newSpaceLight = level),
                         ),
@@ -833,9 +833,9 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
                       TactileButton(
                         label: 'Create Space',
                         compact: true,
-                        backgroundColor: LeafiaColors.forestGreen,
-                        foregroundColor: LeafiaColors.onForestGreen,
-                        lipColor: LeafiaColors.forestGreenLip,
+                        backgroundColor: context.leafia.forestGreen,
+                        foregroundColor: context.leafia.onForestGreen,
+                        lipColor: context.leafia.forestGreenLip,
                         onPressed: () => _createInlineSpace(spaces.length),
                       ),
                     ],
@@ -862,17 +862,17 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
           ChoiceChip(
             label: const Text('None'),
             selected: _selectedSoilMixId == null,
-            selectedColor: LeafiaColors.sageTint,
-            backgroundColor: LeafiaColors.surfaceSubtle,
+            selectedColor: context.leafia.sageTint,
+            backgroundColor: context.leafia.surfaceSubtle,
             side: BorderSide(
               color: _selectedSoilMixId == null
-                  ? LeafiaColors.forestGreen
-                  : LeafiaColors.outlineSubtle,
+                  ? context.leafia.forestGreen
+                  : context.leafia.outlineSubtle,
             ),
             labelStyle: LeafiaTypography.labelSm.copyWith(
               color: _selectedSoilMixId == null
-                  ? LeafiaColors.onSageTint
-                  : LeafiaColors.onSurfaceSubtle,
+                  ? context.leafia.onSageTint
+                  : context.leafia.onSurfaceSubtle,
             ),
             onSelected: (_) => setState(() => _selectedSoilMixId = null),
           ),
@@ -880,17 +880,17 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
             ChoiceChip(
               label: Text(item.mix.name),
               selected: _selectedSoilMixId == item.mix.id,
-              selectedColor: LeafiaColors.sageTint,
-              backgroundColor: LeafiaColors.surfaceSubtle,
+              selectedColor: context.leafia.sageTint,
+              backgroundColor: context.leafia.surfaceSubtle,
               side: BorderSide(
                 color: _selectedSoilMixId == item.mix.id
-                    ? LeafiaColors.forestGreen
-                    : LeafiaColors.outlineSubtle,
+                    ? context.leafia.forestGreen
+                    : context.leafia.outlineSubtle,
               ),
               labelStyle: LeafiaTypography.labelSm.copyWith(
                 color: _selectedSoilMixId == item.mix.id
-                    ? LeafiaColors.onSageTint
-                    : LeafiaColors.onSurfaceSubtle,
+                    ? context.leafia.onSageTint
+                    : context.leafia.onSurfaceSubtle,
               ),
               onSelected: (_) =>
                   setState(() => _selectedSoilMixId = item.mix.id),
@@ -914,17 +914,17 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
                 ChoiceChip(
                   label: Text(material.displayName),
                   selected: _potMaterial == material,
-                  selectedColor: LeafiaColors.terracottaTint,
-                  backgroundColor: LeafiaColors.surfaceSubtle,
+                  selectedColor: context.leafia.terracottaTint,
+                  backgroundColor: context.leafia.surfaceSubtle,
                   side: BorderSide(
                     color: _potMaterial == material
-                        ? LeafiaColors.terracottaDeep
-                        : LeafiaColors.outlineSubtle,
+                        ? context.leafia.terracottaDeep
+                        : context.leafia.outlineSubtle,
                   ),
                   labelStyle: LeafiaTypography.labelSm.copyWith(
                     color: _potMaterial == material
-                        ? LeafiaColors.onTerracottaTint
-                        : LeafiaColors.onSurfaceSubtle,
+                        ? context.leafia.onTerracottaTint
+                        : context.leafia.onSurfaceSubtle,
                   ),
                   onSelected: (_) => setState(() => _potMaterial = material),
                 ),
@@ -949,8 +949,8 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
               'Has Drainage Hole',
               style: LeafiaTypography.bodyMd,
             ),
-            activeThumbColor: LeafiaColors.forestGreen,
-            activeTrackColor: LeafiaColors.sageTint,
+            activeThumbColor: context.leafia.forestGreen,
+            activeTrackColor: context.leafia.sageTint,
             value: _hasDrainage,
             onChanged: (value) => setState(() => _hasDrainage = value),
           ),
@@ -973,17 +973,17 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
                 ChoiceChip(
                   label: Text(method.displayName),
                   selected: _wateringMethod == method,
-                  selectedColor: LeafiaColors.waterTint,
-                  backgroundColor: LeafiaColors.surfaceSubtle,
+                  selectedColor: context.leafia.waterTint,
+                  backgroundColor: context.leafia.surfaceSubtle,
                   side: BorderSide(
                     color: _wateringMethod == method
-                        ? LeafiaColors.waterBlueDeep
-                        : LeafiaColors.outlineSubtle,
+                        ? context.leafia.waterBlueDeep
+                        : context.leafia.outlineSubtle,
                   ),
                   labelStyle: LeafiaTypography.labelSm.copyWith(
                     color: _wateringMethod == method
-                        ? LeafiaColors.onWaterTint
-                        : LeafiaColors.onSurfaceSubtle,
+                        ? context.leafia.onWaterTint
+                        : context.leafia.onSurfaceSubtle,
                   ),
                   onSelected: (_) => setState(() => _wateringMethod = method),
                 ),
@@ -997,15 +997,15 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
                 vertical: LeafiaSpacing.gutterSm,
               ),
               decoration: BoxDecoration(
-                color: LeafiaColors.waterTint,
+                color: context.leafia.waterTint,
                 borderRadius: LeafiaRadii.borderMd,
               ),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.water_drop_rounded,
                     size: 18,
-                    color: LeafiaColors.waterBlueDeep,
+                    color: context.leafia.waterBlueDeep,
                   ),
                   const SizedBox(width: LeafiaSpacing.gutterSm),
                   Expanded(
@@ -1014,7 +1014,7 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
                       key: const ValueKey('watering-interval-label'),
                       style: LeafiaTypography.tabular(
                         LeafiaTypography.labelLg,
-                      ).copyWith(color: LeafiaColors.onWaterTint),
+                      ).copyWith(color: context.leafia.onWaterTint),
                     ),
                   ),
                   IconButton(
@@ -1022,9 +1022,9 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
                     onPressed: _wateringIntervalDays > 1
                         ? () => setState(() => _wateringIntervalDays -= 1)
                         : null,
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.remove_circle_outline_rounded,
-                      color: LeafiaColors.waterBlueDeep,
+                      color: context.leafia.waterBlueDeep,
                     ),
                   ),
                   IconButton(
@@ -1032,9 +1032,9 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
                     onPressed: _wateringIntervalDays < 90
                         ? () => setState(() => _wateringIntervalDays += 1)
                         : null,
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.add_circle_outline_rounded,
-                      color: LeafiaColors.waterBlueDeep,
+                      color: context.leafia.waterBlueDeep,
                     ),
                   ),
                 ],
@@ -1052,8 +1052,8 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
               'Avoid wet crowns or leaf spots on fuzzy/succulent leaves.',
               style: LeafiaTypography.bodySm,
             ),
-            activeThumbColor: LeafiaColors.forestGreen,
-            activeTrackColor: LeafiaColors.sageTint,
+            activeThumbColor: context.leafia.forestGreen,
+            activeTrackColor: context.leafia.sageTint,
             value: _mistingSensitive,
             onChanged: (value) => setState(() => _mistingSensitive = value),
           ),
@@ -1090,17 +1090,17 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
                 ChoiceChip(
                   label: Text(status.displayName),
                   selected: _status == status,
-                  selectedColor: LeafiaColors.sageTint,
-                  backgroundColor: LeafiaColors.surfaceSubtle,
+                  selectedColor: context.leafia.sageTint,
+                  backgroundColor: context.leafia.surfaceSubtle,
                   side: BorderSide(
                     color: _status == status
-                        ? LeafiaColors.forestGreen
-                        : LeafiaColors.outlineSubtle,
+                        ? context.leafia.forestGreen
+                        : context.leafia.outlineSubtle,
                   ),
                   labelStyle: LeafiaTypography.labelSm.copyWith(
                     color: _status == status
-                        ? LeafiaColors.onSageTint
-                        : LeafiaColors.onSurfaceSubtle,
+                        ? context.leafia.onSageTint
+                        : context.leafia.onSurfaceSubtle,
                   ),
                   onSelected: (_) => setState(() => _status = status),
                 ),
@@ -1125,25 +1125,25 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
   Widget _buildPetSafetyChip({required String label, required bool? value}) {
     final selected = _petSafe == value;
     final activeBg = value == false
-        ? LeafiaColors.terracottaTint
-        : LeafiaColors.sageTint;
+        ? context.leafia.terracottaTint
+        : context.leafia.sageTint;
     final activeFg = value == false
-        ? LeafiaColors.onTerracottaTint
-        : LeafiaColors.onSageTint;
+        ? context.leafia.onTerracottaTint
+        : context.leafia.onSageTint;
     final activeBorder = value == false
-        ? LeafiaColors.terracottaDeep
-        : LeafiaColors.forestGreen;
+        ? context.leafia.terracottaDeep
+        : context.leafia.forestGreen;
 
     return ChoiceChip(
       label: Text(label),
       selected: selected,
       selectedColor: activeBg,
-      backgroundColor: LeafiaColors.surfaceSubtle,
+      backgroundColor: context.leafia.surfaceSubtle,
       side: BorderSide(
-        color: selected ? activeBorder : LeafiaColors.outlineSubtle,
+        color: selected ? activeBorder : context.leafia.outlineSubtle,
       ),
       labelStyle: LeafiaTypography.labelSm.copyWith(
-        color: selected ? activeFg : LeafiaColors.onSurfaceSubtle,
+        color: selected ? activeFg : context.leafia.onSurfaceSubtle,
       ),
       onSelected: (_) => setState(() => _petSafe = value),
     );
@@ -1167,9 +1167,9 @@ class _FormSectionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: LeafiaColors.surfaceCard,
+        color: context.leafia.surfaceCard,
         borderRadius: LeafiaRadii.borderXl,
-        boxShadow: LeafiaShadows.card,
+        boxShadow: context.leafia.cardShadow,
       ),
       child: Material(
         type: MaterialType.transparency,

@@ -181,9 +181,9 @@ class _RemindersSectionState extends ConsumerState<RemindersSection> {
             onToggle: (value) => _toggleMorning(value, prefs),
             onTimeTap: () => _pickMorningTime(prefs),
           ),
-          const Padding(
+          Padding(
             padding: EdgeInsets.symmetric(vertical: LeafiaSpacing.gutterMd),
-            child: Divider(height: 1, color: LeafiaColors.outlineSubtle),
+            child: Divider(height: 1, color: context.leafia.outlineSubtle),
           ),
           _ReminderRow(
             title: 'Evening Check-in',
@@ -264,10 +264,10 @@ class _ReminderRow extends StatelessWidget {
                 child: Switch(
                   key: switchKey,
                   value: enabled,
-                  activeThumbColor: LeafiaColors.onForestGreen,
-                  activeTrackColor: LeafiaColors.forestGreen,
-                  inactiveThumbColor: LeafiaColors.textMuted,
-                  inactiveTrackColor: LeafiaColors.surfaceSubtle,
+                  activeThumbColor: context.leafia.onForestGreen,
+                  activeTrackColor: context.leafia.forestGreen,
+                  inactiveThumbColor: context.leafia.textMuted,
+                  inactiveTrackColor: context.leafia.surfaceSubtle,
                   onChanged: busy ? null : onToggle,
                 ),
               ),
@@ -300,13 +300,13 @@ class _ReminderRow extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: enabled
-                          ? LeafiaColors.sageTint
-                          : LeafiaColors.surfaceSubtle,
+                          ? context.leafia.sageTint
+                          : context.leafia.surfaceSubtle,
                       borderRadius: LeafiaRadii.borderFull,
                       border: Border.all(
                         color: enabled
-                            ? LeafiaColors.sageBorder
-                            : LeafiaColors.outlineSubtle,
+                            ? context.leafia.sageBorder
+                            : context.leafia.outlineSubtle,
                       ),
                     ),
                     child: Row(
@@ -316,8 +316,8 @@ class _ReminderRow extends StatelessWidget {
                           Icons.schedule_rounded,
                           size: 16,
                           color: enabled
-                              ? LeafiaColors.forestGreen
-                              : LeafiaColors.textMuted,
+                              ? context.leafia.forestGreen
+                              : context.leafia.textMuted,
                         ),
                         const SizedBox(width: LeafiaSpacing.gutterXs),
                         Text(
@@ -326,8 +326,8 @@ class _ReminderRow extends StatelessWidget {
                             LeafiaTypography.labelSm,
                           ).copyWith(
                             color: enabled
-                                ? LeafiaColors.onSageTint
-                                : LeafiaColors.onSurfaceSubtle,
+                                ? context.leafia.onSageTint
+                                : context.leafia.onSurfaceSubtle,
                           ),
                         ),
                         const SizedBox(width: LeafiaSpacing.gutterXs),
@@ -335,8 +335,8 @@ class _ReminderRow extends StatelessWidget {
                           Icons.edit_outlined,
                           size: 14,
                           color: enabled
-                              ? LeafiaColors.forestGreen
-                              : LeafiaColors.textMuted,
+                              ? context.leafia.forestGreen
+                              : context.leafia.textMuted,
                         ),
                       ],
                     ),

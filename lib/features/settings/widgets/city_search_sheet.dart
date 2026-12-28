@@ -111,7 +111,7 @@ class _CitySearchSheetState extends ConsumerState<CitySearchSheet> {
       ),
       padding: EdgeInsets.only(bottom: bottomInset),
       decoration: BoxDecoration(
-        color: LeafiaColors.creamCanvas,
+        color: context.leafia.canvas,
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(LeafiaRadii.xl),
         ),
@@ -126,7 +126,7 @@ class _CitySearchSheetState extends ConsumerState<CitySearchSheet> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: LeafiaColors.outlineSubtle,
+                color: context.leafia.outlineSubtle,
                 borderRadius: LeafiaRadii.borderFull,
               ),
             ),
@@ -162,17 +162,17 @@ class _CitySearchSheetState extends ConsumerState<CitySearchSheet> {
                   },
                   decoration: InputDecoration(
                     hintText: 'Search city (e.g., Dhaka, Tokyo, London)',
-                    prefixIcon: const Icon(
+                    prefixIcon: Icon(
                       Icons.search_rounded,
-                      color: LeafiaColors.forestGreen,
+                      color: context.leafia.forestGreen,
                     ),
                     suffixIcon: hasQuery
                         ? IconButton(
                             key: const ValueKey('city-search-clear'),
                             tooltip: 'Clear search',
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.close_rounded,
-                              color: LeafiaColors.textMuted,
+                              color: context.leafia.textMuted,
                             ),
                             onPressed: () {
                               _debounce?.cancel();
@@ -195,12 +195,12 @@ class _CitySearchSheetState extends ConsumerState<CitySearchSheet> {
                     ),
                     const Spacer(),
                     if (_isSearching || _isSaving)
-                      const SizedBox(
+                      SizedBox(
                         width: 16,
                         height: 16,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: LeafiaColors.forestGreen,
+                          color: context.leafia.forestGreen,
                         ),
                       ),
                   ],
@@ -220,9 +220,9 @@ class _CitySearchSheetState extends ConsumerState<CitySearchSheet> {
                     child: Container(
                       padding: const EdgeInsets.all(LeafiaSpacing.gutterLg),
                       decoration: BoxDecoration(
-                        color: LeafiaColors.surfaceCard,
+                        color: context.leafia.surfaceCard,
                         borderRadius: LeafiaRadii.borderLg,
-                        border: Border.all(color: LeafiaColors.outlineSubtle),
+                        border: Border.all(color: context.leafia.outlineSubtle),
                       ),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
@@ -300,7 +300,7 @@ class _CityOptionTile extends StatelessWidget {
       selected: isSelected,
       label: location.displayLabel,
       child: Material(
-        color: isSelected ? LeafiaColors.sageTint : LeafiaColors.surfaceCard,
+        color: isSelected ? context.leafia.sageTint : context.leafia.surfaceCard,
         borderRadius: LeafiaRadii.borderMd,
         child: InkWell(
           borderRadius: LeafiaRadii.borderMd,
@@ -315,8 +315,8 @@ class _CityOptionTile extends StatelessWidget {
               borderRadius: LeafiaRadii.borderMd,
               border: Border.all(
                 color: isSelected
-                    ? LeafiaColors.forestGreen
-                    : LeafiaColors.outlineSubtle,
+                    ? context.leafia.forestGreen
+                    : context.leafia.outlineSubtle,
               ),
             ),
             child: Row(
@@ -325,8 +325,8 @@ class _CityOptionTile extends StatelessWidget {
                   Icons.location_on_outlined,
                   size: 20,
                   color: isSelected
-                      ? LeafiaColors.forestGreen
-                      : LeafiaColors.textMuted,
+                      ? context.leafia.forestGreen
+                      : context.leafia.textMuted,
                 ),
                 const SizedBox(width: LeafiaSpacing.gutterMd),
                 Expanded(
@@ -339,8 +339,8 @@ class _CityOptionTile extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: LeafiaTypography.labelLg.copyWith(
                           color: isSelected
-                              ? LeafiaColors.onSageTint
-                              : LeafiaColors.onSurfaceCard,
+                              ? context.leafia.onSageTint
+                              : context.leafia.onSurfaceCard,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -354,10 +354,10 @@ class _CityOptionTile extends StatelessWidget {
                   ),
                 ),
                 if (isSelected)
-                  const Icon(
+                  Icon(
                     Icons.check_circle_rounded,
                     size: 20,
-                    color: LeafiaColors.forestGreen,
+                    color: context.leafia.forestGreen,
                   ),
               ],
             ),

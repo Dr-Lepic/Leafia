@@ -47,10 +47,10 @@ class FeedingLogCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: LeafiaColors.surfaceCard,
+        color: context.leafia.surfaceCard,
         borderRadius: LeafiaRadii.borderXl,
-        border: Border.all(color: LeafiaColors.outlineSubtle),
-        boxShadow: LeafiaShadows.card,
+        border: Border.all(color: context.leafia.outlineSubtle),
+        boxShadow: context.leafia.cardShadow,
       ),
       child: Material(
         color: Colors.transparent,
@@ -65,10 +65,10 @@ class FeedingLogCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.eco_outlined,
                 size: 20,
-                color: LeafiaColors.forestGreen,
+                color: context.leafia.forestGreen,
               ),
               const SizedBox(width: LeafiaSpacing.gutterSm),
               const Expanded(
@@ -102,14 +102,14 @@ class FeedingLogCard extends StatelessWidget {
                               Text(
                                 'View all',
                                 style: LeafiaTypography.labelSm.copyWith(
-                                  color: LeafiaColors.forestGreen,
+                                  color: context.leafia.forestGreen,
                                 ),
                               ),
                               const SizedBox(width: 2),
-                              const Icon(
+                              Icon(
                                 Icons.chevron_right_rounded,
                                 size: 18,
-                                color: LeafiaColors.forestGreen,
+                                color: context.leafia.forestGreen,
                               ),
                             ],
                           ),
@@ -132,9 +132,9 @@ class FeedingLogCard extends StatelessWidget {
                     dateLabel: _formatDate(displayed[i].log.loggedAt),
                   ),
                   if (i + 1 < displayed.length)
-                    const Divider(
+                    Divider(
                       height: LeafiaSpacing.gutterLg,
-                      color: LeafiaColors.outlineSubtle,
+                      color: context.leafia.outlineSubtle,
                     ),
                 ],
               ],
@@ -171,14 +171,14 @@ class _FeedingLogRow extends StatelessWidget {
         Container(
           width: 32,
           height: 32,
-          decoration: const BoxDecoration(
-            color: LeafiaColors.sageTint,
+          decoration: BoxDecoration(
+            color: context.leafia.sageTint,
             shape: BoxShape.circle,
           ),
-          child: const Icon(
+          child: Icon(
             Icons.spa_outlined,
             size: 16,
-            color: LeafiaColors.forestGreen,
+            color: context.leafia.forestGreen,
           ),
         ),
         const SizedBox(width: LeafiaSpacing.gutterMd),
@@ -203,7 +203,7 @@ class _FeedingLogRow extends StatelessWidget {
                     dateLabel,
                     style: LeafiaTypography.tabular(
                       LeafiaTypography.labelSm,
-                    ).copyWith(color: LeafiaColors.textMuted),
+                    ).copyWith(color: context.leafia.textMuted),
                   ),
                 ],
               ),
@@ -216,7 +216,7 @@ class _FeedingLogRow extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: LeafiaTypography.tabular(
                   LeafiaTypography.bodySm,
-                ).copyWith(color: LeafiaColors.onSageTint),
+                ).copyWith(color: context.leafia.onSageTint),
               ),
               if (note != null && note.isNotEmpty) ...[
                 const SizedBox(height: LeafiaSpacing.gutterXs),
@@ -251,14 +251,14 @@ class _EmptyFeedingLog extends StatelessWidget {
           Container(
             width: 40,
             height: 40,
-            decoration: const BoxDecoration(
-              color: LeafiaColors.surfaceSubtle,
+            decoration: BoxDecoration(
+              color: context.leafia.surfaceSubtle,
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.science_outlined,
               size: 20,
-              color: LeafiaColors.textMuted,
+              color: context.leafia.textMuted,
             ),
           ),
           const SizedBox(width: LeafiaSpacing.gutterMd),
