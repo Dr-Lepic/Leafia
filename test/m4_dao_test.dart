@@ -520,19 +520,19 @@ void main() {
             .select(RecipesTab.fertilizers);
         expect(container.read(recipesTabProvider), RecipesTab.fertilizers);
 
-        final allProps = await container.read(
-          allPropagationsStreamProvider.future,
-        );
+        final allProps = await container
+            .listen(allPropagationsStreamProvider.future, (_, _) {})
+            .read();
         expect(allProps.length, 3);
 
-        final fertSummaries = await container.read(
-          fertilizerSummariesStreamProvider.future,
-        );
+        final fertSummaries = await container
+            .listen(fertilizerSummariesStreamProvider.future, (_, _) {})
+            .read();
         expect(fertSummaries.length, 2);
 
-        final feedingLogs = await container.read(
-          recentFeedingLogsStreamProvider.future,
-        );
+        final feedingLogs = await container
+            .listen(recentFeedingLogsStreamProvider.future, (_, _) {})
+            .read();
         expect(feedingLogs.length, 1);
       },
     );
