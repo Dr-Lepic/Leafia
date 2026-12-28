@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_due_today_label">Leafia · Due Today</string>
+    <string name="widget_due_today_description">Glanceable count of houseplants needing care today with one-tap access to your Today queue.</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="leafia_widget_bg">#F7F6F1</color>
+    <color name="leafia_widget_border">#E3E3DE</color>
+    <color name="leafia_widget_ink">#1B1C19</color>
+    <color name="leafia_widget_muted">#58605A</color>
+    <color name="leafia_widget_forest">#2D5A43</color>
+    <color name="leafia_widget_badge_bg">#E5F2FF</color>
+    <color name="leafia_widget_badge_ink">#004C6E</color>
+</resources>

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:leafia/app/router.dart';
 import 'package:leafia/app/theme.dart';
+import 'package:leafia/core/services/home_widget_service.dart';
 import 'package:leafia/core/services/notification_service.dart';
 import 'package:leafia/data/db/daos/care_dao.dart';
 import 'package:leafia/data/providers/database_providers.dart';
@@ -47,6 +48,17 @@ class _LeafiaAppState extends ConsumerState<LeafiaApp> {
 
   Future<void> _wireNotificationDeepLinks() async {
     try {
+      final widgetRoute = await ref
+          .read(homeWidgetServiceProvider)
+          .consumePendingWidgetRoute();
+      if (mounted && widgetRoute != null) {
+        ref.read(routerProvider).go(widgetRoute);
+      }
+    } catch (_) {
+      // Safe no-op on non-Android platforms or headless tests.
+    }
+
+    try {
       final service = ref.read(notificationServiceProvider);
       await service.ensureInitialized(
         onNotificationTap: _handleNotificationPayload,
@@ -57,6 +69,28 @@ class _LeafiaAppState extends ConsumerState<LeafiaApp> {
     } catch (_) {
       // Safe no-op in headless/unsupported platforms without notification plugin.
     }
+  }
+
+  void _syncHomeWidget({
+    List<DueCareTask>? dueTasks,
+    int? completedCount,
+  }) {
+    final resolvedDue =
+        dueTasks ??
+        ref.read(allDueSchedulesStreamProvider).asData?.value ??
+        const <DueCareTask>[];
+    final resolvedCompleted =
+        completedCount ??
+        ref.read(completedTodayStreamProvider).asData?.value.length ??
+        0;
+    final snapshot = HomeWidgetSnapshot.fromTodayQueue(
+      dueTasks: resolvedDue,
+      completedTodayCount: resolvedCompleted,
+      now: ref.read(todayClockProvider)(),
+    );
+    unawaited(
+      ref.read(homeWidgetServiceProvider).syncDueTodayWidget(snapshot),
+    );
   }
 
   @override
@@ -76,7 +110,17 @@ class _LeafiaAppState extends ConsumerState<LeafiaApp> {
             .read(notificationPrefsProvider.notifier)
             .syncRemindersForDueTasks(dueTasks),
       );
+      _syncHomeWidget(dueTasks: dueTasks);
     });
+
+    ref.listen<AsyncValue<List<CompletedCareLogItem>>>(
+      completedTodayStreamProvider,
+      (previous, next) {
+        final completed = next.asData?.value;
+        if (completed == null) return;
+        _syncHomeWidget(completedCount: completed.length);
+      },
+    );
 
     return MaterialApp.router(
       title: 'Leafia',

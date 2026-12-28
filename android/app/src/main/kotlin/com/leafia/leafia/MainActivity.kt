@@ -1,10 +1,12 @@
 package com.leafia.leafia
 
 import android.content.Context
+import android.content.Intent
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.os.Bundle
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
@@ -14,10 +16,54 @@ class MainActivity : FlutterActivity() {
     companion object {
         private const val LIGHT_EVENT_CHANNEL = "com.leafia.leafia/ambient_light"
         private const val LIGHT_METHOD_CHANNEL = "com.leafia.leafia/ambient_light_control"
+        private const val HOME_WIDGET_CHANNEL = "com.leafia.leafia/home_widget"
+    }
+
+    private var pendingWidgetRoute: String? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        captureWidgetRoute(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        captureWidgetRoute(intent)
+    }
+
+    private fun captureWidgetRoute(intent: Intent?) {
+        val route = intent?.getStringExtra(LeafiaDueTodayWidgetProvider.EXTRA_WIDGET_ROUTE)
+        if (!route.isNullOrBlank()) {
+            pendingWidgetRoute = route
+        }
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            HOME_WIDGET_CHANNEL
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "updateDueTodayWidget" -> {
+                    val payload = call.arguments as? Map<*, *>
+                    if (payload != null) {
+                        LeafiaDueTodayWidgetProvider.saveAndRefresh(applicationContext, payload)
+                        result.success(true)
+                    } else {
+                        result.success(false)
+                    }
+                }
+                "consumePendingWidgetRoute" -> {
+                    val route = pendingWidgetRoute
+                    pendingWidgetRoute = null
+                    result.success(route)
+                }
+                else -> result.notImplemented()
+            }
+        }
 
         val sensorManager = getSystemService(Context.SENSOR_SERVICE) as? SensorManager
         val lightSensor = sensorManager?.getDefaultSensor(Sensor.TYPE_LIGHT)
