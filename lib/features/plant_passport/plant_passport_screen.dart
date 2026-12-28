@@ -383,11 +383,13 @@ class _PlantPassportScreenState extends ConsumerState<PlantPassportScreen> {
                                       begin: Alignment.topCenter,
                                       end: Alignment.bottomCenter,
                                       colors: [
-                                        LeafiaColors.onCreamCanvas
-                                            .withValues(alpha: 0.32),
+                                        palette.photoScrim.withValues(
+                                          alpha: 0.32,
+                                        ),
                                         Colors.transparent,
-                                        LeafiaColors.onCreamCanvas
-                                            .withValues(alpha: 0.24),
+                                        palette.photoScrim.withValues(
+                                          alpha: 0.24,
+                                        ),
                                       ],
                                     ),
                                   ),
@@ -461,31 +463,35 @@ class _PlantPassportScreenState extends ConsumerState<PlantPassportScreen> {
                       ],
                     ),
 
-                    // Main Passport Content
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        LeafiaSpacing.pageMargin,
-                        46,
-                        LeafiaSpacing.pageMargin,
-                        LeafiaSpacing.section,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Identity Section
-                          Text(
-                            plant.nickname,
-                            style: LeafiaTypography.headlineLgMobile.copyWith(
-                              color: palette.onCanvas,
-                            ),
+                    // Main Passport Content (comfortable measure on wide viewports)
+                    Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          maxWidth: LeafiaSpacing.maxContentWidth,
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            LeafiaSpacing.pageMargin,
+                            46,
+                            LeafiaSpacing.pageMargin,
+                            LeafiaSpacing.section,
                           ),
-                          const SizedBox(height: LeafiaSpacing.gutterXs),
-                          Text(
-                            plant.speciesName,
-                            style: LeafiaTypography.bodyMd.copyWith(
-                              color: palette.textMuted,
-                            ),
-                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // Identity Section
+                              Text(
+                                plant.nickname,
+                                style: LeafiaTypography.headlineLgMobile
+                                    .copyWith(color: palette.onCanvas),
+                              ),
+                              const SizedBox(height: LeafiaSpacing.gutterXs),
+                              Text(
+                                plant.speciesName,
+                                style: LeafiaTypography.speciesItalic.copyWith(
+                                  color: palette.textMuted,
+                                ),
+                              ),
                           const SizedBox(height: LeafiaSpacing.gutterMd),
                           Wrap(
                             spacing: LeafiaSpacing.gutterSm,
@@ -581,21 +587,25 @@ class _PlantPassportScreenState extends ConsumerState<PlantPassportScreen> {
 
                           const SizedBox(height: LeafiaSpacing.section),
 
-                          // Growth Journal Strip
-                          GrowthJournalStrip(
-                            photos: data.growthPhotos,
-                            onAddGhostPhoto: () {
-                              context.push('/plants/${plant.id}/ghost-camera');
-                            },
-                            onTapPhoto: (index) => _openGrowthTimeline(
-                              data,
-                              initialAfterIndex: index,
-                            ),
-                            onComparePressed: data.growthPhotos.length >= 2
-                                ? () => _openGrowthTimeline(data)
-                                : null,
+                              // Growth Journal Strip
+                              GrowthJournalStrip(
+                                photos: data.growthPhotos,
+                                onAddGhostPhoto: () {
+                                  context.push(
+                                    '/plants/${plant.id}/ghost-camera',
+                                  );
+                                },
+                                onTapPhoto: (index) => _openGrowthTimeline(
+                                  data,
+                                  initialAfterIndex: index,
+                                ),
+                                onComparePressed: data.growthPhotos.length >= 2
+                                    ? () => _openGrowthTimeline(data)
+                                    : null,
+                              ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
                     ),
                   ],
@@ -786,7 +796,7 @@ class _StickyPassportActionBar extends StatelessWidget {
         backgroundColor: palette.waterBlueDeep,
         foregroundColor: palette.onWaterBlueDeep,
         lipColor: palette.waterBlueLip,
-        fillColor: palette.waterTint.withValues(alpha: 0.35),
+        fillColor: palette.waterWaveFill,
         onCompleted: onTrigger,
       ),
       CareTaskType.fertilize => HoldToActButton(
@@ -797,7 +807,7 @@ class _StickyPassportActionBar extends StatelessWidget {
         backgroundColor: palette.forestGreen,
         foregroundColor: palette.onForestGreen,
         lipColor: palette.forestGreenLip,
-        fillColor: palette.sageTint.withValues(alpha: 0.28),
+        fillColor: palette.feedWaveFill,
         onCompleted: onTrigger,
       ),
       CareTaskType.rotate => TactileButton(

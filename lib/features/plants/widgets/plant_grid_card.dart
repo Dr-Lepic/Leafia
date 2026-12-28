@@ -82,10 +82,10 @@ class PlantGridCard extends ConsumerWidget {
                                     begin: Alignment.bottomCenter,
                                     end: Alignment.topCenter,
                                     colors: [
-                                      LeafiaColors.onCreamCanvas.withValues(
+                                      palette.photoScrim.withValues(
                                         alpha: 0.24,
                                       ),
-                                      LeafiaColors.onCreamCanvas.withValues(
+                                      palette.photoScrim.withValues(
                                         alpha: 0.0,
                                       ),
                                     ],

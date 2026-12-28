@@ -224,7 +224,7 @@ class CareTaskCard extends StatelessWidget {
         backgroundColor: palette.waterBlueDeep,
         foregroundColor: palette.onWaterBlueDeep,
         lipColor: palette.waterBlueLip,
-        fillColor: palette.waterTint.withValues(alpha: 0.35),
+        fillColor: palette.waterWaveFill,
         onCompleted: onComplete,
       ),
       CareTaskType.fertilize => HoldToActButton(
@@ -234,7 +234,7 @@ class CareTaskCard extends StatelessWidget {
         backgroundColor: palette.forestGreen,
         foregroundColor: palette.onForestGreen,
         lipColor: palette.forestGreenLip,
-        fillColor: palette.sageTint.withValues(alpha: 0.28),
+        fillColor: palette.feedWaveFill,
         onCompleted: onComplete,
       ),
       CareTaskType.rotate => TactileButton(
