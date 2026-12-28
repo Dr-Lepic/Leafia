@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Botanical forest medallion (blends into #2D5A43 launcher background and frames the leaf on light/dark splash screens) -->
+    <path
+        android:fillColor="#2D5A43"
+        android:pathData="M54,24 A30,30 0 1,0 54,84 A30,30 0 1,0 54,24 Z" />
+    <!-- Secondary soft sage leaf tucked behind the primary monstera leaf -->
+    <path
+        android:fillColor="#B7D6C0"
+        android:pathData="M57,68 C67,67 74,58 74,47 C74,42 72,38 69,36 C63,39 58,47 56,57 C55,61 55,65 57,68 Z" />
+    <!-- Primary warm cream monstera leaf (left half with botanical fenestration) -->
+    <path
+        android:fillColor="#F7F6F1"
+        android:pathData="M52.3,32.5 C44.5,35.8 38.2,42.5 36.2,50.5 L43.4,52.8 C44.2,53.1 44.2,54.3 43.4,54.6 L35.6,57.2 C36.5,63.8 42.3,68.4 52.3,68.0 Z" />
+    <!-- Primary warm cream monstera leaf (right half with botanical fenestration) -->
+    <path
+        android:fillColor="#F7F6F1"
+        android:pathData="M55.7,32.5 C63.5,35.8 69.8,42.5 71.8,50.5 L64.6,52.8 C63.8,53.1 63.8,54.3 64.6,54.6 L72.4,57.2 C71.5,63.8 65.7,68.4 55.7,68.0 Z" />
+    <!-- Soft sage midrib & stem accent -->
+    <path
+        android:fillColor="#B7D6C0"
+        android:pathData="M52.4,66.2 L55.6,66.2 L55.2,76.0 C55.1,77.1 54.6,77.8 54.0,77.8 C53.4,77.8 52.9,77.1 52.8,76.0 Z" />
+</vector>

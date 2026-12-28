@@ -41,6 +41,41 @@ abstract final class LeafiaColors {
   static const Color onSuccessLeaf = Color(0xFFFFFFFF);
 }
 
+/// Dark Botanical color tokens for `LeafiaTheme.dark()`.
+abstract final class LeafiaDarkColors {
+  static const Color canvas = Color(0xFF141816);
+  static const Color onCanvas = Color(0xFFF2F1EC);
+  static const Color surfaceCard = Color(0xFF1C221F);
+  static const Color onSurfaceCard = Color(0xFFF2F1EC);
+  static const Color surfaceSubtle = Color(0xFF252D29);
+  static const Color onSurfaceSubtle = Color(0xFFD5DDD8);
+  static const Color textMuted = Color(0xFFA8B3AC);
+  static const Color outlineSubtle = Color(0xFF313B35);
+  static const Color sageBorder = Color(0xFF3E4D45);
+
+  static const Color forestGreen = Color(0xFF68B48B);
+  static const Color onForestGreen = Color(0xFF0A2418);
+  static const Color forestGreenLip = Color(0xFF458262);
+  static const Color sageTint = Color(0xFF213B2E);
+  static const Color onSageTint = Color(0xFFD5EFE0);
+
+  static const Color terracottaClay = Color(0xFFE08A6E);
+  static const Color onTerracottaClay = Color(0xFF331108);
+  static const Color terracottaLip = Color(0xFFB0634A);
+  static const Color terracottaTint = Color(0xFF45261D);
+  static const Color onTerracottaTint = Color(0xFFFAD8CC);
+
+  static const Color waterBlue = Color(0xFF62B8EA);
+  static const Color onWaterBlue = Color(0xFF062030);
+  static const Color waterBlueLip = Color(0xFF3E8BB8);
+  static const Color waterTint = Color(0xFF19364A);
+  static const Color onWaterTint = Color(0xFFD0ECFC);
+
+  static const Color sunAmber = Color(0xFFF0AC42);
+  static const Color successLeaf = Color(0xFF68B48B);
+  static const Color onSuccessLeaf = Color(0xFF0A2418);
+}
+
 /// Typography tokens anchored to `Plus Jakarta Sans`.
 abstract final class LeafiaTypography {
   static const String fontFamily = 'Plus Jakarta Sans';
@@ -184,6 +219,15 @@ abstract final class LeafiaShadows {
       offset: Offset(0, 8),
     ),
   ];
+
+  static const List<BoxShadow> navBarDark = [
+    BoxShadow(
+      color: Color(0x52000000),
+      blurRadius: 24,
+      spreadRadius: -4,
+      offset: Offset(0, 8),
+    ),
+  ];
 }
 
 /// Motion timing and easing tokens from `DESIGN.md` and `PROJECT_SPEC.md`.
@@ -297,6 +341,156 @@ abstract final class LeafiaTheme {
           borderRadius: BorderRadius.vertical(
             top: Radius.circular(LeafiaRadii.xl),
           ),
+        ),
+      ),
+    );
+  }
+
+  /// Dark Botanical Material 3 theme using `LeafiaDarkColors`.
+  static ThemeData dark() {
+    const colorScheme = ColorScheme(
+      brightness: Brightness.dark,
+      primary: LeafiaDarkColors.forestGreen,
+      onPrimary: LeafiaDarkColors.onForestGreen,
+      primaryContainer: LeafiaDarkColors.sageTint,
+      onPrimaryContainer: LeafiaDarkColors.onSageTint,
+      secondary: LeafiaDarkColors.terracottaClay,
+      onSecondary: LeafiaDarkColors.onTerracottaClay,
+      secondaryContainer: LeafiaDarkColors.terracottaTint,
+      onSecondaryContainer: LeafiaDarkColors.onTerracottaTint,
+      tertiary: LeafiaDarkColors.waterBlue,
+      onTertiary: LeafiaDarkColors.onWaterBlue,
+      tertiaryContainer: LeafiaDarkColors.waterTint,
+      onTertiaryContainer: LeafiaDarkColors.onWaterTint,
+      error: LeafiaDarkColors.terracottaClay,
+      onError: LeafiaDarkColors.onTerracottaClay,
+      errorContainer: LeafiaDarkColors.terracottaTint,
+      onErrorContainer: LeafiaDarkColors.onTerracottaTint,
+      surface: LeafiaDarkColors.canvas,
+      onSurface: LeafiaDarkColors.onCanvas,
+      surfaceContainerLowest: LeafiaDarkColors.canvas,
+      surfaceContainerLow: LeafiaDarkColors.surfaceCard,
+      surfaceContainer: LeafiaDarkColors.surfaceCard,
+      surfaceContainerHigh: LeafiaDarkColors.surfaceSubtle,
+      surfaceContainerHighest: LeafiaDarkColors.outlineSubtle,
+      onSurfaceVariant: LeafiaDarkColors.textMuted,
+      outline: LeafiaDarkColors.outlineSubtle,
+      outlineVariant: LeafiaDarkColors.sageBorder,
+    );
+
+    final textTheme = TextTheme(
+      displayLarge: LeafiaTypography.headlineLg.copyWith(
+        color: LeafiaDarkColors.onCanvas,
+      ),
+      headlineLarge: LeafiaTypography.headlineLgMobile.copyWith(
+        color: LeafiaDarkColors.onCanvas,
+      ),
+      headlineMedium: LeafiaTypography.headlineMd.copyWith(
+        color: LeafiaDarkColors.onCanvas,
+      ),
+      titleMedium: LeafiaTypography.titleMd.copyWith(
+        color: LeafiaDarkColors.onSurfaceCard,
+      ),
+      bodyMedium: LeafiaTypography.bodyMd.copyWith(
+        color: LeafiaDarkColors.onSurfaceCard,
+      ),
+      bodySmall: LeafiaTypography.bodySm.copyWith(
+        color: LeafiaDarkColors.textMuted,
+      ),
+      labelLarge: LeafiaTypography.labelLg.copyWith(
+        color: LeafiaDarkColors.onSurfaceCard,
+      ),
+      labelSmall: LeafiaTypography.labelSm.copyWith(
+        color: LeafiaDarkColors.textMuted,
+      ),
+    );
+
+    return ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.dark,
+      fontFamily: LeafiaTypography.fontFamily,
+      colorScheme: colorScheme,
+      scaffoldBackgroundColor: LeafiaDarkColors.canvas,
+      textTheme: textTheme,
+      dividerColor: LeafiaDarkColors.outlineSubtle,
+      appBarTheme: const AppBarTheme(
+        backgroundColor: LeafiaDarkColors.canvas,
+        foregroundColor: LeafiaDarkColors.onCanvas,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+      ),
+      cardTheme: CardThemeData(
+        color: LeafiaDarkColors.surfaceCard,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(
+          borderRadius: LeafiaRadii.borderXl,
+          side: const BorderSide(color: LeafiaDarkColors.outlineSubtle),
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: LeafiaDarkColors.surfaceSubtle,
+        hintStyle: LeafiaTypography.bodyMd.copyWith(
+          color: LeafiaDarkColors.textMuted,
+        ),
+        labelStyle: LeafiaTypography.bodyMd.copyWith(
+          color: LeafiaDarkColors.textMuted,
+        ),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: LeafiaSpacing.gutterLg,
+          vertical: LeafiaSpacing.gutterMd,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: LeafiaRadii.borderMd,
+          borderSide: const BorderSide(color: LeafiaDarkColors.outlineSubtle),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: LeafiaRadii.borderMd,
+          borderSide: const BorderSide(color: LeafiaDarkColors.outlineSubtle),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: LeafiaRadii.borderMd,
+          borderSide: const BorderSide(
+            color: LeafiaDarkColors.forestGreen,
+            width: 1.5,
+          ),
+        ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: LeafiaDarkColors.surfaceSubtle,
+        contentTextStyle: LeafiaTypography.bodyMd.copyWith(
+          color: LeafiaDarkColors.onCanvas,
+        ),
+        actionTextColor: LeafiaDarkColors.forestGreen,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: LeafiaRadii.borderMd,
+          side: const BorderSide(color: LeafiaDarkColors.outlineSubtle),
+        ),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: LeafiaDarkColors.surfaceCard,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(LeafiaRadii.xl),
+          ),
+        ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: LeafiaDarkColors.surfaceCard,
+        surfaceTintColor: Colors.transparent,
+        titleTextStyle: LeafiaTypography.headlineMd.copyWith(
+          color: LeafiaDarkColors.onCanvas,
+        ),
+        contentTextStyle: LeafiaTypography.bodyMd.copyWith(
+          color: LeafiaDarkColors.textMuted,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: LeafiaRadii.borderXl,
+          side: const BorderSide(color: LeafiaDarkColors.outlineSubtle),
         ),
       ),
     );
