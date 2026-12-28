@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_due_today_label">Leafia · Due Today</string>
+    <string name="widget_due_today_description">Glanceable count of houseplants needing care today with one-tap access to your Today queue.</string>
+
+    <string name="widget_propagation_label">Leafia · Propagation Pulse</string>
+    <string name="widget_propagation_description">Tracks active cuttings, water refreshes due, and rooted cuttings ready to pot.</string>
+
+    <string name="widget_spotlight_label">Leafia · Spotlight Plant</string>
+    <string name="widget_spotlight_description">Highlights your next-due or spotlight houseplant with status and watering countdown.</string>
+
+    <string name="widget_compact_due_label">Leafia · Due Counter</string>
+    <string name="widget_compact_due_description">Minimalist 2×2 tile showing today’s pending care count at a glance.</string>
+
+    <string name="widget_quick_tools_label">Leafia · Quick Tools</string>
+    <string name="widget_quick_tools_description">One-tap botanical bar for Today, Light Meter, Plant Scanner, and My Plants.</string>
+
+    <string name="widget_daylight_label">Leafia · Daylight &amp; Rhythm</string>
+    <string name="widget_daylight_description">Compact sunrise–sunset window, cached veranda weather, and active seasonal watering rhythm.</string>
+</resources>

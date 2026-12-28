@@ -1035,13 +1035,13 @@
   ],
   "narrative": {
     "northStar": "The Sunlit Conservatory Notebook",
-    "overview": "Leafwise Botanical pairs the warmth of a sunlit conservatory notebook in daylight with the calm hush of a midnight-moss greenhouse after dusk. Built for one-handed houseplant care on indoor sills and shaded verandas, every screen favors physical legibility and tactile feedback over sterile white clinical dashboards or frosted glass overlays.\n\nLight Botanical and Dark Botanical are first-class siblings resolved through `LeafiaPalette` (`ThemeExtension<LeafiaPalette>` via `context.leafia` in `lib/app/theme.dart`). In daylight, crisp pure white cards float softly over warm cream paper; at night, stepped deep-moss surfaces separate cleanly through subtle tonal borders rather than murky drop shadows. Color is semantic and restrained—each botanical hue signals a specific plant-care domain so a keeper can scan a watering queue in seconds.",
+    "overview": "Leafwise Botanical pairs the warmth of a sunlit conservatory notebook in daylight with the calm hush of a midnight-moss greenhouse after dusk. Built for one-handed houseplant care on indoor sills and shaded verandas, every screen favors physical legibility and tactile feedback over sterile white clinical dashboards or frosted glass overlays.\n\nLight Botanical and Dark Botanical are first-class siblings resolved through `LeafiaPalette` (`ThemeExtension<LeafiaPalette>` via `context.leafia` in `lib/app/theme.dart`). In daylight, crisp pure white cards float softly over warm cream paper; at night, stepped deep-moss surfaces separate cleanly through subtle tonal borders rather than murky drop shadows. Color is semantic and restrained\u2014each botanical hue signals a specific plant-care domain so a keeper can scan a watering queue in seconds.",
     "keyCharacteristics": [
-      "Warm cream paper ground (`#F7F6F1`) in Light Botanical and deep midnight-moss canvas (`#141816`) in Dark Botanical—never harsh `#000000` black or clinical pure-gray chrome.",
+      "Warm cream paper ground (`#F7F6F1`) in Light Botanical and deep midnight-moss canvas (`#141816`) in Dark Botanical\u2014never harsh `#000000` black or clinical pure-gray chrome.",
       "Tactile 3px physical button lips (`TactileButton`, `HoldToActButton`) that depress flat on touch with light haptics and spring back on release.",
       "Strict domain color coding: Forest Green for brand/feeding/thriving, Terracotta Clay for pots/soil/rotation/thirsty alerts, and Sky Water-Blue reserved exclusively for watering and progress rings.",
       "Friendly geometric `Plus Jakarta Sans` typography with mandatory tabular figures (`FontFeature.tabularFigures()`) on every date, temperature, Lux reading, task counter, and pot measurement.",
-      "Adaptive native ergonomics: `≥48×48dp` touch targets, `NavigationRail` at `≥600dp`, full keyboard/Switch focus rings, and instant reduced-motion fallbacks."
+      "Adaptive native ergonomics: `\u226548\u00d748dp` touch targets, `NavigationRail` at `\u2265600dp`, full keyboard/Switch focus rings, and instant reduced-motion fallbacks."
     ],
     "rules": [
       {
@@ -1051,7 +1051,7 @@
       },
       {
         "name": "The Tonal Dark Layering Rule",
-        "body": "In Dark Botanical mode, never invert light colors or rely on dark drop shadows to lift cards. Resolve every surface through `context.leafia` so stepped moss surfaces (`#141816` → `#1C221F` → `#252D29`) carry `1px` `outlineSubtle` (`#313B35`) borders and zero card drop shadows.",
+        "body": "In Dark Botanical mode, never invert light colors or rely on dark drop shadows to lift cards. Resolve every surface through `context.leafia` so stepped moss surfaces (`#141816` \u2192 `#1C221F` \u2192 `#252D29`) carry `1px` `outlineSubtle` (`#313B35`) borders and zero card drop shadows.",
         "section": "colors"
       },
       {
@@ -1068,13 +1068,13 @@
     "dos": [
       "Do resolve all colors, card borders, and shadows through `context.leafia` (`LeafiaPalette.of(context)`) so Light Botanical and Dark Botanical stay synchronized across every screen and modal.",
       "Do import `package:material_ui/material_ui.dart` (not deprecated `package:flutter/material.dart`) and apply `LeafiaTypography.tabular(...)` to all counts, dates, temperatures, Lux readings, percentages, and pot sizes.",
-      "Do enforce `≥48×48dp` touch targets, `FocusableActionDetector` / `InkWell` focusability, and `MediaQuery.disableAnimationsOf(context)` zero-duration fallbacks on every interactive control and animation.",
+      "Do enforce `\u226548\u00d748dp` touch targets, `FocusableActionDetector` / `InkWell` focusability, and `MediaQuery.disableAnimationsOf(context)` zero-duration fallbacks on every interactive control and animation.",
       "Do use `PlantPhotoBox` with DPR-scaled `cacheWidth` for every plant, cutting, or growth-journal thumbnail.",
       "Do pair every care action (`Water`, `Log Zone`, `Still Damp`, `Snooze`, ad-hoc care) with a clear confirmation snackbar and one-tap `Undo`."
     ],
     "donts": [
       "Don't hardcode raw hex `Color(0x...)` values or light-only `LeafiaColors.*` inside feature widgets (except intentional dark/white photo scrims and fixed soil-mix pigment swatches).",
-      "Don't bake fixed colors into `LeafiaTypography` constants—let text inherit theme foregrounds or explicitly tint with `context.leafia`.",
+      "Don't bake fixed colors into `LeafiaTypography` constants\u2014let text inherit theme foregrounds or explicitly tint with `context.leafia`.",
       "Don't use Sky Water-Blue for non-watering actions, navigation highlights, or generic promotional badges.",
       "Don't wrap interactive cards or primary buttons in raw `GestureDetector` without keyboard focus, ripple feedback, and `Semantics`.",
       "Don't put decorative frosted glassmorphism, harsh black outlines, or nested cards inside Leafia surfaces."
@@ -1083,6 +1083,6 @@
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "97c96f512b42fe747c659931a4f89064011316fcc9e9cbdba67f6f3040da217a"
+    "digest": "b6aea902afe163f5233db1db2efac5764bfbd5df8d49e16efd58b7aa7baad222"
   }
 }

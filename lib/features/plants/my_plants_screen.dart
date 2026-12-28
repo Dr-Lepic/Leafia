@@ -2,12 +2,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:leafia/app/theme.dart';
+import 'package:leafia/core/widgets/botanical_empty_medallion.dart';
 import 'package:leafia/core/widgets/leafia_circle_icon_button.dart';
 import 'package:leafia/core/widgets/tactile_button.dart';
 import 'package:leafia/data/db/daos/plants_dao.dart';
 import 'package:leafia/data/db/daos/spaces_dao.dart';
 import 'package:leafia/data/providers/database_providers.dart';
 import 'package:leafia/data/seed/demo_seed.dart';
+import 'package:leafia/features/plant_passport/plant_passport_screen.dart';
 import 'package:leafia/features/plants/widgets/add_edit_plant_sheet.dart';
 import 'package:leafia/features/plants/widgets/microclimate_space_strip.dart';
 import 'package:leafia/features/plants/widgets/plant_grid_card.dart';
@@ -26,6 +28,7 @@ class _MyPlantsScreenState extends ConsumerState<MyPlantsScreen> {
   final _searchController = TextEditingController();
   final _searchFocusNode = FocusNode();
   bool _isSearchExpanded = false;
+  int? _selectedPlantId;
 
   @override
   void initState() {
@@ -108,182 +111,245 @@ class _MyPlantsScreenState extends ConsumerState<MyPlantsScreen> {
 
     return SafeArea(
       bottom: false,
-      child: CustomScrollView(
-        slivers: [
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(
-              LeafiaSpacing.pageMargin,
-              LeafiaSpacing.gutterLg,
-              LeafiaSpacing.pageMargin,
-              LeafiaSpacing.gutterMd,
-            ),
-            sliver: SliverToBoxAdapter(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _MyPlantsHeader(
-                    totalCount: allSummaries.length,
-                    isSearchActive: _isSearchExpanded,
-                    onToggleSearch: _toggleSearch,
-                    onOpenTools: () => context.push('/tools'),
-                    onAddPlant: () => showAddEditPlantSheet(context),
-                  ),
-                  AnimatedSize(
-                    duration: disableAnimations
-                        ? Duration.zero
-                        : LeafiaMotion.accordionToggleDuration,
-                    curve: LeafiaMotion.accordionToggleCurve,
-                    alignment: Alignment.topCenter,
-                    child: _isSearchExpanded
-                        ? Padding(
-                            padding: const EdgeInsets.only(
-                              top: LeafiaSpacing.gutterMd,
-                            ),
-                            child: TextField(
-                              key: const ValueKey('my-plants-search-field'),
-                              controller: _searchController,
-                              focusNode: _searchFocusNode,
-                              onChanged: (value) {
-                                ref
-                                    .read(myPlantsSearchQueryProvider.notifier)
-                                    .setQuery(value);
-                              },
-                              decoration: InputDecoration(
-                                hintText:
-                                    'Search by name, species, space, or soil mix...',
-                                prefixIcon: Icon(
-                                  Icons.search_rounded,
-                                  color: palette.forestGreen,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final isTwoPane =
+              constraints.maxWidth >= 880 && allSummaries.isNotEmpty;
+          final int? activeDetailPlantId;
+          if (isTwoPane) {
+            final matchingSelected =
+                _selectedPlantId != null &&
+                filteredSummaries.any((s) => s.plant.id == _selectedPlantId);
+            if (matchingSelected) {
+              activeDetailPlantId = _selectedPlantId;
+            } else if (filteredSummaries.isNotEmpty) {
+              activeDetailPlantId = filteredSummaries.first.plant.id;
+            } else {
+              activeDetailPlantId = allSummaries.first.plant.id;
+            }
+          } else {
+            activeDetailPlantId = null;
+          }
+
+          final gridColumns = isTwoPane
+              ? 2
+              : switch (constraints.maxWidth) {
+                  >= 600 => 3,
+                  _ => 2,
+                };
+
+          final masterList = CustomScrollView(
+            slivers: [
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(
+                  LeafiaSpacing.pageMargin,
+                  LeafiaSpacing.gutterLg,
+                  LeafiaSpacing.pageMargin,
+                  LeafiaSpacing.gutterMd,
+                ),
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _MyPlantsHeader(
+                        totalCount: allSummaries.length,
+                        isSearchActive: _isSearchExpanded,
+                        onToggleSearch: _toggleSearch,
+                        onOpenTools: () => context.push('/tools'),
+                        onAddPlant: () => showAddEditPlantSheet(context),
+                      ),
+                      AnimatedSize(
+                        duration: disableAnimations
+                            ? Duration.zero
+                            : LeafiaMotion.accordionToggleDuration,
+                        curve: LeafiaMotion.accordionToggleCurve,
+                        alignment: Alignment.topCenter,
+                        child: _isSearchExpanded
+                            ? Padding(
+                                padding: const EdgeInsets.only(
+                                  top: LeafiaSpacing.gutterMd,
                                 ),
-                                suffixIcon: searchQuery.isNotEmpty
-                                    ? IconButton(
-                                        tooltip: 'Clear search',
-                                        onPressed: () {
-                                          _searchController.clear();
-                                          ref
-                                              .read(
-                                                myPlantsSearchQueryProvider
-                                                    .notifier,
-                                              )
-                                              .clear();
-                                        },
-                                        icon: const Icon(
-                                          Icons.close_rounded,
-                                          size: 20,
-                                        ),
-                                      )
-                                    : null,
-                              ),
-                            ),
-                          )
-                        : const SizedBox.shrink(),
+                                child: TextField(
+                                  key: const ValueKey('my-plants-search-field'),
+                                  controller: _searchController,
+                                  focusNode: _searchFocusNode,
+                                  onChanged: (value) {
+                                    ref
+                                        .read(
+                                          myPlantsSearchQueryProvider.notifier,
+                                        )
+                                        .setQuery(value);
+                                  },
+                                  decoration: InputDecoration(
+                                    hintText:
+                                        'Search by name, species, space, or soil mix...',
+                                    prefixIcon: Icon(
+                                      Icons.search_rounded,
+                                      color: palette.forestGreen,
+                                    ),
+                                    suffixIcon: searchQuery.isNotEmpty
+                                        ? IconButton(
+                                            tooltip: 'Clear search',
+                                            onPressed: () {
+                                              _searchController.clear();
+                                              ref
+                                                  .read(
+                                                    myPlantsSearchQueryProvider
+                                                        .notifier,
+                                                  )
+                                                  .clear();
+                                            },
+                                            icon: const Icon(
+                                              Icons.close_rounded,
+                                              size: 20,
+                                            ),
+                                          )
+                                        : null,
+                                  ),
+                                ),
+                              )
+                            : const SizedBox.shrink(),
+                      ),
+                      if (spaces.isNotEmpty) ...[
+                        const SizedBox(height: LeafiaSpacing.gutterMd),
+                        MicroclimateSpaceStrip(
+                          spaces: spaces,
+                          selectedSpaceId: selectedSpaceId,
+                          onToggleSpace: (spaceId) {
+                            ref
+                                .read(myPlantsSpaceFilterProvider.notifier)
+                                .toggleSpace(spaceId);
+                          },
+                          onManageSpaces: () => showSpacesManagerSheet(context),
+                        ),
+                      ],
+                    ],
                   ),
-                  if (spaces.isNotEmpty) ...[
-                    const SizedBox(height: LeafiaSpacing.gutterMd),
-                    MicroclimateSpaceStrip(
-                      spaces: spaces,
-                      selectedSpaceId: selectedSpaceId,
-                      onToggleSpace: (spaceId) {
-                        ref
-                            .read(myPlantsSpaceFilterProvider.notifier)
-                            .toggleSpace(spaceId);
-                      },
-                      onManageSpaces: () => showSpacesManagerSheet(context),
+                ),
+              ),
+              if (summariesAsync.isLoading && !summariesAsync.hasValue)
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Center(
+                    child: CircularProgressIndicator(
+                      color: palette.forestGreen,
                     ),
-                  ],
-                ],
-              ),
-            ),
-          ),
-          if (summariesAsync.isLoading && !summariesAsync.hasValue)
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: Center(
-                child: CircularProgressIndicator(
-                  color: palette.forestGreen,
+                  ),
+                )
+              else if (allSummaries.isEmpty)
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(
+                    LeafiaSpacing.pageMargin,
+                    LeafiaSpacing.gutterSm,
+                    LeafiaSpacing.pageMargin,
+                    LeafiaSpacing.section,
+                  ),
+                  sliver: SliverToBoxAdapter(
+                    child: _EmptyCollectionCard(
+                      onAddPlant: () => showAddEditPlantSheet(context),
+                      onLoadSample: () async {
+                        final db = ref.read(appDatabaseProvider);
+                        await DemoSeed.seedSampleData(db, now: now);
+                      },
+                    ),
+                  ),
+                )
+              else if (filteredSummaries.isEmpty)
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(
+                    LeafiaSpacing.pageMargin,
+                    LeafiaSpacing.gutterSm,
+                    LeafiaSpacing.pageMargin,
+                    LeafiaSpacing.section,
+                  ),
+                  sliver: SliverToBoxAdapter(
+                    child: _NoMatchingPlantsCard(
+                      onClearFilters: _clearAllFilters,
+                    ),
+                  ),
+                )
+              else
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(
+                    LeafiaSpacing.pageMargin,
+                    0,
+                    LeafiaSpacing.pageMargin,
+                    LeafiaSpacing.section,
+                  ),
+                  sliver: SliverGrid(
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: gridColumns,
+                      crossAxisSpacing: LeafiaSpacing.gutterMd,
+                      mainAxisSpacing: LeafiaSpacing.gutterMd,
+                      mainAxisExtent:
+                          186.0 +
+                          76.0 *
+                              (MediaQuery.textScalerOf(context).scale(14) / 14)
+                                  .clamp(1.0, 2.5),
+                    ),
+                    delegate: SliverChildBuilderDelegate(
+                      (context, index) {
+                        final summary = filteredSummaries[index];
+                        final isSelected =
+                            isTwoPane && summary.plant.id == activeDetailPlantId;
+                        return PlantGridCard(
+                          key: ValueKey('plant-card-${summary.plant.id}'),
+                          summary: summary,
+                          isSelected: isSelected,
+                          onTap: () {
+                            if (isTwoPane) {
+                              HapticFeedback.selectionClick();
+                              setState(
+                                () => _selectedPlantId = summary.plant.id,
+                              );
+                            } else {
+                              context.push('/plants/${summary.plant.id}');
+                            }
+                          },
+                        );
+                      },
+                      childCount: filteredSummaries.length,
+                    ),
+                  ),
+                ),
+              const SliverPadding(
+                padding: EdgeInsets.fromLTRB(
+                  LeafiaSpacing.pageMargin,
+                  0,
+                  LeafiaSpacing.pageMargin,
+                  LeafiaSpacing.section,
+                ),
+                sliver: SliverToBoxAdapter(
+                  child: WishlistSection(),
                 ),
               ),
-            )
-          else if (allSummaries.isEmpty)
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(
-                LeafiaSpacing.pageMargin,
-                LeafiaSpacing.gutterSm,
-                LeafiaSpacing.pageMargin,
-                LeafiaSpacing.section,
+            ],
+          );
+
+          if (!isTwoPane || activeDetailPlantId == null) {
+            return masterList;
+          }
+
+          return Row(
+            key: const ValueKey('my-plants-master-detail-layout'),
+            children: [
+              Expanded(flex: 5, child: masterList),
+              VerticalDivider(
+                width: 1,
+                thickness: 1,
+                color: palette.outlineSubtle,
               ),
-              sliver: SliverToBoxAdapter(
-                child: _EmptyCollectionCard(
-                  onAddPlant: () => showAddEditPlantSheet(context),
-                  onLoadSample: () async {
-                    final db = ref.read(appDatabaseProvider);
-                    await DemoSeed.seedSampleData(db, now: now);
-                  },
+              Expanded(
+                flex: 6,
+                child: PlantPassportScreen(
+                  key: ValueKey('master-detail-passport-$activeDetailPlantId'),
+                  plantId: activeDetailPlantId,
+                  embedded: true,
                 ),
               ),
-            )
-          else if (filteredSummaries.isEmpty)
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(
-                LeafiaSpacing.pageMargin,
-                LeafiaSpacing.gutterSm,
-                LeafiaSpacing.pageMargin,
-                LeafiaSpacing.section,
-              ),
-              sliver: SliverToBoxAdapter(
-                child: _NoMatchingPlantsCard(
-                  onClearFilters: _clearAllFilters,
-                ),
-              ),
-            )
-          else
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(
-                LeafiaSpacing.pageMargin,
-                0,
-                LeafiaSpacing.pageMargin,
-                LeafiaSpacing.section,
-              ),
-              sliver: SliverGrid(
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: switch (MediaQuery.sizeOf(context).width) {
-                    >= 900 => 4,
-                    >= 600 => 3,
-                    _ => 2,
-                  },
-                  crossAxisSpacing: LeafiaSpacing.gutterMd,
-                  mainAxisSpacing: LeafiaSpacing.gutterMd,
-                  mainAxisExtent:
-                      186.0 +
-                      76.0 *
-                          (MediaQuery.textScalerOf(context).scale(14) / 14)
-                              .clamp(1.0, 2.5),
-                ),
-                delegate: SliverChildBuilderDelegate(
-                  (context, index) {
-                    final summary = filteredSummaries[index];
-                    return PlantGridCard(
-                      key: ValueKey('plant-card-${summary.plant.id}'),
-                      summary: summary,
-                      onTap: () => context.push('/plants/${summary.plant.id}'),
-                    );
-                  },
-                  childCount: filteredSummaries.length,
-                ),
-              ),
-            ),
-          const SliverPadding(
-            padding: EdgeInsets.fromLTRB(
-              LeafiaSpacing.pageMargin,
-              0,
-              LeafiaSpacing.pageMargin,
-              LeafiaSpacing.section,
-            ),
-            sliver: SliverToBoxAdapter(
-              child: WishlistSection(),
-            ),
-          ),
-        ],
+            ],
+          );
+        },
       ),
     );
   }
@@ -409,18 +475,10 @@ class _EmptyCollectionCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(
-              color: palette.sageTint,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.local_florist_rounded,
-              size: 28,
-              color: palette.forestGreen,
-            ),
+          const BotanicalEmptyMedallion(
+            icon: Icons.local_florist_rounded,
+            motif: BotanicalMedallionMotif.pottedJungle,
+            size: 68,
           ),
           const SizedBox(height: LeafiaSpacing.gutterMd),
           Text(
@@ -431,10 +489,15 @@ class _EmptyCollectionCard extends StatelessWidget {
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: LeafiaSpacing.gutterXs),
-          Text(
-            'Add your first potted houseplant from our offline Plant Encyclopedia, or load a sample veranda collection to explore.',
-            style: LeafiaTypography.bodyMd.copyWith(color: palette.textMuted),
-            textAlign: TextAlign.center,
+          ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: LeafiaSpacing.maxEmptyProseWidth,
+            ),
+            child: Text(
+              'Add your first potted houseplant from our offline Plant Encyclopedia, or load a sample veranda collection to explore.',
+              style: LeafiaTypography.bodyMd.copyWith(color: palette.textMuted),
+              textAlign: TextAlign.center,
+            ),
           ),
           const SizedBox(height: LeafiaSpacing.gutterLg),
           TactileButton(

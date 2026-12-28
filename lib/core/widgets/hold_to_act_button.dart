@@ -225,18 +225,20 @@ class _HoldToActButtonState extends State<HoldToActButton>
                   alignment: Alignment.center,
                   children: [
                     Positioned.fill(
-                      child: AnimatedBuilder(
-                        animation: _controller,
-                        builder: (context, _) {
-                          return CustomPaint(
-                            painter: _LiquidWavePainter(
-                              progress: _controller.value,
-                              color: widget.fillColor,
-                              disableWave: disableAnimations,
-                              textDirection: Directionality.of(context),
-                            ),
-                          );
-                        },
+                      child: RepaintBoundary(
+                        child: AnimatedBuilder(
+                          animation: _controller,
+                          builder: (context, _) {
+                            return CustomPaint(
+                              painter: _LiquidWavePainter(
+                                progress: _controller.value,
+                                color: widget.fillColor,
+                                disableWave: disableAnimations,
+                                textDirection: Directionality.of(context),
+                              ),
+                            );
+                          },
+                        ),
                       ),
                     ),
                     Padding(

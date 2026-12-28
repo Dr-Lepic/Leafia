@@ -107,6 +107,13 @@ typography:
     fontWeight: 600
     lineHeight: 1.333
     letterSpacing: "0.1px"
+  species-italic:
+    fontFamily: "Plus Jakarta Sans"
+    fontSize: "14px"
+    fontWeight: 500
+    fontStyle: "italic"
+    lineHeight: 1.429
+    letterSpacing: "0.1px"
 rounded:
   sm: "8px"
   base: "12px"
@@ -122,6 +129,8 @@ spacing:
   gutter-xl: "20px"
   section: "24px"
   page-margin: "16px"
+  max-content-width: "760px"
+  max-empty-prose-width: "380px"
 components:
   button-primary:
     backgroundColor: "{colors.forest-green}"
@@ -292,8 +301,8 @@ Compact scannable selectors and semantic tags.
 
 ### Cards (`CareTaskCard`, `PlantGridCard`, `SettingsSectionCard`)
 Softly elevated botanical paper blocks grouping one plant or one setting domain without visual noise.
-- **Anatomy:** `24px` radius (`LeafiaRadii.borderXl`), `16px–20px` padding, `surfaceCard` fill, `cardShadow` in light mode, `1px` `outlineSubtle` border in dark mode.
-- **Interaction:** Tappable cards wrap content in `Material` + `InkWell` (never raw `GestureDetector`) with semantic labels and `Hero` photo transitions (`plant-photo-{id}`) into Plant Passport.
+- **Anatomy:** `24px` radius (`LeafiaRadii.borderXl`), `16px–20px` padding, `surfaceCard` fill, `cardShadow` in light mode, `1px` `sageBorder` hairline in dark mode.
+- **Interaction:** Tappable cards wrap content in `Material` + `InkWell` (never raw `GestureDetector`) with semantic labels and `Hero` photo transitions (`plant-photo-{id}`) into Plant Passport. On expanded viewports (`≥880dp` content width), `MyPlantsScreen` presents a two-pane master-detail split view alongside an embedded `PlantPassportScreen`.
 
 ### Inputs (`TextField` / `DropdownButtonFormField`)
 Clean, generously padded form fields that resist accidental crowding.
@@ -306,14 +315,16 @@ Calm, predictable 4-tab wayfinding that adapts cleanly from phones to tablets.
 
 ### Signature Botanical Components
 - **`DaylightArcWidget`:** Floating directly on the canvas (no white pill container) with a dotted `outlineSubtle` horizon arc, animated solid `sunAmber` elapsed arc, glowing sun orb, and tabular compact sunrise/sunset times.
-- **`PlantMoodAvatar`:** Circular badge (`24px` card corner or `42px` passport hero) rendering an animated vector leaf silhouette (perky upright for thriving/fed, gently drooping for thirsty, shielded alert for quarantined) with a `.riv` hook for Rive art.
+- **`PlantMoodAvatar`:** Circular badge (`24px` card corner or `42px–48px` hero/completion) rendering layered botanical vector art (two-leaf sprout for thriving, drooping leaf + droplet cue for thirsty, nourished leaf + dew accent for fed, shielded alert for quarantined) with a `.riv` hook for Rive art.
+- **`BotanicalEmptyMedallion`:** `64px–68px` layered vector medallion with motif-specific painted botanical halos (`conservatory`, `pottedJungle`, `propagation`, `apothecary`) for empty states.
+- **`LeafiaCircleIconButton`:** Shared `48×48dp` accessible circular header action button (`40×40dp` pill, focus ring, tooltip, reduced-motion active state).
 - **`AnimatedRatioBar`:** Smoothly animated horizontal stacked bar (`100%`-validated soil mix ingredients) over a `surfaceSubtle` rounded track using earthy botanical pigment swatches.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** resolve all colors, card borders, and shadows through `context.leafia` (`LeafiaPalette.of(context)`) so Light Botanical and Dark Botanical stay synchronized across every screen and modal.
-- **Do** import `package:material_ui/material_ui.dart` (not deprecated `package:flutter/material.dart`) and apply `LeafiaTypography.tabular(...)` to all counts, dates, temperatures, Lux readings, percentages, and pot sizes.
+- **Do** resolve all colors, wave fills (`waterWaveFill`, `feedWaveFill`), card borders, and shadows through `context.leafia` (`LeafiaPalette.of(context)`) so Light Botanical and Dark Botanical stay synchronized across every screen and modal.
+- **Do** import the `material_ui` package (not Flutter's deprecated Material library) and apply `LeafiaTypography.tabular(...)` to all counts, dates, temperatures, Lux readings, percentages, and pot sizes.
 - **Do** enforce `≥48×48dp` touch targets, `FocusableActionDetector` / `InkWell` focusability, and `MediaQuery.disableAnimationsOf(context)` zero-duration fallbacks on every interactive control and animation.
 - **Do** use `PlantPhotoBox` with DPR-scaled `cacheWidth` for every plant, cutting, or growth-journal thumbnail.
 - **Do** pair every care action (`Water`, `Log Zone`, `Still Damp`, `Snooze`, ad-hoc care) with a clear confirmation snackbar and one-tap `Undo`.

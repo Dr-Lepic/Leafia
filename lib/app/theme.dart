@@ -113,6 +113,9 @@ class LeafiaPalette extends ThemeExtension<LeafiaPalette> {
     required this.outlineSubtle,
     required this.successLeaf,
     required this.onSuccessLeaf,
+    required this.waterWaveFill,
+    required this.feedWaveFill,
+    required this.photoScrim,
     required this.cardShadow,
     required this.pillShadow,
     required this.navBarShadow,
@@ -153,6 +156,9 @@ class LeafiaPalette extends ThemeExtension<LeafiaPalette> {
     outlineSubtle: LeafiaColors.outlineSubtle,
     successLeaf: LeafiaColors.successLeaf,
     onSuccessLeaf: LeafiaColors.onSuccessLeaf,
+    waterWaveFill: Color(0x59E5F2FF),
+    feedWaveFill: Color(0x47EBF3EB),
+    photoScrim: LeafiaColors.onCreamCanvas,
     cardShadow: LeafiaShadows.card,
     pillShadow: LeafiaShadows.pill,
     navBarShadow: LeafiaShadows.navBar,
@@ -193,6 +199,9 @@ class LeafiaPalette extends ThemeExtension<LeafiaPalette> {
     outlineSubtle: LeafiaDarkColors.outlineSubtle,
     successLeaf: LeafiaDarkColors.successLeaf,
     onSuccessLeaf: LeafiaDarkColors.onSuccessLeaf,
+    waterWaveFill: Color(0x57D0ECFC),
+    feedWaveFill: Color(0x4DD5EFE0),
+    photoScrim: Color(0xFF0A0E0C),
     cardShadow: <BoxShadow>[],
     pillShadow: <BoxShadow>[],
     navBarShadow: LeafiaShadows.navBarDark,
@@ -244,15 +253,18 @@ class LeafiaPalette extends ThemeExtension<LeafiaPalette> {
   final Color outlineSubtle;
   final Color successLeaf;
   final Color onSuccessLeaf;
+  final Color waterWaveFill;
+  final Color feedWaveFill;
+  final Color photoScrim;
   final List<BoxShadow> cardShadow;
   final List<BoxShadow> pillShadow;
   final List<BoxShadow> navBarShadow;
   final List<BoxShadow> subtleShadow;
   final List<BoxShadow> avatarShadow;
 
-  /// Optional subtle outline applied to elevated cards in dark mode for crisp
-  /// surface separation without relying on drop shadows.
-  Border? get cardBorder => isDark ? Border.all(color: outlineSubtle) : null;
+  /// Botanical sage hairline applied to elevated cards in dark mode so surfaces
+  /// separate crisply from the deep conservatory canvas without drop shadows.
+  Border? get cardBorder => isDark ? Border.all(color: sageBorder) : null;
 
   @override
   LeafiaPalette copyWith({
@@ -288,6 +300,9 @@ class LeafiaPalette extends ThemeExtension<LeafiaPalette> {
     Color? outlineSubtle,
     Color? successLeaf,
     Color? onSuccessLeaf,
+    Color? waterWaveFill,
+    Color? feedWaveFill,
+    Color? photoScrim,
     List<BoxShadow>? cardShadow,
     List<BoxShadow>? pillShadow,
     List<BoxShadow>? navBarShadow,
@@ -327,6 +342,9 @@ class LeafiaPalette extends ThemeExtension<LeafiaPalette> {
       outlineSubtle: outlineSubtle ?? this.outlineSubtle,
       successLeaf: successLeaf ?? this.successLeaf,
       onSuccessLeaf: onSuccessLeaf ?? this.onSuccessLeaf,
+      waterWaveFill: waterWaveFill ?? this.waterWaveFill,
+      feedWaveFill: feedWaveFill ?? this.feedWaveFill,
+      photoScrim: photoScrim ?? this.photoScrim,
       cardShadow: cardShadow ?? this.cardShadow,
       pillShadow: pillShadow ?? this.pillShadow,
       navBarShadow: navBarShadow ?? this.navBarShadow,
@@ -383,6 +401,9 @@ class LeafiaPalette extends ThemeExtension<LeafiaPalette> {
       outlineSubtle: Color.lerp(outlineSubtle, other.outlineSubtle, t)!,
       successLeaf: Color.lerp(successLeaf, other.successLeaf, t)!,
       onSuccessLeaf: Color.lerp(onSuccessLeaf, other.onSuccessLeaf, t)!,
+      waterWaveFill: Color.lerp(waterWaveFill, other.waterWaveFill, t)!,
+      feedWaveFill: Color.lerp(feedWaveFill, other.feedWaveFill, t)!,
+      photoScrim: Color.lerp(photoScrim, other.photoScrim, t)!,
       cardShadow: t < 0.5 ? cardShadow : other.cardShadow,
       pillShadow: t < 0.5 ? pillShadow : other.pillShadow,
       navBarShadow: t < 0.5 ? navBarShadow : other.navBarShadow,
@@ -469,6 +490,16 @@ abstract final class LeafiaTypography {
     letterSpacing: 0.1,
   );
 
+  /// Herbarium-style botanical binomial role for Latin species names.
+  static const TextStyle speciesItalic = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14,
+    fontWeight: FontWeight.w500,
+    fontStyle: FontStyle.italic,
+    height: 20 / 14,
+    letterSpacing: 0.1,
+  );
+
   /// Applies `FontFeature.tabularFigures()` for counts, dates, temps, and pot sizes.
   static TextStyle tabular(TextStyle style) =>
       style.copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
@@ -483,6 +514,12 @@ abstract final class LeafiaSpacing {
   static const double gutterXl = 20;
   static const double section = 24;
   static const double pageMargin = 16;
+
+  /// Comfortable single-column reading/operating max width on tablets & desktops.
+  static const double maxContentWidth = 760;
+
+  /// Optimal centered measure (~45–55ch) for empty-state & guidance prose.
+  static const double maxEmptyProseWidth = 380;
 }
 
 /// Corner radius tokens from `DESIGN.md`.
@@ -584,6 +621,13 @@ abstract final class LeafiaMotion {
 
   static const Duration accordionToggleDuration = Duration(milliseconds: 220);
   static const Curve accordionToggleCurve = Cubic(0.2, 0.0, 0.0, 1.0);
+
+  /// Crisp exit collapse after a care task is logged or snoozed.
+  static const Duration taskExitDuration = Duration(milliseconds: 220);
+  static const Curve taskExitCurve = Cubic(0.2, 0.0, 0.0, 1.0);
+
+  /// Gentle crossfade between peer tabs or empty/settled states.
+  static const Duration stateCrossfadeDuration = Duration(milliseconds: 180);
 }
 
 /// Material 3 theme configured with Leafwise Botanical tokens.
@@ -762,30 +806,42 @@ abstract final class LeafiaTheme {
       outlineVariant: LeafiaDarkColors.sageBorder,
     );
 
+    // Perceptual compensation for light text on dark botanical surfaces:
+    // slightly opened tracking and leading to counteract halation.
     final textTheme = TextTheme(
       displayLarge: LeafiaTypography.headlineLg.copyWith(
         color: LeafiaDarkColors.onCanvas,
+        letterSpacing: -0.35,
       ),
       headlineLarge: LeafiaTypography.headlineLgMobile.copyWith(
         color: LeafiaDarkColors.onCanvas,
+        letterSpacing: -0.25,
       ),
       headlineMedium: LeafiaTypography.headlineMd.copyWith(
         color: LeafiaDarkColors.onCanvas,
+        letterSpacing: -0.1,
       ),
       titleMedium: LeafiaTypography.titleMd.copyWith(
         color: LeafiaDarkColors.onSurfaceCard,
+        letterSpacing: 0.0,
       ),
       bodyMedium: LeafiaTypography.bodyMd.copyWith(
         color: LeafiaDarkColors.onSurfaceCard,
+        height: 21 / 14,
+        letterSpacing: 0.15,
       ),
       bodySmall: LeafiaTypography.bodySm.copyWith(
         color: LeafiaDarkColors.textMuted,
+        height: 17 / 12,
+        letterSpacing: 0.15,
       ),
       labelLarge: LeafiaTypography.labelLg.copyWith(
         color: LeafiaDarkColors.onSurfaceCard,
+        letterSpacing: 0.2,
       ),
       labelSmall: LeafiaTypography.labelSm.copyWith(
         color: LeafiaDarkColors.textMuted,
+        letterSpacing: 0.2,
       ),
     );
 

@@ -147,6 +147,32 @@ class CareCyclesCard extends StatelessWidget {
                   ],
                 ),
         ),
+        if (schedules.any((s) => s.taskType == CareTaskType.water)) ...[
+          const SizedBox(height: LeafiaSpacing.gutterSm),
+          Row(
+            key: const ValueKey('care-cycles-adaptive-hint'),
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Icon(
+                  Icons.info_outline_rounded,
+                  size: 14,
+                  color: context.leafia.textMuted,
+                ),
+              ),
+              const SizedBox(width: LeafiaSpacing.gutterXs),
+              Expanded(
+                child: Text(
+                  'Adaptive watering: tapping Still Damp snoozes 2 days and suggests a longer interval after 2 damp cycles.',
+                  style: LeafiaTypography.bodySm.copyWith(
+                    color: context.leafia.textMuted,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
       ],
     );
   }

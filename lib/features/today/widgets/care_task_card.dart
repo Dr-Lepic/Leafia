@@ -224,7 +224,7 @@ class CareTaskCard extends StatelessWidget {
         backgroundColor: palette.waterBlueDeep,
         foregroundColor: palette.onWaterBlueDeep,
         lipColor: palette.waterBlueLip,
-        fillColor: palette.waterTint.withValues(alpha: 0.35),
+        fillColor: palette.waterWaveFill,
         onCompleted: onComplete,
       ),
       CareTaskType.fertilize => HoldToActButton(
@@ -234,7 +234,7 @@ class CareTaskCard extends StatelessWidget {
         backgroundColor: palette.forestGreen,
         foregroundColor: palette.onForestGreen,
         lipColor: palette.forestGreenLip,
-        fillColor: palette.sageTint.withValues(alpha: 0.28),
+        fillColor: palette.feedWaveFill,
         onCompleted: onComplete,
       ),
       CareTaskType.rotate => TactileButton(
@@ -285,8 +285,18 @@ class CareTaskCard extends StatelessWidget {
     };
 
     final secondaryButton = taskType == CareTaskType.water
-        ? TactileButton.subtle(label: 'Still Damp', onPressed: onStillDamp)
-        : TactileButton.subtle(label: 'Snooze', onPressed: onSnooze);
+        ? Tooltip(
+            message:
+                'Snooze watering 2 days; suggests a longer interval after 2 damp cycles',
+            child: TactileButton.subtle(
+              label: 'Still Damp',
+              onPressed: onStillDamp,
+            ),
+          )
+        : Tooltip(
+            message: 'Snooze this task until tomorrow',
+            child: TactileButton.subtle(label: 'Snooze', onPressed: onSnooze),
+          );
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,

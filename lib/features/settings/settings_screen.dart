@@ -33,7 +33,12 @@ class SettingsScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: palette.canvas,
       body: SafeArea(
-        child: CustomScrollView(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: LeafiaSpacing.maxContentWidth,
+            ),
+            child: CustomScrollView(
           slivers: [
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(
@@ -90,6 +95,8 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ),
           ],
+        ),
+          ),
         ),
       ),
     );

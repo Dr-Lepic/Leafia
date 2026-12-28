@@ -33,12 +33,7 @@ class _QueueCompleteCelebrationState extends State<QueueCompleteCelebration>
       maxRadius: radius,
       size: 6.0 + (index % 3) * 2.0,
       isDroplet: isDroplet,
-      color: switch (index % 4) {
-        0 => LeafiaColors.waterBlue,
-        1 => LeafiaColors.forestGreen,
-        2 => LeafiaColors.sunAmber,
-        _ => LeafiaColors.successLeaf,
-      },
+      colorSlot: index % 4,
     );
   });
 
@@ -80,6 +75,13 @@ class _QueueCompleteCelebrationState extends State<QueueCompleteCelebration>
     if (MediaQuery.disableAnimationsOf(context)) {
       return const SizedBox.shrink();
     }
+    final palette = context.leafia;
+    final colors = <Color>[
+      palette.waterBlue,
+      palette.forestGreen,
+      palette.sunAmber,
+      palette.terracottaClay,
+    ];
     return IgnorePointer(
       child: AnimatedBuilder(
         animation: _controller,
@@ -91,6 +93,7 @@ class _QueueCompleteCelebrationState extends State<QueueCompleteCelebration>
             painter: _CelebrationPainter(
               progress: _controller.value,
               particles: _particles,
+              paletteColors: colors,
             ),
             size: Size.infinite,
           );
@@ -106,24 +109,26 @@ class _Particle {
     required this.maxRadius,
     required this.size,
     required this.isDroplet,
-    required this.color,
+    required this.colorSlot,
   });
 
   final double angle;
   final double maxRadius;
   final double size;
   final bool isDroplet;
-  final Color color;
+  final int colorSlot;
 }
 
 class _CelebrationPainter extends CustomPainter {
   const _CelebrationPainter({
     required this.progress,
     required this.particles,
+    required this.paletteColors,
   });
 
   final double progress;
   final List<_Particle> particles;
+  final List<Color> paletteColors;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -134,9 +139,11 @@ class _CelebrationPainter extends CustomPainter {
     for (final p in particles) {
       final dist = p.maxRadius * eased;
       final dx = center.dx + math.cos(p.angle) * dist;
-      final dy = center.dy + math.sin(p.angle) * dist + (progress * progress * 24);
+      final dy =
+          center.dy + math.sin(p.angle) * dist + (progress * progress * 24);
+      final baseColor = paletteColors[p.colorSlot % paletteColors.length];
       final paint = Paint()
-        ..color = p.color.withValues(alpha: alpha)
+        ..color = baseColor.withValues(alpha: alpha)
         ..style = PaintingStyle.fill;
 
       canvas.save();
@@ -164,6 +171,7 @@ class _CelebrationPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _CelebrationPainter oldDelegate) {
-    return oldDelegate.progress != progress;
+    return oldDelegate.progress != progress ||
+        oldDelegate.paletteColors.first != paletteColors.first;
   }
 }

@@ -4,10 +4,12 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:leafia/core/services/adaptive_watering_scheduler.dart';
 import 'package:leafia/core/services/backup_service.dart';
+import 'package:leafia/core/services/home_widget_service.dart';
 import 'package:leafia/core/services/notification_service.dart';
 import 'package:leafia/core/services/weather_daylight_service.dart';
 import 'package:leafia/data/db/daos/care_dao.dart';
 import 'package:leafia/data/providers/database_providers.dart';
+import 'package:leafia/features/plant_passport/widgets/plant_photo_box.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -17,6 +19,11 @@ typedef BackupFilePicker = Future<File?> Function();
 /// Play Store–compliant local notifications service (strictly inexact alarms).
 final notificationServiceProvider = Provider<NotificationService>((ref) {
   return NotificationService(clock: ref.watch(todayClockProvider));
+});
+
+/// Native Android home-screen "Due Today" AppWidget bridge.
+final homeWidgetServiceProvider = Provider<HomeWidgetService>((ref) {
+  return HomeWidgetService();
 });
 
 /// Offline-safe Open-Meteo weather & astronomical daylight service.
@@ -306,6 +313,7 @@ class LocalBackupsNotifier extends AsyncNotifier<List<LocalBackupEntry>> {
       zipFile: zipFile,
       closeCurrentDatabase: () => ref.read(appDatabaseProvider).close(),
       onRestored: () async {
+        PlantPhotoBox.clearResolvedCache();
         ref.invalidate(appDatabaseProvider);
       },
     );

@@ -112,8 +112,9 @@ class CuttingCard extends StatelessWidget {
                           trimmedSpecies,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: LeafiaTypography.bodySm.copyWith(
-                            fontStyle: FontStyle.italic,
+                          style: LeafiaTypography.speciesItalic.copyWith(
+                            fontSize: 12,
+                            color: context.leafia.textMuted,
                           ),
                         ),
                       ],
