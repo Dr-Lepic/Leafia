@@ -1000,13 +1000,12 @@ class _SaveLuxToSpaceSheetState extends ConsumerState<_SaveLuxToSpaceSheet> {
         ? _selectedSpaceId
         : (spaces.isNotEmpty ? spaces.first.id : null);
 
-    return Container(
-      decoration: BoxDecoration(
-        color: LeafiaColors.creamCanvas,
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(LeafiaRadii.xl),
-        ),
+    return Material(
+      color: LeafiaColors.creamCanvas,
+      borderRadius: BorderRadius.vertical(
+        top: Radius.circular(LeafiaRadii.xl),
       ),
+      clipBehavior: Clip.antiAlias,
       child: SafeArea(
         top: false,
         child: SingleChildScrollView(
