@@ -160,14 +160,22 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  group('Phase 2 version bump (v0.2.0-beta.1+3)', () {
+  group('AppVersion sync with pubspec.yaml', () {
     test('AppVersion matches pubspec.yaml version and share_plus dependency', () {
-      expect(AppVersion.versionName, '0.2.0-beta.1');
-      expect(AppVersion.buildNumber, 3);
-      expect(AppVersion.fullVersion, '0.2.0-beta.1+3');
-
       final pubspecContent = File('pubspec.yaml').readAsStringSync();
-      expect(pubspecContent, contains('version: 0.2.0-beta.1+3'));
+      final match = RegExp(
+        r'^version:\s*([^+\s]+)\+(\d+)\s*$',
+        multiLine: true,
+      ).firstMatch(pubspecContent);
+      expect(match, isNotNull, reason: 'pubspec.yaml must declare version');
+
+      final expectedName = match!.group(1)!;
+      final expectedBuild = int.parse(match.group(2)!);
+      final expectedFull = '$expectedName+$expectedBuild';
+
+      expect(AppVersion.versionName, expectedName);
+      expect(AppVersion.buildNumber, expectedBuild);
+      expect(AppVersion.fullVersion, expectedFull);
       expect(pubspecContent, contains('share_plus:'));
     });
   });
