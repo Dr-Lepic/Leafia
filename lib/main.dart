@@ -11,6 +11,10 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  // Cap decoded image memory for smooth scrolling across large photo libraries.
+  final imageCache = PaintingBinding.instance.imageCache;
+  imageCache.maximumSize = 150;
+  imageCache.maximumSizeBytes = 80 << 20;
   runApp(const ProviderScope(child: LeafiaApp()));
 }
 

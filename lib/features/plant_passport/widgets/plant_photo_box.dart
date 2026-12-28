@@ -1,3 +1,4 @@
+import 'dart:collection';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,6 +7,38 @@ import 'package:leafia/core/services/photo_storage_service.dart';
 import 'package:leafia/data/providers/database_providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
+
+/// Bounded LRU cache mapping stored photo paths to verified local [File]s so
+/// scrolling large plant grids avoids repeated async `file.exists()` disk I/O.
+class _ResolvedPhotoCache {
+  static const int _maxEntries = 128;
+  static final LinkedHashMap<String, File> _entries =
+      LinkedHashMap<String, File>();
+
+  static File? get(String key) {
+    final existing = _entries.remove(key);
+    if (existing != null) {
+      _entries[key] = existing;
+    }
+    return existing;
+  }
+
+  static void put(String key, File file) {
+    _entries.remove(key);
+    _entries[key] = file;
+    while (_entries.length > _maxEntries) {
+      _entries.remove(_entries.keys.first);
+    }
+  }
+
+  static void evict(String key) {
+    _entries.remove(key);
+  }
+
+  static void clear() {
+    _entries.clear();
+  }
+}
 
 /// Displays a stored plant/growth photo (supporting both absolute paths and
 /// app-relative `PhotoStorageService` paths) with a graceful botanical fallback.
@@ -29,12 +62,17 @@ class PlantPhotoBox extends ConsumerStatefulWidget {
   final String? fallbackLabel;
   final int? cacheWidth;
 
+  /// Clears the in-memory resolved photo path cache (e.g., after backup restore).
+  static void clearResolvedCache() => _ResolvedPhotoCache.clear();
+
   @override
   ConsumerState<PlantPhotoBox> createState() => _PlantPhotoBoxState();
 }
 
 class _PlantPhotoBoxState extends ConsumerState<PlantPhotoBox> {
   Future<File?>? _resolvedFileFuture;
+  File? _cachedFile;
+  String? _cacheKey;
 
   @override
   void initState() {
@@ -53,9 +91,19 @@ class _PlantPhotoBoxState extends ConsumerState<PlantPhotoBox> {
   void _resolvePhoto() {
     final raw = widget.photoPath?.trim();
     if (raw == null || raw.isEmpty) {
+      _cacheKey = null;
+      _cachedFile = null;
       _resolvedFileFuture = null;
       return;
     }
+    _cacheKey = raw;
+    final hit = _ResolvedPhotoCache.get(raw);
+    if (hit != null) {
+      _cachedFile = hit;
+      _resolvedFileFuture = null;
+      return;
+    }
+    _cachedFile = null;
     final storage = ref.read(photoStorageServiceProvider);
     _resolvedFileFuture = _loadFile(raw, storage);
   }
@@ -65,14 +113,58 @@ class _PlantPhotoBoxState extends ConsumerState<PlantPhotoBox> {
       final file = p.isAbsolute(raw)
           ? File(raw)
           : await storage.resolveFile(raw);
-      return await file.exists() ? file : null;
+      if (await file.exists()) {
+        _ResolvedPhotoCache.put(raw, file);
+        return file;
+      }
+      return null;
     } catch (_) {
       return null;
     }
   }
 
+  Widget _buildImage(File file) {
+    final explicitWidth = widget.cacheWidth;
+    if (explicitWidth != null) {
+      return Image.file(
+        file,
+        fit: widget.fit,
+        cacheWidth: explicitWidth,
+        gaplessPlayback: true,
+        errorBuilder: (_, _, _) {
+          if (_cacheKey != null) _ResolvedPhotoCache.evict(_cacheKey!);
+          return _buildFallback();
+        },
+      );
+    }
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final dpr = MediaQuery.devicePixelRatioOf(context);
+        final computedWidth = constraints.hasBoundedWidth &&
+                constraints.maxWidth.isFinite &&
+                constraints.maxWidth > 0
+            ? (constraints.maxWidth * dpr).round().clamp(120, 1280)
+            : (420 * dpr).round().clamp(240, 1280);
+        return Image.file(
+          file,
+          fit: widget.fit,
+          cacheWidth: computedWidth,
+          gaplessPlayback: true,
+          errorBuilder: (_, _, _) {
+            if (_cacheKey != null) _ResolvedPhotoCache.evict(_cacheKey!);
+            return _buildFallback();
+          },
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (_cachedFile != null) {
+      return _buildImage(_cachedFile!);
+    }
     final future = _resolvedFileFuture;
     if (future == null) {
       return _buildFallback();
@@ -83,12 +175,7 @@ class _PlantPhotoBoxState extends ConsumerState<PlantPhotoBox> {
       builder: (context, snapshot) {
         final file = snapshot.data;
         if (file != null) {
-          return Image.file(
-            file,
-            fit: widget.fit,
-            cacheWidth: widget.cacheWidth,
-            errorBuilder: (_, _, _) => _buildFallback(),
-          );
+          return _buildImage(file);
         }
         return _buildFallback();
       },

@@ -421,153 +421,204 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
               constraints: const BoxConstraints(
                 maxWidth: LeafiaSpacing.maxContentWidth,
               ),
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(
-                  LeafiaSpacing.pageMargin,
-                  LeafiaSpacing.gutterLg,
-                  LeafiaSpacing.pageMargin,
-                  LeafiaSpacing.section,
-                ),
-                children: [
-                  TodayHeader(
-                    now: now,
-                    weather: weather,
-                    completedCount: completedToday.length,
-                    totalCount: totalTodayTasks,
-                    onQuickAddPressed: _openQuickActionSheet,
-                    onSettingsPressed: _openSettings,
-                    seasonalBadgeLabel: _seasonalBadgeLabel(seasonalRhythm),
+              child: CustomScrollView(
+                slivers: [
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(
+                      LeafiaSpacing.pageMargin,
+                      LeafiaSpacing.gutterLg,
+                      LeafiaSpacing.pageMargin,
+                      LeafiaSpacing.gutterLg,
+                    ),
+                    sliver: SliverToBoxAdapter(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          TodayHeader(
+                            now: now,
+                            weather: weather,
+                            completedCount: completedToday.length,
+                            totalCount: totalTodayTasks,
+                            onQuickAddPressed: _openQuickActionSheet,
+                            onSettingsPressed: _openSettings,
+                            seasonalBadgeLabel: _seasonalBadgeLabel(
+                              seasonalRhythm,
+                            ),
+                          ),
+                          if (spaces.isNotEmpty) ...[
+                            const SizedBox(height: LeafiaSpacing.gutterMd),
+                            SpaceFilterPills(
+                              spaces: spaces,
+                              selectedSpaceId: selectedSpaceId,
+                              onSelectSpace: (spaceId) {
+                                _exitingTasks.clear();
+                                ref
+                                    .read(selectedSpaceFilterProvider.notifier)
+                                    .selectSpace(spaceId);
+                              },
+                            ),
+                          ],
+                          if (_adaptivePrompt != null) ...[
+                            const SizedBox(height: LeafiaSpacing.gutterMd),
+                            _AdaptiveSuggestionBanner(
+                              prompt: _adaptivePrompt!,
+                              onUpdate: () =>
+                                  _handleResolveAdaptivePrompt(accept: true),
+                              onKeep: () =>
+                                  _handleResolveAdaptivePrompt(accept: false),
+                            ),
+                          ],
+                          if (batchCandidate != null) ...[
+                            const SizedBox(height: LeafiaSpacing.gutterMd),
+                            BatchZoneBanner(
+                              spaceName: batchCandidate.spaceName,
+                              dueCount: batchCandidate.dueCount,
+                              onLogZone: () => _handleLogZone(batchCandidate),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
                   ),
-                  if (spaces.isNotEmpty) ...[
-                    const SizedBox(height: LeafiaSpacing.gutterMd),
-                    SpaceFilterPills(
-                      spaces: spaces,
-                      selectedSpaceId: selectedSpaceId,
-                      onSelectSpace: (spaceId) {
-                        _exitingTasks.clear();
-                        ref
-                            .read(selectedSpaceFilterProvider.notifier)
-                            .selectSpace(spaceId);
-                      },
-                    ),
-                  ],
-                  if (_adaptivePrompt != null) ...[
-                    const SizedBox(height: LeafiaSpacing.gutterMd),
-                    _AdaptiveSuggestionBanner(
-                      prompt: _adaptivePrompt!,
-                      onUpdate: () =>
-                          _handleResolveAdaptivePrompt(accept: true),
-                      onKeep: () =>
-                          _handleResolveAdaptivePrompt(accept: false),
-                    ),
-                  ],
-                  if (batchCandidate != null) ...[
-                    const SizedBox(height: LeafiaSpacing.gutterMd),
-                    BatchZoneBanner(
-                      spaceName: batchCandidate.spaceName,
-                      dueCount: batchCandidate.dueCount,
-                      onLogZone: () => _handleLogZone(batchCandidate),
-                    ),
-                  ],
-                  const SizedBox(height: LeafiaSpacing.gutterLg),
                   if (visibleDueAsync.isLoading && !visibleDueAsync.hasValue)
-                    Padding(
+                    SliverPadding(
                       padding: const EdgeInsets.symmetric(
                         vertical: LeafiaSpacing.section,
                       ),
-                      child: Center(
-                        child: CircularProgressIndicator(
-                          color: palette.forestGreen,
+                      sliver: SliverToBoxAdapter(
+                        child: Center(
+                          child: CircularProgressIndicator(
+                            color: palette.forestGreen,
+                          ),
                         ),
                       ),
                     )
                   else if (plants.isEmpty &&
                       completedToday.isEmpty &&
                       queueEntries.isEmpty)
-                    _EmptyGardenCard(
-                      onAddFirstPlant: () => showAddEditPlantSheet(context),
-                      onLoadSample: () async {
-                        if (_isSeedingDemo) return;
-                        _isSeedingDemo = true;
-                        try {
-                          final db = ref.read(appDatabaseProvider);
-                          await DemoSeed.seedSampleData(db, now: now);
-                        } finally {
-                          _isSeedingDemo = false;
-                        }
-                      },
-                      onBrowseSpecies: GoRouter.maybeOf(context) != null
-                          ? _openExploreSpecies
-                          : null,
+                    SliverPadding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: LeafiaSpacing.pageMargin,
+                      ),
+                      sliver: SliverToBoxAdapter(
+                        child: _EmptyGardenCard(
+                          onAddFirstPlant: () => showAddEditPlantSheet(context),
+                          onLoadSample: () async {
+                            if (_isSeedingDemo) return;
+                            _isSeedingDemo = true;
+                            try {
+                              final db = ref.read(appDatabaseProvider);
+                              await DemoSeed.seedSampleData(db, now: now);
+                            } finally {
+                              _isSeedingDemo = false;
+                            }
+                          },
+                          onBrowseSpecies: GoRouter.maybeOf(context) != null
+                              ? _openExploreSpecies
+                              : null,
+                        ),
+                      ),
                     )
                   else if (queueEntries.isEmpty)
-                    _AllCaughtUpCard(
-                      now: now,
-                      isFiltered: selectedSpaceId != null,
-                      onShowAllSpaces: selectedSpaceId != null
-                          ? () {
-                              ref
-                                  .read(selectedSpaceFilterProvider.notifier)
-                                  .selectSpace(null);
-                            }
-                          : null,
+                    SliverPadding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: LeafiaSpacing.pageMargin,
+                      ),
+                      sliver: SliverToBoxAdapter(
+                        child: _AllCaughtUpCard(
+                          now: now,
+                          isFiltered: selectedSpaceId != null,
+                          onShowAllSpaces: selectedSpaceId != null
+                              ? () {
+                                  ref
+                                      .read(
+                                        selectedSpaceFilterProvider.notifier,
+                                      )
+                                      .selectSpace(null);
+                                }
+                              : null,
+                        ),
+                      ),
                     )
-                  else
-                    Column(
-                      children: [
-                        if (!tipDismissed && visibleDue.isNotEmpty) ...[
-                          _FirstRunCareTipCard(
+                  else ...[
+                    if (!tipDismissed && visibleDue.isNotEmpty)
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(
+                          LeafiaSpacing.pageMargin,
+                          0,
+                          LeafiaSpacing.pageMargin,
+                          LeafiaSpacing.gutterSm,
+                        ),
+                        sliver: SliverToBoxAdapter(
+                          child: _FirstRunCareTipCard(
                             onDismiss: () {
                               ref
                                   .read(todayCareTipDismissedProvider.notifier)
                                   .dismiss();
                             },
                           ),
-                          const SizedBox(height: LeafiaSpacing.gutterSm),
-                        ],
-                        for (var i = 0; i < queueEntries.length; i++) ...[
-                          if (queueEntries[i].isExiting)
-                            _ExitingTaskCollapse(
+                        ),
+                      ),
+                    SliverPadding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: LeafiaSpacing.pageMargin,
+                      ),
+                      sliver: SliverList.builder(
+                        itemCount: queueEntries.length,
+                        itemBuilder: (context, i) {
+                          final entry = queueEntries[i];
+                          final hasTrailingGap = i < queueEntries.length - 1;
+                          if (entry.isExiting) {
+                            return _ExitingTaskCollapse(
                               key: ValueKey(
-                                'exiting-task-${queueEntries[i].task.schedule.id}',
+                                'exiting-task-${entry.task.schedule.id}',
                               ),
-                              task: queueEntries[i].task,
-                              hasTrailingGap: i < queueEntries.length - 1,
-                              onFinished: () => _finishTaskExit(
-                                queueEntries[i].task.schedule.id,
-                              ),
-                            )
-                          else ...[
-                            CareTaskCard(
-                              key: ValueKey(
-                                queueEntries[i].task.schedule.id,
-                              ),
-                              task: queueEntries[i].task,
-                              onComplete: () =>
-                                  _handleCompleteTask(queueEntries[i].task),
-                              onStillDamp: () =>
-                                  _handleStillDamp(queueEntries[i].task),
-                              onSnooze: () =>
-                                  _handleSnooze(queueEntries[i].task),
+                              task: entry.task,
+                              hasTrailingGap: hasTrailingGap,
+                              onFinished: () =>
+                                  _finishTaskExit(entry.task.schedule.id),
+                            );
+                          }
+                          return Padding(
+                            padding: EdgeInsets.only(
+                              bottom: hasTrailingGap
+                                  ? LeafiaSpacing.gutterMd
+                                  : 0,
+                            ),
+                            child: CareTaskCard(
+                              key: ValueKey(entry.task.schedule.id),
+                              task: entry.task,
+                              onComplete: () => _handleCompleteTask(entry.task),
+                              onStillDamp: () => _handleStillDamp(entry.task),
+                              onSnooze: () => _handleSnooze(entry.task),
                               onTapCard: () {
-                                context.push(
-                                  '/plants/${queueEntries[i].task.plant.id}',
-                                );
+                                context.push('/plants/${entry.task.plant.id}');
                               },
                             ),
-                            if (i < queueEntries.length - 1)
-                              const SizedBox(height: LeafiaSpacing.gutterMd),
-                          ],
-                        ],
-                      ],
-                    ),
-                  if (completedToday.isNotEmpty) ...[
-                    const SizedBox(height: LeafiaSpacing.gutterXl),
-                    CompletedTodayAccordion(
-                      items: completedToday,
-                      onUndoItem: _handleUndoCompletedItem,
+                          );
+                        },
+                      ),
                     ),
                   ],
+                  if (completedToday.isNotEmpty)
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(
+                        LeafiaSpacing.pageMargin,
+                        LeafiaSpacing.gutterXl,
+                        LeafiaSpacing.pageMargin,
+                        LeafiaSpacing.section,
+                      ),
+                      sliver: SliverToBoxAdapter(
+                        child: CompletedTodayAccordion(
+                          items: completedToday,
+                          onUndoItem: _handleUndoCompletedItem,
+                        ),
+                      ),
+                    )
+                  else
+                    const SliverPadding(
+                      padding: EdgeInsets.only(bottom: LeafiaSpacing.section),
+                    ),
                 ],
               ),
             ),

@@ -8,6 +8,7 @@ import 'package:leafia/core/services/notification_service.dart';
 import 'package:leafia/core/services/weather_daylight_service.dart';
 import 'package:leafia/data/db/daos/care_dao.dart';
 import 'package:leafia/data/providers/database_providers.dart';
+import 'package:leafia/features/plant_passport/widgets/plant_photo_box.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -306,6 +307,7 @@ class LocalBackupsNotifier extends AsyncNotifier<List<LocalBackupEntry>> {
       zipFile: zipFile,
       closeCurrentDatabase: () => ref.read(appDatabaseProvider).close(),
       onRestored: () async {
+        PlantPhotoBox.clearResolvedCache();
         ref.invalidate(appDatabaseProvider);
       },
     );
