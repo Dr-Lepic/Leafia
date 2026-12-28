@@ -47,7 +47,12 @@ class RecipesScreen extends ConsumerWidget {
       color: palette.canvas,
       child: SafeArea(
         bottom: false,
-        child: CustomScrollView(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: LeafiaSpacing.maxContentWidth,
+            ),
+            child: CustomScrollView(
           slivers: [
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(
@@ -120,6 +125,8 @@ class RecipesScreen extends ConsumerWidget {
                 now: now,
               ),
           ],
+        ),
+          ),
         ),
       ),
     );

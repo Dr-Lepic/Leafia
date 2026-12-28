@@ -23,11 +23,17 @@ import 'package:leafia/features/plant_passport/widgets/potted_specs_strip.dart';
 import 'package:leafia/features/plants/widgets/add_edit_plant_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Full Plant Passport detail route (`/plants/:id`).
+/// Full Plant Passport detail route (`/plants/:id`), also embeddable inside
+/// the wide-screen two-pane `MyPlantsScreen` master-detail view.
 class PlantPassportScreen extends ConsumerStatefulWidget {
-  const PlantPassportScreen({super.key, required this.plantId});
+  const PlantPassportScreen({
+    super.key,
+    required this.plantId,
+    this.embedded = false,
+  });
 
   final int plantId;
+  final bool embedded;
 
   @override
   ConsumerState<PlantPassportScreen> createState() =>
@@ -410,14 +416,16 @@ class _PlantPassportScreenState extends ConsumerState<PlantPassportScreen> {
                                 top: LeafiaSpacing.gutterSm,
                               ),
                               child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment: widget.embedded
+                                    ? MainAxisAlignment.end
+                                    : MainAxisAlignment.spaceBetween,
                                 children: [
-                                  _HeroCircleButton(
-                                    icon: Icons.arrow_back_rounded,
-                                    tooltip: 'Back',
-                                    onTap: _navigateBack,
-                                  ),
+                                  if (!widget.embedded)
+                                    _HeroCircleButton(
+                                      icon: Icons.arrow_back_rounded,
+                                      tooltip: 'Back',
+                                      onTap: _navigateBack,
+                                    ),
                                   _HeroCircleButton(
                                     icon: Icons.edit_rounded,
                                     tooltip: 'Edit plant details',

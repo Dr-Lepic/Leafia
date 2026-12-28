@@ -117,7 +117,12 @@ class _PropagateScreenState extends ConsumerState<PropagateScreen> {
       color: palette.canvas,
       child: SafeArea(
         bottom: false,
-        child: CustomScrollView(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: LeafiaSpacing.maxContentWidth,
+            ),
+            child: CustomScrollView(
           slivers: [
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(
@@ -288,6 +293,8 @@ class _PropagateScreenState extends ConsumerState<PropagateScreen> {
               sliver: SliverToBoxAdapter(child: _PropagationTipCard()),
             ),
           ],
+        ),
+          ),
         ),
       ),
     );

@@ -13,10 +13,12 @@ class PlantGridCard extends ConsumerWidget {
     super.key,
     required this.summary,
     required this.onTap,
+    this.isSelected = false,
   });
 
   final PlantSummary summary;
   final VoidCallback onTap;
+  final bool isSelected;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -38,7 +40,9 @@ class PlantGridCard extends ConsumerWidget {
       decoration: BoxDecoration(
         color: palette.surfaceCard,
         borderRadius: LeafiaRadii.borderXl,
-        border: palette.cardBorder,
+        border: isSelected
+            ? Border.all(color: palette.forestGreen, width: 2)
+            : palette.cardBorder,
         boxShadow: palette.cardShadow,
       ),
       child: ClipRRect(
