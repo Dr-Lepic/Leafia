@@ -391,9 +391,29 @@ class BackupService {
     return entries;
   }
 
+  static const int maxArchiveFileBytes = 250 * 1024 * 1024;
+  static const int maxArchiveEntryCount = 2500;
+  static const int maxManifestBytes = 256 * 1024;
+
   Future<_DecodedBackup> _inspectAndDecode(File zipFile) async {
     if (!zipFile.existsSync()) {
       throw const BackupException('Backup file does not exist.');
+    }
+
+    final int fileLength;
+    try {
+      fileLength = await zipFile.length();
+    } catch (_) {
+      throw const BackupException('Could not read the selected backup file.');
+    }
+
+    if (fileLength <= 0) {
+      throw const BackupException('Backup archive is empty or corrupted.');
+    }
+    if (fileLength > maxArchiveFileBytes) {
+      throw const BackupException(
+        'Backup archive exceeds the maximum supported size (250 MB).',
+      );
     }
 
     final Uint8List rawBytes;
@@ -418,6 +438,11 @@ class BackupService {
 
     if (archive.files.isEmpty) {
       throw const BackupException('Backup archive is empty.');
+    }
+    if (archive.files.length > maxArchiveEntryCount) {
+      throw const BackupException(
+        'Backup archive contains too many entries to restore safely.',
+      );
     }
 
     ArchiveFile? manifestEntry;
@@ -445,7 +470,11 @@ class BackupService {
 
     final Map<String, dynamic> manifestJson;
     try {
-      final decodedJson = jsonDecode(utf8.decode(manifestEntry.content));
+      final manifestBytes = manifestEntry.content;
+      if (manifestBytes.length > maxManifestBytes) {
+        throw const FormatException('Manifest exceeds maximum allowed size.');
+      }
+      final decodedJson = jsonDecode(utf8.decode(manifestBytes));
       if (decodedJson is! Map<String, dynamic>) {
         throw const FormatException('Manifest root must be a JSON object.');
       }
@@ -503,7 +532,14 @@ class BackupService {
       );
     }
 
-    final databaseBytes = databaseEntry.content;
+    final Uint8List databaseBytes;
+    try {
+      databaseBytes = databaseEntry.content;
+    } catch (_) {
+      throw const BackupException(
+        'Backup database file is corrupted or unreadable.',
+      );
+    }
     if (databaseBytes.isEmpty || !_hasValidSqliteHeader(databaseBytes)) {
       throw const BackupException(
         'Backup database file is corrupted or not a valid SQLite database.',

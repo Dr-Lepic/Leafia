@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:leafia/app/theme.dart';
 import 'package:leafia/data/db/app_database.dart';
 import 'package:leafia/features/plant_passport/widgets/plant_photo_box.dart';
@@ -89,6 +91,8 @@ class _GrowthTimelineSliderSheetState extends State<GrowthTimelineSliderSheet> {
                       ),
                       Text(
                         widget.plantName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: LeafiaTypography.bodySm,
                       ),
                     ],
@@ -228,6 +232,10 @@ class _ComparisonView extends StatelessWidget {
                 final dividerX = (width * splitPosition).clamp(0.0, width);
 
                 return GestureDetector(
+                  onTapDown: (details) =>
+                      onDragUpdate(details.localPosition.dx, width),
+                  onHorizontalDragStart: (details) =>
+                      onDragUpdate(details.localPosition.dx, width),
                   onHorizontalDragUpdate: (details) =>
                       onDragUpdate(details.localPosition.dx, width),
                   child: Stack(
@@ -263,7 +271,7 @@ class _ComparisonView extends StatelessWidget {
                       ),
                       // Vertical split line
                       Positioned(
-                        left: (dividerX - 1).clamp(0.0, width - 2),
+                        left: (dividerX - 1).clamp(0.0, math.max(0.0, width - 2)),
                         top: 0,
                         bottom: 0,
                         child: Container(
@@ -273,7 +281,10 @@ class _ComparisonView extends StatelessWidget {
                       ),
                       // Center circular handle
                       Positioned(
-                        left: (dividerX - 18).clamp(0.0, width - 36),
+                        left: (dividerX - 18).clamp(
+                          0.0,
+                          math.max(0.0, width - 36),
+                        ),
                         top: 112,
                         child: Container(
                           width: 36,

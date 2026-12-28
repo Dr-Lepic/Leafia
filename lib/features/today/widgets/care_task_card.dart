@@ -127,8 +127,8 @@ class CareTaskCard extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            Positioned(
-                              right: 0,
+                            PositionedDirectional(
+                              end: 0,
                               bottom: 0,
                               child: PlantMoodAvatar(mood: mood, size: 24),
                             ),

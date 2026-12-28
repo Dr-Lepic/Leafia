@@ -94,10 +94,14 @@ class PlantGridCard extends ConsumerWidget {
                               ),
                             ),
                           ),
-                          Positioned(
+                          PositionedDirectional(
                             top: LeafiaSpacing.gutterSm,
-                            left: LeafiaSpacing.gutterSm,
-                            child: _PlantStatusChip(status: plant.status),
+                            start: LeafiaSpacing.gutterSm,
+                            end: LeafiaSpacing.gutterSm,
+                            child: Align(
+                              alignment: AlignmentDirectional.topStart,
+                              child: _PlantStatusChip(status: plant.status),
+                            ),
                           ),
                         ],
                       ),

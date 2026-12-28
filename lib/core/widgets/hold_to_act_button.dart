@@ -45,6 +45,7 @@ class _HoldToActButtonState extends State<HoldToActButton>
   bool _isCompleted = false;
   bool _isFocused = false;
   int _lastHapticStep = 0;
+  int? _activePointerId;
 
   bool get _canInteract => widget.enabled && widget.onCompleted != null;
 
@@ -62,10 +63,17 @@ class _HoldToActButtonState extends State<HoldToActButton>
     if (oldWidget.holdDuration != widget.holdDuration) {
       _controller.duration = widget.holdDuration;
     }
+    if (!widget.enabled && _isHolding) {
+      _activePointerId = null;
+      _isHolding = false;
+      _controller.stop();
+      _controller.value = 0;
+    }
   }
 
   @override
   void dispose() {
+    _activePointerId = null;
     _controller.dispose();
     super.dispose();
   }
@@ -82,6 +90,7 @@ class _HoldToActButtonState extends State<HoldToActButton>
   void _onAnimationStatus(AnimationStatus status) {
     if (status == AnimationStatus.completed && !_isCompleted) {
       HapticFeedback.mediumImpact();
+      _activePointerId = null;
       setState(() {
         _isCompleted = true;
         _isHolding = false;
@@ -93,6 +102,7 @@ class _HoldToActButtonState extends State<HoldToActButton>
   void _completeImmediately() {
     if (!_canInteract || _isCompleted) return;
     HapticFeedback.mediumImpact();
+    _activePointerId = null;
     setState(() {
       _isCompleted = true;
       _isHolding = false;
@@ -101,19 +111,24 @@ class _HoldToActButtonState extends State<HoldToActButton>
     widget.onCompleted?.call();
   }
 
-  void _startHold() {
+  void _startHold(int pointerId) {
     if (!_canInteract || _isCompleted) return;
+    // Ignore secondary fingers while an active hold pointer is already tracked.
+    if (_activePointerId != null && _activePointerId != pointerId) return;
     if (MediaQuery.disableAnimationsOf(context)) {
       _completeImmediately();
       return;
     }
+    _activePointerId = pointerId;
     HapticFeedback.lightImpact();
     _lastHapticStep = 0;
     setState(() => _isHolding = true);
     _controller.forward();
   }
 
-  void _cancelHold() {
+  void _cancelHold(int pointerId) {
+    if (_activePointerId != pointerId) return;
+    _activePointerId = null;
     if (!_isHolding || _isCompleted) return;
     setState(() => _isHolding = false);
     if (MediaQuery.disableAnimationsOf(context)) {
@@ -166,9 +181,9 @@ class _HoldToActButtonState extends State<HoldToActButton>
           behavior: HitTestBehavior.opaque,
           onTap: () {},
           child: Listener(
-            onPointerDown: (_) => _startHold(),
-            onPointerUp: (_) => _cancelHold(),
-            onPointerCancel: (_) => _cancelHold(),
+            onPointerDown: (event) => _startHold(event.pointer),
+            onPointerUp: (event) => _cancelHold(event.pointer),
+            onPointerCancel: (event) => _cancelHold(event.pointer),
             child: Padding(
             padding: const EdgeInsets.only(bottom: _lipHeight),
             child: AnimatedContainer(
@@ -218,6 +233,7 @@ class _HoldToActButtonState extends State<HoldToActButton>
                               progress: _controller.value,
                               color: widget.fillColor,
                               disableWave: disableAnimations,
+                              textDirection: Directionality.of(context),
                             ),
                           );
                         },
@@ -274,11 +290,13 @@ class _LiquidWavePainter extends CustomPainter {
     required this.progress,
     required this.color,
     this.disableWave = false,
+    this.textDirection = TextDirection.ltr,
   });
 
   final double progress;
   final Color color;
   final bool disableWave;
+  final TextDirection textDirection;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -293,9 +311,17 @@ class _LiquidWavePainter extends CustomPainter {
       return;
     }
 
+    final isRtl = textDirection == TextDirection.rtl;
+    if (isRtl) {
+      canvas.save();
+      canvas.translate(size.width, 0);
+      canvas.scale(-1, 1);
+    }
+
     final fillWidth = size.width * progress;
     if (disableWave) {
       canvas.drawRect(Rect.fromLTWH(0, 0, fillWidth, size.height), paint);
+      if (isRtl) canvas.restore();
       return;
     }
 
@@ -319,12 +345,14 @@ class _LiquidWavePainter extends CustomPainter {
       ..close();
 
     canvas.drawPath(path, paint);
+    if (isRtl) canvas.restore();
   }
 
   @override
   bool shouldRepaint(covariant _LiquidWavePainter oldDelegate) {
     return oldDelegate.progress != progress ||
         oldDelegate.color != color ||
-        oldDelegate.disableWave != disableWave;
+        oldDelegate.disableWave != disableWave ||
+        oldDelegate.textDirection != textDirection;
   }
 }

@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:leafia/app/theme.dart';
 import 'package:leafia/core/services/photo_storage_service.dart';
 import 'package:leafia/core/widgets/tactile_button.dart';
+import 'package:leafia/core/widgets/unsaved_changes_dialog.dart';
 import 'package:leafia/data/db/app_database.dart';
 import 'package:leafia/data/db/daos/recipes_dao.dart';
 import 'package:leafia/data/db/enums.dart';
@@ -99,8 +100,61 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
   bool? _petSafe;
   PlantStatus _status = PlantStatus.thriving;
   bool _isSaving = false;
+  bool _allowPop = false;
+  bool _isPromptingDiscard = false;
+  bool _wasDirty = false;
+  late String _initialDraftSignature;
 
   bool get _isEditing => widget.existingPlant != null;
+
+  String _currentDraftSignature() {
+    return [
+      _nicknameController.text,
+      _speciesController.text,
+      _potSizeController.text,
+      _notesController.text,
+      _newSpaceNameController.text,
+      _newSpaceAirflowController.text,
+      _coverPhotoPath ?? '',
+      '${_selectedSpaceId ?? ''}',
+      '${_selectedSoilMixId ?? ''}',
+      _potMaterial.name,
+      '$_hasDrainage',
+      _wateringMethod.name,
+      '$_wateringIntervalDays',
+      '$_mistingSensitive',
+      '${_petSafe ?? ''}',
+      _status.name,
+    ].join('\u001f');
+  }
+
+  bool get _hasUnsavedChanges =>
+      _currentDraftSignature() != _initialDraftSignature;
+
+  void _syncDirtyState() {
+    final dirty = _hasUnsavedChanges;
+    if (dirty != _wasDirty && mounted) {
+      setState(() => _wasDirty = dirty);
+    }
+  }
+
+  Future<void> _handleRequestClose() async {
+    if (_isSaving || _isPromptingDiscard) return;
+    if (!_hasUnsavedChanges) {
+      Navigator.of(context).pop();
+      return;
+    }
+    _isPromptingDiscard = true;
+    try {
+      final shouldDiscard = await confirmDiscardUnsavedChanges(context);
+      if (shouldDiscard && mounted) {
+        setState(() => _allowPop = true);
+        Navigator.of(context).pop();
+      }
+    } finally {
+      _isPromptingDiscard = false;
+    }
+  }
 
   @override
   void initState() {
@@ -163,10 +217,23 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
         _notesController.text = widget.initialNotes!;
       }
     }
+    _initialDraftSignature = _currentDraftSignature();
+    _nicknameController.addListener(_syncDirtyState);
+    _speciesController.addListener(_syncDirtyState);
+    _potSizeController.addListener(_syncDirtyState);
+    _notesController.addListener(_syncDirtyState);
+    _newSpaceNameController.addListener(_syncDirtyState);
+    _newSpaceAirflowController.addListener(_syncDirtyState);
   }
 
   @override
   void dispose() {
+    _nicknameController.removeListener(_syncDirtyState);
+    _speciesController.removeListener(_syncDirtyState);
+    _potSizeController.removeListener(_syncDirtyState);
+    _notesController.removeListener(_syncDirtyState);
+    _newSpaceNameController.removeListener(_syncDirtyState);
+    _newSpaceAirflowController.removeListener(_syncDirtyState);
     _starterSearchController.dispose();
     _nicknameController.dispose();
     _speciesController.dispose();
@@ -313,7 +380,10 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
             notes: drift.Value(normalizedNotes),
           ),
         );
-        if (mounted) Navigator.of(context).pop(plantId);
+        if (mounted) {
+          _allowPop = true;
+          Navigator.of(context).pop(plantId);
+        }
       } else {
         final now = ref.read(todayClockProvider)();
         final plantId = await dao.createPlantWithDefaultSchedule(
@@ -335,7 +405,10 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
           wateringIntervalDays: _wateringIntervalDays,
           now: now,
         );
-        if (mounted) Navigator.of(context).pop(plantId);
+        if (mounted) {
+          _allowPop = true;
+          Navigator.of(context).pop(plantId);
+        }
       }
     } finally {
       if (mounted) {
@@ -361,57 +434,65 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
     final maxHeight = MediaQuery.sizeOf(context).height * 0.92;
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
 
-    return Padding(
-      padding: EdgeInsets.only(bottom: bottomInset),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: maxHeight),
-        child: ClipRRect(
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(LeafiaRadii.xl),
-          ),
-          child: Scaffold(
-            backgroundColor: context.leafia.canvas,
-            body: SafeArea(
-              top: false,
-              child: Column(
-                children: [
-                  const SizedBox(height: LeafiaSpacing.gutterSm),
-                  Center(
-                    child: Container(
-                      width: 36,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: context.leafia.outlineSubtle,
-                        borderRadius: LeafiaRadii.borderFull,
+    final canPop = _allowPop || _isSaving || !_hasUnsavedChanges;
+
+    return PopScope(
+      canPop: canPop,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        _handleRequestClose();
+      },
+      child: Padding(
+        padding: EdgeInsets.only(bottom: bottomInset),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: maxHeight),
+          child: ClipRRect(
+            borderRadius: BorderRadius.vertical(
+              top: Radius.circular(LeafiaRadii.xl),
+            ),
+            child: Scaffold(
+              backgroundColor: context.leafia.canvas,
+              body: SafeArea(
+                top: false,
+                child: Column(
+                  children: [
+                    const SizedBox(height: LeafiaSpacing.gutterSm),
+                    Center(
+                      child: Container(
+                        width: 36,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: context.leafia.outlineSubtle,
+                          borderRadius: LeafiaRadii.borderFull,
+                        ),
                       ),
                     ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      LeafiaSpacing.pageMargin,
-                      LeafiaSpacing.gutterSm,
-                      LeafiaSpacing.gutterSm,
-                      LeafiaSpacing.gutterSm,
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            _isEditing ? 'Edit Plant' : 'Add Plant',
-                            style: LeafiaTypography.headlineMd,
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        LeafiaSpacing.pageMargin,
+                        LeafiaSpacing.gutterSm,
+                        LeafiaSpacing.gutterSm,
+                        LeafiaSpacing.gutterSm,
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              _isEditing ? 'Edit Plant' : 'Add Plant',
+                              style: LeafiaTypography.headlineMd,
+                            ),
                           ),
-                        ),
-                        IconButton(
-                          tooltip: 'Close',
-                          onPressed: () => Navigator.of(context).pop(),
-                          icon: Icon(
-                            Icons.close_rounded,
-                            color: context.leafia.textMuted,
+                          IconButton(
+                            tooltip: 'Close',
+                            onPressed: _handleRequestClose,
+                            icon: Icon(
+                              Icons.close_rounded,
+                              color: context.leafia.textMuted,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
                   Expanded(
                     child: Form(
                       key: _formKey,
@@ -472,6 +553,7 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
           ),
         ),
       ),
+    ),
     );
   }
 

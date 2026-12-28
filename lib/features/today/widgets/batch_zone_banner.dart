@@ -39,6 +39,8 @@ class BatchZoneBanner extends StatelessWidget {
           Expanded(
             child: Text(
               '$dueCount plants in $spaceName need care',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
               style: LeafiaTypography.tabular(
                 LeafiaTypography.bodyMd,
               ).copyWith(color: palette.onSageTint),

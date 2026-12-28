@@ -56,6 +56,9 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   _AdaptiveExtensionPrompt? _adaptivePrompt;
   int? _previousAllDueCount;
   int _celebrationTrigger = 0;
+  final Set<int> _inFlightScheduleIds = <int>{};
+  bool _isLoggingZone = false;
+  bool _isSeedingDemo = false;
 
   SeasonalRhythm _activeSeasonalRhythm() {
     return ref.read(seasonalRhythmProvider).asData?.value ??
@@ -95,135 +98,156 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   }
 
   Future<void> _handleCompleteTask(DueCareTask task) async {
-    final now = ref.read(todayClockProvider)();
-    final receipt = await ref
-        .read(careDaoProvider)
-        .completeScheduleTaskWithReceipt(
-          task.schedule.id,
-          now: now,
-          seasonalRhythm: _activeSeasonalRhythm(),
-        );
-    if (receipt == null || !mounted) return;
+    if (!_inFlightScheduleIds.add(task.schedule.id)) return;
+    try {
+      final now = ref.read(todayClockProvider)();
+      final receipt = await ref
+          .read(careDaoProvider)
+          .completeScheduleTaskWithReceipt(
+            task.schedule.id,
+            now: now,
+            seasonalRhythm: _activeSeasonalRhythm(),
+          );
+      if (receipt == null || !mounted) return;
 
-    ref.read(todayUndoStoreProvider.notifier).record(receipt.undoSnapshot);
-    ref.read(todayCareTipDismissedProvider.notifier).dismiss();
+      ref.read(todayUndoStoreProvider.notifier).record(receipt.undoSnapshot);
+      ref.read(todayCareTipDismissedProvider.notifier).dismiss();
 
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            'Logged ${task.schedule.taskType.displayName} for ${task.plant.nickname}',
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              'Logged ${task.schedule.taskType.displayName} for ${task.plant.nickname}',
+            ),
+            action: SnackBarAction(
+              label: 'Undo',
+              onPressed: () {
+                final snapshot = ref
+                    .read(todayUndoStoreProvider.notifier)
+                    .take(receipt.undoSnapshot.logId);
+                if (snapshot != null) {
+                  ref.read(careDaoProvider).undoCompletedTasks([snapshot]);
+                }
+              },
+            ),
           ),
-          action: SnackBarAction(
-            label: 'Undo',
-            onPressed: () {
-              final snapshot = ref
-                  .read(todayUndoStoreProvider.notifier)
-                  .take(receipt.undoSnapshot.logId);
-              if (snapshot != null) {
-                ref.read(careDaoProvider).undoCompletedTasks([snapshot]);
-              }
-            },
-          ),
-        ),
-      );
-
-    if (receipt.completion.shouldSuggestIntervalExtension &&
-        receipt.completion.suggestedIntervalDays != null) {
-      setState(() {
-        _adaptivePrompt = _AdaptiveExtensionPrompt(
-          scheduleId: task.schedule.id,
-          plantName: task.plant.nickname,
-          currentIntervalDays: task.schedule.intervalDays,
-          suggestedIntervalDays: receipt.completion.suggestedIntervalDays!,
         );
-      });
+
+      if (receipt.completion.shouldSuggestIntervalExtension &&
+          receipt.completion.suggestedIntervalDays != null) {
+        setState(() {
+          _adaptivePrompt = _AdaptiveExtensionPrompt(
+            scheduleId: task.schedule.id,
+            plantName: task.plant.nickname,
+            currentIntervalDays: task.schedule.intervalDays,
+            suggestedIntervalDays: receipt.completion.suggestedIntervalDays!,
+          );
+        });
+      }
+    } finally {
+      _inFlightScheduleIds.remove(task.schedule.id);
     }
   }
 
   Future<void> _handleStillDamp(DueCareTask task) async {
-    final now = ref.read(todayClockProvider)();
-    final careDao = ref.read(careDaoProvider);
-    final snapshot = await careDao.markStillDamp(task.schedule.id, now: now);
-    if (!mounted) return;
-    ref.read(todayCareTipDismissedProvider.notifier).dismiss();
+    if (!_inFlightScheduleIds.add(task.schedule.id)) return;
+    try {
+      final now = ref.read(todayClockProvider)();
+      final careDao = ref.read(careDaoProvider);
+      final snapshot = await careDao.markStillDamp(task.schedule.id, now: now);
+      if (!mounted) return;
+      ref.read(todayCareTipDismissedProvider.notifier).dismiss();
 
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            'Still damp — ${task.plant.nickname} snoozed for 2 days',
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              'Still damp — ${task.plant.nickname} snoozed for 2 days',
+            ),
+            action: snapshot != null
+                ? SnackBarAction(
+                    label: 'Undo',
+                    onPressed: () {
+                      careDao.undoCompletedTasks([snapshot]);
+                    },
+                  )
+                : null,
           ),
-          action: snapshot != null
-              ? SnackBarAction(
-                  label: 'Undo',
-                  onPressed: () {
-                    careDao.undoCompletedTasks([snapshot]);
-                  },
-                )
-              : null,
-        ),
-      );
+        );
+    } finally {
+      _inFlightScheduleIds.remove(task.schedule.id);
+    }
   }
 
   Future<void> _handleSnooze(DueCareTask task) async {
-    final now = ref.read(todayClockProvider)();
-    final careDao = ref.read(careDaoProvider);
-    final snapshot = await careDao.snoozeSchedule(
-      task.schedule.id,
-      now: now,
-      days: 1,
-    );
-    if (!mounted) return;
-
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text('Snoozed ${task.plant.nickname} until tomorrow'),
-          action: snapshot != null
-              ? SnackBarAction(
-                  label: 'Undo',
-                  onPressed: () {
-                    careDao.undoCompletedTasks([snapshot]);
-                  },
-                )
-              : null,
-        ),
+    if (!_inFlightScheduleIds.add(task.schedule.id)) return;
+    try {
+      final now = ref.read(todayClockProvider)();
+      final careDao = ref.read(careDaoProvider);
+      final snapshot = await careDao.snoozeSchedule(
+        task.schedule.id,
+        now: now,
+        days: 1,
       );
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text('Snoozed ${task.plant.nickname} until tomorrow'),
+            action: snapshot != null
+                ? SnackBarAction(
+                    label: 'Undo',
+                    onPressed: () {
+                      careDao.undoCompletedTasks([snapshot]);
+                    },
+                  )
+                : null,
+          ),
+        );
+    } finally {
+      _inFlightScheduleIds.remove(task.schedule.id);
+    }
   }
 
   Future<void> _handleLogZone(_ZoneBatchCandidate candidate) async {
-    final now = ref.read(todayClockProvider)();
-    final receipts = await ref
-        .read(careDaoProvider)
-        .completeZoneTasksWithReceipts(
-          candidate.spaceId,
-          now: now,
-          seasonalRhythm: _activeSeasonalRhythm(),
+    if (_isLoggingZone) return;
+    _isLoggingZone = true;
+    try {
+      final now = ref.read(todayClockProvider)();
+      final receipts = await ref
+          .read(careDaoProvider)
+          .completeZoneTasksWithReceipts(
+            candidate.spaceId,
+            now: now,
+            seasonalRhythm: _activeSeasonalRhythm(),
+          );
+      if (receipts.isEmpty || !mounted) return;
+
+      final snapshots = receipts.map((r) => r.undoSnapshot).toList();
+      ref.read(todayUndoStoreProvider.notifier).recordAll(snapshots);
+
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              'Logged ${receipts.length} tasks in ${candidate.spaceName}',
+            ),
+            action: SnackBarAction(
+              label: 'Undo',
+              onPressed: () {
+                ref.read(careDaoProvider).undoCompletedTasks(snapshots);
+              },
+            ),
+          ),
         );
-    if (receipts.isEmpty || !mounted) return;
-
-    final snapshots = receipts.map((r) => r.undoSnapshot).toList();
-    ref.read(todayUndoStoreProvider.notifier).recordAll(snapshots);
-
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            'Logged ${receipts.length} tasks in ${candidate.spaceName}',
-          ),
-          action: SnackBarAction(
-            label: 'Undo',
-            onPressed: () {
-              ref.read(careDaoProvider).undoCompletedTasks(snapshots);
-            },
-          ),
-        ),
-      );
+    } finally {
+      _isLoggingZone = false;
+    }
   }
 
   Future<void> _handleUndoCompletedItem(CompletedCareLogItem item) async {
@@ -385,8 +409,14 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                 _EmptyGardenCard(
                   onAddFirstPlant: () => showAddEditPlantSheet(context),
                   onLoadSample: () async {
-                    final db = ref.read(appDatabaseProvider);
-                    await DemoSeed.seedSampleData(db, now: now);
+                    if (_isSeedingDemo) return;
+                    _isSeedingDemo = true;
+                    try {
+                      final db = ref.read(appDatabaseProvider);
+                      await DemoSeed.seedSampleData(db, now: now);
+                    } finally {
+                      _isSeedingDemo = false;
+                    }
                   },
                   onBrowseSpecies: GoRouter.maybeOf(context) != null
                       ? _openExploreSpecies
@@ -487,6 +517,8 @@ class _AdaptiveSuggestionBanner extends StatelessWidget {
               Expanded(
                 child: Text(
                   "Still damp often — extend ${prompt.plantName}'s watering interval from ${prompt.currentIntervalDays} to ${prompt.suggestedIntervalDays} days?",
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
                   style: LeafiaTypography.tabular(
                     LeafiaTypography.bodyMd,
                   ).copyWith(color: palette.onWaterTint),

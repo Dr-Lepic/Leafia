@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:leafia/app/theme.dart';
 import 'package:leafia/core/services/soil_mix_validator.dart';
 import 'package:leafia/core/widgets/tactile_button.dart';
+import 'package:leafia/core/widgets/unsaved_changes_dialog.dart';
 import 'package:leafia/data/db/daos/recipes_dao.dart';
 import 'package:leafia/data/providers/database_providers.dart';
 import 'package:leafia/features/recipes/widgets/animated_ratio_bar.dart';
@@ -69,8 +70,60 @@ class _SoilMixEditorSheetState extends ConsumerState<SoilMixEditorSheet> {
   final List<_IngredientDraft> _rows = [];
   int _nextRowId = 1;
   bool _isSaving = false;
+  bool _allowPop = false;
+  bool _isPromptingDiscard = false;
+  bool _wasDirty = false;
+  late String _initialDraftSignature;
 
   bool get _isEditing => widget.existingMix != null;
+
+  String _currentDraftSignature() {
+    final rowsSignature = _rows
+        .map(
+          (row) =>
+              '${row.nameController.text}|${row.percentage}|${row.colorHex}',
+        )
+        .join(';;');
+    return '${_nameController.text}\u001f${_notesController.text}\u001f$rowsSignature';
+  }
+
+  bool get _hasUnsavedChanges =>
+      _currentDraftSignature() != _initialDraftSignature;
+
+  void _syncDirtyState() {
+    final dirty = _hasUnsavedChanges;
+    if (dirty != _wasDirty && mounted) {
+      setState(() => _wasDirty = dirty);
+    }
+  }
+
+  void _attachRowListeners(_IngredientDraft row) {
+    row.nameController.addListener(_syncDirtyState);
+    row.pctController.addListener(_syncDirtyState);
+  }
+
+  void _detachRowListeners(_IngredientDraft row) {
+    row.nameController.removeListener(_syncDirtyState);
+    row.pctController.removeListener(_syncDirtyState);
+  }
+
+  Future<void> _handleRequestClose() async {
+    if (_isSaving || _isPromptingDiscard) return;
+    if (!_hasUnsavedChanges) {
+      Navigator.of(context).pop();
+      return;
+    }
+    _isPromptingDiscard = true;
+    try {
+      final shouldDiscard = await confirmDiscardUnsavedChanges(context);
+      if (shouldDiscard && mounted) {
+        setState(() => _allowPop = true);
+        Navigator.of(context).pop();
+      }
+    } finally {
+      _isPromptingDiscard = false;
+    }
+  }
 
   @override
   void initState() {
@@ -107,13 +160,22 @@ class _SoilMixEditorSheetState extends ConsumerState<SoilMixEditorSheet> {
         ),
       ]);
     }
+    _initialDraftSignature = _currentDraftSignature();
+    _nameController.addListener(_syncDirtyState);
+    _notesController.addListener(_syncDirtyState);
+    for (final row in _rows) {
+      _attachRowListeners(row);
+    }
   }
 
   @override
   void dispose() {
+    _nameController.removeListener(_syncDirtyState);
+    _notesController.removeListener(_syncDirtyState);
     _nameController.dispose();
     _notesController.dispose();
     for (final row in _rows) {
+      _detachRowListeners(row);
       row.dispose();
     }
     super.dispose();
@@ -137,14 +199,14 @@ class _SoilMixEditorSheetState extends ConsumerState<SoilMixEditorSheet> {
     final remaining = 100 - currentTotal;
     final defaultPct = remaining > 0 ? remaining : 10;
     setState(() {
-      _rows.add(
-        _IngredientDraft(
-          id: _nextRowId++,
-          name: '',
-          percentage: defaultPct.clamp(1, 100),
-          colorHex: SoilIngredientPalette.hexAt(_rows.length),
-        ),
+      final newRow = _IngredientDraft(
+        id: _nextRowId++,
+        name: '',
+        percentage: defaultPct.clamp(1, 100),
+        colorHex: SoilIngredientPalette.hexAt(_rows.length),
       );
+      _attachRowListeners(newRow);
+      _rows.add(newRow);
     });
   }
 
@@ -153,6 +215,7 @@ class _SoilMixEditorSheetState extends ConsumerState<SoilMixEditorSheet> {
     HapticFeedback.selectionClick();
     setState(() {
       final removed = _rows.removeAt(index);
+      _detachRowListeners(removed);
       removed.dispose();
     });
   }
@@ -282,6 +345,7 @@ class _SoilMixEditorSheetState extends ConsumerState<SoilMixEditorSheet> {
       }
 
       if (!mounted) return;
+      _allowPop = true;
       Navigator.of(context).pop();
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
@@ -340,6 +404,7 @@ class _SoilMixEditorSheetState extends ConsumerState<SoilMixEditorSheet> {
     try {
       await ref.read(recipesDaoProvider).deleteSoilMix(existing.mix.id);
       if (!mounted) return;
+      _allowPop = true;
       Navigator.of(context).pop();
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
@@ -380,70 +445,78 @@ class _SoilMixEditorSheetState extends ConsumerState<SoilMixEditorSheet> {
 
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
 
-    return Material(
-      color: context.leafia.canvas,
-      borderRadius: BorderRadius.vertical(
-        top: Radius.circular(LeafiaRadii.xl),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(context).height * 0.9,
+    final canPop = _allowPop || _isSaving || !_hasUnsavedChanges;
+
+    return PopScope(
+      canPop: canPop,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        _handleRequestClose();
+      },
+      child: Material(
+        color: context.leafia.canvas,
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(LeafiaRadii.xl),
         ),
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: EdgeInsets.only(bottom: bottomInset),
-            child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(
-              LeafiaSpacing.pageMargin,
-              LeafiaSpacing.gutterSm,
-              LeafiaSpacing.pageMargin,
-              LeafiaSpacing.section,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: context.leafia.outlineSubtle,
-                      borderRadius: LeafiaRadii.borderFull,
-                    ),
-                  ),
+        clipBehavior: Clip.antiAlias,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(context).height * 0.9,
+          ),
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: EdgeInsets.only(bottom: bottomInset),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(
+                  LeafiaSpacing.pageMargin,
+                  LeafiaSpacing.gutterSm,
+                  LeafiaSpacing.pageMargin,
+                  LeafiaSpacing.section,
                 ),
-                const SizedBox(height: LeafiaSpacing.gutterMd),
-                Row(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Expanded(
-                      child: Text(
-                        _isEditing ? 'Edit Soil Recipe' : 'New Soil Recipe',
-                        style: LeafiaTypography.headlineMd,
-                      ),
-                    ),
-                    Semantics(
-                      button: true,
-                      label: 'Close',
-                      child: InkWell(
-                        customBorder: const CircleBorder(),
-                        onTap: () => Navigator.of(context).pop(),
-                        child: SizedBox(
-                          width: 48,
-                          height: 48,
-                          child: Center(
-                            child: Icon(
-                              Icons.close_rounded,
-                              color: context.leafia.textMuted,
-                            ),
-                          ),
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: context.leafia.outlineSubtle,
+                          borderRadius: LeafiaRadii.borderFull,
                         ),
                       ),
                     ),
-                  ],
-                ),
+                    const SizedBox(height: LeafiaSpacing.gutterMd),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            _isEditing ? 'Edit Soil Recipe' : 'New Soil Recipe',
+                            style: LeafiaTypography.headlineMd,
+                          ),
+                        ),
+                        Semantics(
+                          button: true,
+                          label: 'Close',
+                          child: InkWell(
+                            customBorder: const CircleBorder(),
+                            onTap: _handleRequestClose,
+                            child: SizedBox(
+                              width: 48,
+                              height: 48,
+                              child: Center(
+                                child: Icon(
+                                  Icons.close_rounded,
+                                  color: context.leafia.textMuted,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                 const SizedBox(height: LeafiaSpacing.gutterMd),
                 // Live Ratio Preview Card
                 Container(
@@ -679,6 +752,7 @@ class _SoilMixEditorSheetState extends ConsumerState<SoilMixEditorSheet> {
         ),
       ),
     ),
+  ),
   );
 }
 }
