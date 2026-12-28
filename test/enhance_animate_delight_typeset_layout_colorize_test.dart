@@ -175,6 +175,7 @@ void main() {
           expect(
             find.byWidgetPredicate(
               (w) =>
+                  w is! KeyedSubtree &&
                   w.key != null &&
                   w.key.toString().contains('exiting-task-'),
             ),
@@ -186,6 +187,7 @@ void main() {
           expect(
             find.byWidgetPredicate(
               (w) =>
+                  w is! KeyedSubtree &&
                   w.key != null &&
                   w.key.toString().contains('exiting-task-'),
             ),

@@ -248,13 +248,8 @@ class _LightMeterScreenState extends ConsumerState<LightMeterScreen> {
     return Scaffold(
       backgroundColor: context.leafia.canvas,
       body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: LeafiaSpacing.maxContentWidth,
-            ),
-            child: CustomScrollView(
-              slivers: [
+        child: CustomScrollView(
+          slivers: [
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(
                     LeafiaSpacing.pageMargin,
@@ -411,10 +406,6 @@ class _LightMeterScreenState extends ConsumerState<LightMeterScreen> {
                     const SizedBox(height: LeafiaSpacing.gutterLg),
                   ],
 
-                  // Compact Lux Bands Reference
-                  _LuxBandsGuideCard(activeLevel: bandInfo.level),
-                  const SizedBox(height: LeafiaSpacing.gutterLg),
-
                   // Best Plants for This Spot Header
                   Row(
                     children: [
@@ -540,12 +531,12 @@ class _LightMeterScreenState extends ConsumerState<LightMeterScreen> {
                       ),
                       const SizedBox(height: LeafiaSpacing.gutterSm),
                     ],
+                  const SizedBox(height: LeafiaSpacing.gutterMd),
+                  _LuxBandsGuideCard(activeLevel: bandInfo.level),
                 ],
               ),
             ),
           ],
-        ),
-          ),
         ),
       ),
     );
