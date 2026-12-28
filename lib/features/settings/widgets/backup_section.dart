@@ -8,6 +8,25 @@ import 'package:leafia/core/widgets/tactile_button.dart';
 import 'package:leafia/data/providers/settings_providers.dart';
 import 'package:leafia/features/settings/widgets/settings_section_card.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
+
+/// Handler that shares a local `.zip` backup file via the OS share sheet.
+typedef BackupShareHandler = Future<void> Function(File zipFile);
+
+/// Provider for 1-tap sharing of local Leafia `.zip` backups via `share_plus`.
+///
+/// Overridable in widget tests for deterministic verification without platform
+/// channels.
+final backupShareHandlerProvider = Provider<BackupShareHandler>((ref) {
+  return (File zipFile) async {
+    await SharePlus.instance.share(
+      ShareParams(
+        files: <XFile>[XFile(zipFile.path)],
+        text: 'Leafia plant backup',
+      ),
+    );
+  };
+});
 
 /// Section 3 of Settings: Local ZIP Backup export, file_selector import,
 /// recent local backups list, inspected restore confirmation, and safe delete.
@@ -24,15 +43,26 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
 
   bool get _isBusy => _isExporting || _isRestoring;
 
-  void _showSnackBar(String message) {
+  void _showSnackBar(String message, {SnackBarAction? action}) {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+      ..showSnackBar(SnackBar(content: Text(message), action: action));
   }
 
   String _pluralize(int count, String singular, String plural) {
     return count == 1 ? '$count $singular' : '$count $plural';
+  }
+
+  Future<void> _handleShareBackup(File zipFile) async {
+    if (_isBusy) return;
+    HapticFeedback.selectionClick();
+    try {
+      final shareHandler = ref.read(backupShareHandlerProvider);
+      await shareHandler(zipFile);
+    } catch (_) {
+      _showSnackBar('Could not share backup archive.');
+    }
   }
 
   Future<void> _handleExportBackup() async {
@@ -46,7 +76,15 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
       final plants = _pluralize(result.plantCount, 'plant', 'plants');
       final photos = _pluralize(result.photoCount, 'photo', 'photos');
       final size = formatByteSize(result.byteSize);
-      _showSnackBar('Backup saved • $plants, $photos ($size)');
+      _showSnackBar(
+        'Backup saved • $plants, $photos ($size)',
+        action: SnackBarAction(
+          label: 'Share',
+          onPressed: () {
+            _handleShareBackup(result.zipFile);
+          },
+        ),
+      );
     } on BackupException catch (e) {
       _showSnackBar(e.message);
     } catch (_) {
@@ -361,6 +399,7 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
                       key: ValueKey('local-backup-item-${entries[i].fileName}'),
                       entry: entries[i],
                       disabled: _isBusy,
+                      onShare: () => _handleShareBackup(entries[i].zipFile),
                       onRestore: () =>
                           _inspectAndConfirmRestore(entries[i].zipFile),
                       onDelete: () => _confirmDeleteBackup(entries[i]),
@@ -381,12 +420,14 @@ class _LocalBackupRow extends StatelessWidget {
     super.key,
     required this.entry,
     required this.disabled,
+    required this.onShare,
     required this.onRestore,
     required this.onDelete,
   });
 
   final LocalBackupEntry entry;
   final bool disabled;
+  final VoidCallback onShare;
   final VoidCallback onRestore;
   final VoidCallback onDelete;
 
@@ -432,6 +473,21 @@ class _LocalBackupRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: LeafiaSpacing.gutterXs),
+          Semantics(
+            button: true,
+            label: 'Share ${entry.fileName}',
+            child: IconButton(
+              key: ValueKey('backup-share-${entry.fileName}'),
+              tooltip: 'Share backup',
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              icon: const Icon(
+                Icons.share_outlined,
+                size: 20,
+                color: LeafiaColors.forestGreen,
+              ),
+              onPressed: disabled ? null : onShare,
+            ),
+          ),
           TactileButton.subtle(
             key: ValueKey('restore-backup-${entry.fileName}'),
             label: 'Restore',

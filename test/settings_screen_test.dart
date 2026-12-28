@@ -52,10 +52,15 @@ class _FakeLocalNotificationsClient implements LocalNotificationsClient {
   final List<int> cancelledIds = [];
 
   @override
-  Future<bool> initialize() async {
+  Future<bool> initialize({
+    void Function(String? payload)? onNotificationTap,
+  }) async {
     initializeCalls++;
     return true;
   }
+
+  @override
+  Future<String?> getLaunchNotificationPayload() async => null;
 
   @override
   Future<void> configureLocalTimeZone() async {

@@ -1,6 +1,6 @@
 /// Application version constants kept in sync with `pubspec.yaml` by CI/CD.
 abstract final class AppVersion {
-  static const String versionName = '0.1.0-beta.2';
-  static const int buildNumber = 2;
+  static const String versionName = '0.2.0-beta.1';
+  static const int buildNumber = 3;
   static const String fullVersion = '$versionName+$buildNumber';
 }

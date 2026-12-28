@@ -2,7 +2,7 @@ name: leafia
 description: "Offline-first potted indoor and veranda houseplant care tracker."
 publish_to: 'none'
 
-version: 0.1.0-beta.2+2
+version: 0.2.0-beta.1+3
 environment:
   sdk: ^3.14.0
 
@@ -28,6 +28,7 @@ dependencies:
   archive: ^4.8.3
   file_selector: ^1.1.0
   flutter_secure_storage: ^11.2.0
+  share_plus: ^13.3.1
 
 dev_dependencies:
   flutter_test:
