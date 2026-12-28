@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:leafia/app/theme.dart';
 import 'package:leafia/core/widgets/daylight_arc_widget.dart';
+import 'package:leafia/core/widgets/leafia_circle_icon_button.dart';
 import 'package:leafia/data/providers/database_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -78,62 +79,20 @@ class TodayHeader extends StatelessWidget {
       3.0,
     );
 
-    Widget buildCircleAction({
-      Key? key,
-      required String label,
-      required IconData icon,
-      required VoidCallback onTap,
-    }) {
-      return Semantics(
-        button: true,
-        label: label,
-        child: Tooltip(
-          message: label,
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              key: key,
-              onTap: onTap,
-              customBorder: const CircleBorder(),
-              child: SizedBox(
-                width: 48,
-                height: 48,
-                child: Center(
-                  child: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: palette.surfaceCard,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: palette.outlineSubtle),
-                      boxShadow: palette.pillShadow,
-                    ),
-                    child: Icon(
-                      icon,
-                      color: palette.forestGreen,
-                      size: 21,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-
-    final quickAddButton = buildCircleAction(
+    final quickAddButton = LeafiaCircleIconButton(
       label: 'Quick add',
       icon: Icons.add,
+      iconSize: 21,
       onTap: onQuickAddPressed,
     );
 
     final settingsButton = onSettingsPressed == null
         ? null
-        : buildCircleAction(
+        : LeafiaCircleIconButton(
             key: const ValueKey('today-settings-button'),
             label: 'Settings',
             icon: Icons.settings_outlined,
+            iconSize: 21,
             onTap: onSettingsPressed!,
           );
 

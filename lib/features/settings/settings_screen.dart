@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:leafia/app/theme.dart';
 import 'package:leafia/core/constants/app_version.dart';
+import 'package:leafia/core/widgets/leafia_circle_icon_button.dart';
 import 'package:leafia/features/settings/widgets/appearance_and_rhythm_section.dart';
 import 'package:leafia/features/settings/widgets/backup_section.dart';
 import 'package:leafia/features/settings/widgets/openrouter_settings_section.dart';
@@ -27,25 +28,10 @@ class SettingsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final canvasColor = isDark
-        ? LeafiaDarkColors.canvas
-        : LeafiaColors.creamCanvas;
-    final cardColor = isDark
-        ? LeafiaDarkColors.surfaceCard
-        : LeafiaColors.surfaceCard;
-    final outlineColor = isDark
-        ? LeafiaDarkColors.outlineSubtle
-        : LeafiaColors.outlineSubtle;
-    final accentColor = isDark
-        ? LeafiaDarkColors.forestGreen
-        : LeafiaColors.forestGreen;
-    final headingColor = isDark
-        ? LeafiaDarkColors.onCanvas
-        : LeafiaColors.onCreamCanvas;
+    final palette = context.leafia;
 
     return Scaffold(
-      backgroundColor: canvasColor,
+      backgroundColor: palette.canvas,
       body: SafeArea(
         child: CustomScrollView(
           slivers: [
@@ -59,40 +45,11 @@ class SettingsScreen extends ConsumerWidget {
               sliver: SliverToBoxAdapter(
                 child: Row(
                   children: [
-                    Semantics(
-                      button: true,
+                    LeafiaCircleIconButton(
+                      key: const ValueKey('settings-back-button'),
                       label: 'Back',
-                      child: Material(
-                        color: Colors.transparent,
-                        child: InkWell(
-                          key: const ValueKey('settings-back-button'),
-                          customBorder: const CircleBorder(),
-                          onTap: () => _handleBack(context),
-                          child: SizedBox(
-                            width: 48,
-                            height: 48,
-                            child: Center(
-                              child: Container(
-                                width: 40,
-                                height: 40,
-                                decoration: BoxDecoration(
-                                  color: cardColor,
-                                  shape: BoxShape.circle,
-                                  border: Border.all(color: outlineColor),
-                                  boxShadow: isDark
-                                      ? const <BoxShadow>[]
-                                      : LeafiaShadows.pill,
-                                ),
-                                child: Icon(
-                                  Icons.arrow_back_rounded,
-                                  size: 20,
-                                  color: accentColor,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
+                      icon: Icons.arrow_back_rounded,
+                      onTap: () => _handleBack(context),
                     ),
                     const SizedBox(width: LeafiaSpacing.gutterSm),
                     Expanded(
@@ -101,7 +58,7 @@ class SettingsScreen extends ConsumerWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: LeafiaTypography.headlineMd.copyWith(
-                          color: headingColor,
+                          color: palette.onCanvas,
                         ),
                       ),
                     ),
@@ -144,32 +101,16 @@ class _AboutOfflinePrivacyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardColor = isDark
-        ? LeafiaDarkColors.surfaceCard
-        : LeafiaColors.surfaceCard;
-    final outlineColor = isDark
-        ? LeafiaDarkColors.outlineSubtle
-        : LeafiaColors.outlineSubtle;
-    final iconBg = isDark ? LeafiaDarkColors.sageTint : LeafiaColors.sageTint;
-    final iconFg = isDark
-        ? LeafiaDarkColors.forestGreen
-        : LeafiaColors.forestGreen;
-    final titleColor = isDark
-        ? LeafiaDarkColors.onSurfaceCard
-        : LeafiaColors.onSurfaceCard;
-    final bodyColor = isDark
-        ? LeafiaDarkColors.textMuted
-        : LeafiaColors.textMuted;
+    final palette = context.leafia;
 
     return Container(
       key: const ValueKey('settings-about-section'),
       padding: const EdgeInsets.all(LeafiaSpacing.gutterXl),
       decoration: BoxDecoration(
-        color: cardColor,
+        color: palette.surfaceCard,
         borderRadius: LeafiaRadii.borderXl,
-        border: Border.all(color: outlineColor),
-        boxShadow: isDark ? const <BoxShadow>[] : LeafiaShadows.card,
+        border: Border.all(color: palette.outlineSubtle),
+        boxShadow: palette.cardShadow,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -178,13 +119,13 @@ class _AboutOfflinePrivacyCard extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: iconBg,
+              color: palette.sageTint,
               shape: BoxShape.circle,
             ),
             child: Icon(
               Icons.eco_outlined,
               size: 20,
-              color: iconFg,
+              color: palette.forestGreen,
             ),
           ),
           const SizedBox(width: LeafiaSpacing.gutterMd),
@@ -194,12 +135,16 @@ class _AboutOfflinePrivacyCard extends StatelessWidget {
               children: [
                 Text(
                   'Leafia v${AppVersion.versionName} • 100% Local & Offline',
-                  style: LeafiaTypography.titleMd.copyWith(color: titleColor),
+                  style: LeafiaTypography.titleMd.copyWith(
+                    color: palette.onSurfaceCard,
+                  ),
                 ),
                 const SizedBox(height: LeafiaSpacing.gutterXs),
                 Text(
                   'Zero accounts, zero cloud tracking. Your plants and photos stay on this device.',
-                  style: LeafiaTypography.bodySm.copyWith(color: bodyColor),
+                  style: LeafiaTypography.bodySm.copyWith(
+                    color: palette.textMuted,
+                  ),
                 ),
               ],
             ),

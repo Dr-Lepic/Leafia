@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:leafia/app/theme.dart';
+import 'package:leafia/core/widgets/leafia_circle_icon_button.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Botanical Tools & Lens Hub (`/tools`) providing 1-tap access to Leafia's
@@ -36,40 +37,11 @@ class ToolsHubScreen extends StatelessWidget {
               sliver: SliverToBoxAdapter(
                 child: Row(
                   children: [
-                    Semantics(
-                      button: true,
+                    LeafiaCircleIconButton(
+                      key: const ValueKey('tools-hub-back-button'),
                       label: 'Back',
-                      child: Material(
-                        color: Colors.transparent,
-                        child: InkWell(
-                          key: const ValueKey('tools-hub-back-button'),
-                          customBorder: const CircleBorder(),
-                          onTap: () => _handleBack(context),
-                          child: SizedBox(
-                            width: 48,
-                            height: 48,
-                            child: Center(
-                              child: Container(
-                                width: 40,
-                                height: 40,
-                                decoration: BoxDecoration(
-                                  color: context.leafia.surfaceCard,
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: context.leafia.outlineSubtle,
-                                  ),
-                                  boxShadow: context.leafia.pillShadow,
-                                ),
-                                child: Icon(
-                                  Icons.arrow_back_rounded,
-                                  size: 20,
-                                  color: context.leafia.forestGreen,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
+                      icon: Icons.arrow_back_rounded,
+                      onTap: () => _handleBack(context),
                     ),
                     const SizedBox(width: LeafiaSpacing.gutterSm),
                     const Expanded(

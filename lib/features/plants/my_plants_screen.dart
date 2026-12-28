@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:leafia/app/theme.dart';
+import 'package:leafia/core/widgets/leafia_circle_icon_button.dart';
 import 'package:leafia/core/widgets/tactile_button.dart';
 import 'package:leafia/data/db/daos/plants_dao.dart';
 import 'package:leafia/data/db/daos/spaces_dao.dart';
@@ -306,7 +307,6 @@ class _MyPlantsHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.leafia;
-    final disableAnimations = MediaQuery.disableAnimationsOf(context);
     final titleGroup = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -345,52 +345,12 @@ class _MyPlantsHeader extends StatelessWidget {
       runSpacing: LeafiaSpacing.gutterXs,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Semantics(
-          button: true,
+        LeafiaCircleIconButton(
           label: 'Search plants',
-          child: Tooltip(
-            message: isSearchActive ? 'Close search' : 'Search plants',
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                customBorder: const CircleBorder(),
-                onTap: onToggleSearch,
-                child: SizedBox(
-                  width: 48,
-                  height: 48,
-                  child: Center(
-                    child: AnimatedContainer(
-                      duration: disableAnimations
-                          ? Duration.zero
-                          : LeafiaMotion.tapPressDuration,
-                      curve: LeafiaMotion.tapPressCurve,
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: isSearchActive
-                            ? palette.sageTint
-                            : palette.surfaceCard,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: isSearchActive
-                              ? palette.forestGreen
-                              : palette.outlineSubtle,
-                        ),
-                        boxShadow: palette.pillShadow,
-                      ),
-                      child: Icon(
-                        isSearchActive
-                            ? Icons.close_rounded
-                            : Icons.search_rounded,
-                        size: 20,
-                        color: palette.forestGreen,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
+          tooltip: isSearchActive ? 'Close search' : 'Search plants',
+          icon: isSearchActive ? Icons.close_rounded : Icons.search_rounded,
+          isActive: isSearchActive,
+          onTap: onToggleSearch,
         ),
         TactileButton(
           key: const ValueKey('my-plants-tools-button'),

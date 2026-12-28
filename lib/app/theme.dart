@@ -698,11 +698,18 @@ abstract final class LeafiaTheme {
         ),
         actionTextColor: LeafiaColors.sageTint,
         behavior: SnackBarBehavior.floating,
+        insetPadding: const EdgeInsets.fromLTRB(
+          LeafiaSpacing.pageMargin,
+          LeafiaSpacing.gutterSm,
+          LeafiaSpacing.pageMargin,
+          LeafiaSpacing.gutterMd,
+        ),
         shape: RoundedRectangleBorder(borderRadius: LeafiaRadii.borderMd),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: LeafiaColors.creamCanvas,
         surfaceTintColor: Colors.transparent,
+        constraints: const BoxConstraints(maxWidth: 600),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(
             top: Radius.circular(LeafiaRadii.xl),
@@ -843,6 +850,12 @@ abstract final class LeafiaTheme {
         ),
         actionTextColor: LeafiaDarkColors.forestGreen,
         behavior: SnackBarBehavior.floating,
+        insetPadding: const EdgeInsets.fromLTRB(
+          LeafiaSpacing.pageMargin,
+          LeafiaSpacing.gutterSm,
+          LeafiaSpacing.pageMargin,
+          LeafiaSpacing.gutterMd,
+        ),
         shape: RoundedRectangleBorder(
           borderRadius: LeafiaRadii.borderMd,
           side: const BorderSide(color: LeafiaDarkColors.outlineSubtle),
@@ -851,6 +864,7 @@ abstract final class LeafiaTheme {
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: LeafiaDarkColors.surfaceCard,
         surfaceTintColor: Colors.transparent,
+        constraints: const BoxConstraints(maxWidth: 600),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(
             top: Radius.circular(LeafiaRadii.xl),

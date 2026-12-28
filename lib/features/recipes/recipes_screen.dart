@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:leafia/app/theme.dart';
+import 'package:leafia/core/widgets/leafia_circle_icon_button.dart';
 import 'package:leafia/core/widgets/tactile_button.dart';
 import 'package:leafia/data/db/daos/recipes_dao.dart';
 import 'package:leafia/data/providers/database_providers.dart';
@@ -330,38 +331,11 @@ class _RecipesHeader extends StatelessWidget {
           ),
         ),
         const SizedBox(width: LeafiaSpacing.gutterSm),
-        Semantics(
-          button: true,
+        LeafiaCircleIconButton(
+          key: const ValueKey('recipes-settings-button'),
           label: 'Settings',
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              key: const ValueKey('recipes-settings-button'),
-              customBorder: const CircleBorder(),
-              onTap: onSettingsTap,
-              child: SizedBox(
-                width: 48,
-                height: 48,
-                child: Center(
-                  child: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: palette.surfaceCard,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: palette.outlineSubtle),
-                      boxShadow: palette.pillShadow,
-                    ),
-                    child: Icon(
-                      Icons.settings_outlined,
-                      size: 20,
-                      color: palette.forestGreen,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
+          icon: Icons.settings_outlined,
+          onTap: onSettingsTap,
         ),
       ],
     );
