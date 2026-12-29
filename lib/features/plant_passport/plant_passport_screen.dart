@@ -385,6 +385,8 @@ class _PlantPassportScreenState extends ConsumerState<PlantPassportScreen> {
                               children: [
                                 PlantPhotoBox(
                                   photoPath: plant.coverPhotoPath,
+                                  fallbackAssetPath:
+                                      encyclopediaMatch?.referencePhotoAsset,
                                   fallbackColor: palette.sageTint,
                                   fallbackIconColor: palette.forestGreen,
                                   fallbackIconSize: 64,
@@ -407,6 +409,49 @@ class _PlantPassportScreenState extends ConsumerState<PlantPassportScreen> {
                                     ),
                                   ),
                                 ),
+                                if ((plant.coverPhotoPath == null ||
+                                        plant.coverPhotoPath!.trim().isEmpty) &&
+                                    encyclopediaMatch != null)
+                                  PositionedDirectional(
+                                    start: LeafiaSpacing.pageMargin,
+                                    bottom: 42,
+                                    child: Container(
+                                      key: const ValueKey(
+                                        'passport-reference-photo-badge',
+                                      ),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: LeafiaSpacing.gutterSm + 2,
+                                        vertical: LeafiaSpacing.gutterXs,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: palette.photoScrim.withValues(
+                                          alpha: 0.62,
+                                        ),
+                                        borderRadius: LeafiaRadii.borderFull,
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          const Icon(
+                                            Icons.photo_library_outlined,
+                                            size: 13,
+                                            color: LeafiaColors.onForestGreen,
+                                          ),
+                                          const SizedBox(
+                                            width: LeafiaSpacing.gutterXs,
+                                          ),
+                                          Text(
+                                            'Reference photo',
+                                            style: LeafiaTypography.labelSm
+                                                .copyWith(
+                                                  color: LeafiaColors
+                                                      .onForestGreen,
+                                                ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
                               ],
                             ),
                           ),

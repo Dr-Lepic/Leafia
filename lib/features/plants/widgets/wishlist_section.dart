@@ -8,6 +8,7 @@ import 'package:leafia/data/db/enums.dart';
 import 'package:leafia/data/providers/database_providers.dart';
 import 'package:leafia/data/seed/plant_encyclopedia.dart';
 import 'package:leafia/features/explore/widgets/save_wishlist_sheet.dart';
+import 'package:leafia/features/plant_passport/widgets/plant_photo_box.dart';
 import 'package:leafia/features/plants/widgets/add_edit_plant_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -285,6 +286,25 @@ class _WishlistCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  color: context.leafia.sageTint,
+                  borderRadius: LeafiaRadii.borderMd,
+                  border: Border.all(color: context.leafia.outlineSubtle),
+                ),
+                child: ClipRRect(
+                  borderRadius: LeafiaRadii.borderMd,
+                  child: PlantPhotoBox(
+                    photoPath: item.photoPath,
+                    fallbackAssetPath: entry?.referencePhotoAsset,
+                    cacheWidth: 156,
+                    fallbackIconSize: 22,
+                  ),
+                ),
+              ),
+              const SizedBox(width: LeafiaSpacing.gutterMd),
               Expanded(
                 child: InkWell(
                   onTap: onOpenEncyclopedia,

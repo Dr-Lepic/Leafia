@@ -4,6 +4,7 @@ import 'package:leafia/core/services/adaptive_watering_scheduler.dart';
 import 'package:leafia/core/widgets/tactile_button.dart';
 import 'package:leafia/data/db/app_database.dart';
 import 'package:leafia/data/db/enums.dart';
+import 'package:leafia/data/seed/plant_encyclopedia.dart';
 import 'package:leafia/features/plant_passport/widgets/plant_photo_box.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -93,6 +94,10 @@ class CuttingCard extends StatelessWidget {
               children: [
                 _CuttingThumbnail(
                   photoPath: cutting.photoPath,
+                  fallbackAssetPath: PlantEncyclopedia.referencePhotoFor(
+                    speciesName: cutting.speciesName,
+                    commonName: cutting.name,
+                  ),
                   style: mediumStyle,
                 ),
                 const SizedBox(width: LeafiaSpacing.gutterMd),
@@ -258,22 +263,27 @@ class _CuttingThumbnail extends StatelessWidget {
   const _CuttingThumbnail({
     required this.photoPath,
     required this.style,
+    this.fallbackAssetPath,
   });
 
   final String? photoPath;
+  final String? fallbackAssetPath;
   final _MediumVisualStyle style;
 
   @override
   Widget build(BuildContext context) {
     final hasPhoto = photoPath != null && photoPath!.trim().isNotEmpty;
+    final hasFallbackAsset =
+        fallbackAssetPath != null && fallbackAssetPath!.trim().isNotEmpty;
     return ClipRRect(
       borderRadius: LeafiaRadii.borderMd,
       child: SizedBox(
         width: 64,
         height: 64,
-        child: hasPhoto
+        child: (hasPhoto || hasFallbackAsset)
             ? PlantPhotoBox(
                 photoPath: photoPath,
+                fallbackAssetPath: fallbackAssetPath,
                 cacheWidth: 192,
                 fallbackColor: style.background,
                 fallbackIconColor: style.foreground,

@@ -621,7 +621,7 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
                     child: AnimatedContainer(
                       duration: LeafiaMotion.tapPressDuration,
                       curve: LeafiaMotion.tapPressCurve,
-                      width: 176,
+                      width: 214,
                       padding: const EdgeInsets.all(LeafiaSpacing.gutterMd),
                       decoration: BoxDecoration(
                         color: isSelected
@@ -635,35 +635,61 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
                           width: isSelected ? 1.5 : 1.0,
                         ),
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
+                      child: Row(
                         children: [
-                          Text(
-                            entry.commonName,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: LeafiaTypography.labelLg.copyWith(
-                              color: isSelected
-                                  ? context.leafia.onSageTint
-                                  : context.leafia.onSurfaceCard,
+                          Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              color: context.leafia.sageTint,
+                              borderRadius: LeafiaRadii.borderSm,
+                              border: Border.all(
+                                color: context.leafia.outlineSubtle,
+                              ),
+                            ),
+                            child: ClipRRect(
+                              borderRadius: LeafiaRadii.borderSm,
+                              child: SpeciesReferencePhoto(
+                                assetPath: entry.referencePhotoAsset,
+                                cacheWidth: 132,
+                                fallbackIconSize: 20,
+                              ),
                             ),
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            entry.speciesName,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: LeafiaTypography.bodySm,
-                          ),
-                          const SizedBox(height: LeafiaSpacing.gutterXs),
-                          Text(
-                            'Every ${entry.defaultWateringDays}d • ${entry.defaultPotMaterial.displayName}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: LeafiaTypography.tabular(
-                              LeafiaTypography.labelSm,
-                            ).copyWith(color: context.leafia.forestGreen),
+                          const SizedBox(width: LeafiaSpacing.gutterSm),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  entry.commonName,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: LeafiaTypography.labelLg.copyWith(
+                                    color: isSelected
+                                        ? context.leafia.onSageTint
+                                        : context.leafia.onSurfaceCard,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  entry.speciesName,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: LeafiaTypography.bodySm,
+                                ),
+                                const SizedBox(height: LeafiaSpacing.gutterXs),
+                                Text(
+                                  'Every ${entry.defaultWateringDays}d • ${entry.defaultPotMaterial.displayName}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: LeafiaTypography.tabular(
+                                    LeafiaTypography.labelSm,
+                                  ).copyWith(color: context.leafia.forestGreen),
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ),
@@ -718,6 +744,12 @@ class _AddEditPlantSheetState extends ConsumerState<AddEditPlantSheet> {
               height: 72,
               child: _SheetPhotoPreview(
                 photoPath: _coverPhotoPath,
+                fallbackAssetPath:
+                    _selectedEntry?.referencePhotoAsset ??
+                    PlantEncyclopedia.referencePhotoFor(
+                      speciesName: _speciesController.text,
+                      commonName: _nicknameController.text,
+                    ),
                 photoService: photoService,
               ),
             ),
@@ -1288,9 +1320,11 @@ class _SheetPhotoPreview extends StatelessWidget {
   const _SheetPhotoPreview({
     required this.photoPath,
     required this.photoService,
+    this.fallbackAssetPath,
   });
 
   final String? photoPath;
+  final String? fallbackAssetPath;
   final PhotoStorageService photoService;
 
   @override
@@ -1299,6 +1333,7 @@ class _SheetPhotoPreview extends StatelessWidget {
     final dpr = MediaQuery.devicePixelRatioOf(context);
     return PlantPhotoBox(
       photoPath: photoPath,
+      fallbackAssetPath: fallbackAssetPath,
       cacheWidth: (72 * dpr).round(),
       fallbackColor: palette.sageTint,
       fallbackIconColor: palette.forestGreen,

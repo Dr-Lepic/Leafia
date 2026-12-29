@@ -4,6 +4,7 @@ import 'package:leafia/core/services/adaptive_watering_scheduler.dart';
 import 'package:leafia/data/db/daos/plants_dao.dart';
 import 'package:leafia/data/db/enums.dart';
 import 'package:leafia/data/providers/database_providers.dart';
+import 'package:leafia/data/seed/plant_encyclopedia.dart';
 import 'package:leafia/features/plant_passport/widgets/plant_photo_box.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -68,6 +69,11 @@ class PlantGridCard extends ConsumerWidget {
                             tag: 'plant-photo-${plant.id}',
                             child: PlantPhotoBox(
                               photoPath: plant.coverPhotoPath,
+                              fallbackAssetPath:
+                                  PlantEncyclopedia.referencePhotoFor(
+                                    speciesName: plant.speciesName,
+                                    commonName: plant.nickname,
+                                  ),
                               cacheWidth: cacheWidth,
                               fallbackColor: palette.sageTint,
                               fallbackIconColor: palette.forestGreen,
