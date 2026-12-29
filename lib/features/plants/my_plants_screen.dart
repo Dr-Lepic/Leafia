@@ -8,7 +8,7 @@ import 'package:leafia/core/widgets/tactile_button.dart';
 import 'package:leafia/data/db/daos/plants_dao.dart';
 import 'package:leafia/data/db/daos/spaces_dao.dart';
 import 'package:leafia/data/providers/database_providers.dart';
-import 'package:leafia/data/seed/demo_seed.dart';
+import 'package:leafia/data/providers/demo_data_providers.dart';
 import 'package:leafia/features/plant_passport/plant_passport_screen.dart';
 import 'package:leafia/features/plants/widgets/add_edit_plant_sheet.dart';
 import 'package:leafia/features/plants/widgets/microclimate_space_strip.dart';
@@ -97,7 +97,6 @@ class _MyPlantsScreenState extends ConsumerState<MyPlantsScreen> {
     final spacesAsync = ref.watch(spacesWithCountsStreamProvider);
     final selectedSpaceId = ref.watch(myPlantsSpaceFilterProvider);
     final searchQuery = ref.watch(myPlantsSearchQueryProvider);
-    final now = ref.watch(todayClockProvider)();
 
     final allSummaries =
         summariesAsync.asData?.value ?? const <PlantSummary>[];
@@ -248,8 +247,9 @@ class _MyPlantsScreenState extends ConsumerState<MyPlantsScreen> {
                     child: _EmptyCollectionCard(
                       onAddPlant: () => showAddEditPlantSheet(context),
                       onLoadSample: () async {
-                        final db = ref.read(appDatabaseProvider);
-                        await DemoSeed.seedSampleData(db, now: now);
+                        await ref
+                            .read(demoDataProvider.notifier)
+                            .seedSampleData();
                       },
                     ),
                   ),
