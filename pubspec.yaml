@@ -2,7 +2,7 @@ name: leafia
 description: "Offline-first potted indoor and veranda houseplant care tracker."
 publish_to: 'none'
 
-version: 0.2.0-beta.3+5
+version: 0.2.0-beta.4+6
 environment:
   sdk: ^3.14.0
 
