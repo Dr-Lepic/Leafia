@@ -5,6 +5,7 @@ import 'package:leafia/core/widgets/tactile_button.dart';
 import 'package:leafia/data/db/enums.dart';
 import 'package:leafia/data/seed/plant_encyclopedia.dart';
 import 'package:leafia/features/explore/widgets/toxicity_breakdown_card.dart';
+import 'package:leafia/features/plant_passport/widgets/plant_photo_box.dart';
 import 'package:leafia/features/plants/widgets/add_edit_plant_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -322,19 +323,48 @@ class _CompareSelectorCard extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: LeafiaSpacing.gutterXs),
-              Text(
-                entry.commonName,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: LeafiaTypography.titleMd,
-              ),
-              const SizedBox(height: 2),
-              Text(
-                entry.speciesName,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: LeafiaTypography.bodySm,
+              const SizedBox(height: LeafiaSpacing.gutterSm),
+              Row(
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: context.leafia.sageTint,
+                      borderRadius: LeafiaRadii.borderMd,
+                      border: Border.all(color: context.leafia.outlineSubtle),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: LeafiaRadii.borderMd,
+                      child: SpeciesReferencePhoto(
+                        assetPath: entry.referencePhotoAsset,
+                        cacheWidth: 132,
+                        fallbackIconSize: 20,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: LeafiaSpacing.gutterSm),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          entry.commonName,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: LeafiaTypography.titleMd,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          entry.speciesName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: LeafiaTypography.bodySm,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -644,6 +674,26 @@ class _SpeciesPickerSheetState extends State<_SpeciesPickerSheet> {
                             ),
                             child: Row(
                               children: [
+                                Container(
+                                  width: 44,
+                                  height: 44,
+                                  decoration: BoxDecoration(
+                                    color: context.leafia.sageTint,
+                                    borderRadius: LeafiaRadii.borderMd,
+                                    border: Border.all(
+                                      color: context.leafia.outlineSubtle,
+                                    ),
+                                  ),
+                                  child: ClipRRect(
+                                    borderRadius: LeafiaRadii.borderMd,
+                                    child: SpeciesReferencePhoto(
+                                      assetPath: entry.referencePhotoAsset,
+                                      cacheWidth: 132,
+                                      fallbackIconSize: 20,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: LeafiaSpacing.gutterMd),
                                 Expanded(
                                   child: Column(
                                     crossAxisAlignment:

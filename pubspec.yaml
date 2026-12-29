@@ -40,6 +40,9 @@ dev_dependencies:
 flutter:
   uses-material-design: true
 
+  assets:
+    - assets/plants/
+
   fonts:
     - family: Plus Jakarta Sans
       fonts:

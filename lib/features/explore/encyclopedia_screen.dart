@@ -8,6 +8,7 @@ import 'package:leafia/data/providers/database_providers.dart';
 import 'package:leafia/data/seed/plant_encyclopedia.dart';
 import 'package:leafia/features/explore/widgets/save_wishlist_sheet.dart';
 import 'package:leafia/features/explore/widgets/toxicity_breakdown_card.dart';
+import 'package:leafia/features/plant_passport/widgets/plant_photo_box.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Offline Plant Encyclopedia Browser (`/explore`).
@@ -564,16 +565,20 @@ class _EncyclopediaCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
-                    width: 44,
-                    height: 44,
+                    width: 56,
+                    height: 56,
                     decoration: BoxDecoration(
                       color: context.leafia.sageTint,
                       borderRadius: LeafiaRadii.borderMd,
+                      border: Border.all(color: context.leafia.outlineSubtle),
                     ),
-                    child: Icon(
-                      Icons.eco_rounded,
-                      color: context.leafia.forestGreen,
-                      size: 22,
+                    child: ClipRRect(
+                      borderRadius: LeafiaRadii.borderMd,
+                      child: SpeciesReferencePhoto(
+                        assetPath: entry.referencePhotoAsset,
+                        cacheWidth: 168,
+                        fallbackIconSize: 24,
+                      ),
                     ),
                   ),
                   const SizedBox(width: LeafiaSpacing.gutterMd),

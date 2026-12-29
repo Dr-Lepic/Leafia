@@ -4,6 +4,7 @@ import 'package:leafia/core/widgets/plant_mood_avatar.dart';
 import 'package:leafia/core/widgets/tactile_button.dart';
 import 'package:leafia/data/db/daos/care_dao.dart';
 import 'package:leafia/data/db/enums.dart';
+import 'package:leafia/data/seed/plant_encyclopedia.dart';
 import 'package:leafia/features/plant_passport/widgets/plant_photo_box.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -117,6 +118,11 @@ class CareTaskCard extends StatelessWidget {
                                 borderRadius: LeafiaRadii.borderMd,
                                 child: PlantPhotoBox(
                                   photoPath: plant.coverPhotoPath,
+                                  fallbackAssetPath:
+                                      PlantEncyclopedia.referencePhotoFor(
+                                        speciesName: plant.speciesName,
+                                        commonName: plant.nickname,
+                                      ),
                                   fallbackIconSize: 30,
                                   cacheWidth:
                                       (64 *

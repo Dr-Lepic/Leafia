@@ -7,6 +7,7 @@ import 'package:leafia/data/providers/database_providers.dart';
 import 'package:leafia/data/seed/plant_encyclopedia.dart';
 import 'package:leafia/features/explore/widgets/save_wishlist_sheet.dart';
 import 'package:leafia/features/explore/widgets/toxicity_breakdown_card.dart';
+import 'package:leafia/features/plant_passport/widgets/plant_photo_box.dart';
 import 'package:leafia/features/plants/widgets/add_edit_plant_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -204,75 +205,117 @@ class SpeciesDetailScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: LeafiaSpacing.gutterSm),
 
-                    // Botanical Header Card
+                    // Botanical Header Card with bundled species reference photo
                     Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.all(LeafiaSpacing.gutterXl),
+                      clipBehavior: Clip.antiAlias,
                       decoration: BoxDecoration(
                         color: context.leafia.surfaceCard,
                         borderRadius: LeafiaRadii.borderXl,
+                        border: context.leafia.isDark
+                            ? Border.all(color: context.leafia.sageBorder)
+                            : null,
                         boxShadow: context.leafia.cardShadow,
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
-                            children: [
-                              Container(
-                                width: 56,
-                                height: 56,
-                                decoration: BoxDecoration(
-                                  color: context.leafia.sageTint,
-                                  borderRadius: LeafiaRadii.borderLg,
+                          SizedBox(
+                            height: 204,
+                            width: double.infinity,
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                SpeciesReferencePhoto(
+                                  key: const ValueKey('species-detail-photo'),
+                                  assetPath: entry.referencePhotoAsset,
+                                  fallbackIconSize: 56,
                                 ),
-                                child: Icon(
-                                  Icons.local_florist_rounded,
-                                  color: context.leafia.forestGreen,
-                                  size: 28,
-                                ),
-                              ),
-                              const SizedBox(width: LeafiaSpacing.gutterMd),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      entry.commonName,
-                                      style: LeafiaTypography.headlineLgMobile,
+                                IgnorePointer(
+                                  child: DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      gradient: LinearGradient(
+                                        begin: Alignment.topCenter,
+                                        end: Alignment.bottomCenter,
+                                        colors: [
+                                          Colors.transparent,
+                                          context.leafia.photoScrim.withValues(
+                                            alpha: 0.36,
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                    Text(
-                                      entry.speciesName,
-                                      style: LeafiaTypography.bodyMd.copyWith(
+                                  ),
+                                ),
+                                PositionedDirectional(
+                                  start: LeafiaSpacing.gutterLg,
+                                  bottom: LeafiaSpacing.gutterMd,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: LeafiaSpacing.gutterSm + 2,
+                                      vertical: LeafiaSpacing.gutterXs,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: context.leafia.photoScrim
+                                          .withValues(alpha: 0.62),
+                                      borderRadius: LeafiaRadii.borderFull,
+                                    ),
+                                    child: Text(
+                                      'Reference photo',
+                                      style: LeafiaTypography.labelSm.copyWith(
+                                        color: LeafiaColors.onForestGreen,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.all(
+                              LeafiaSpacing.gutterXl,
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  entry.commonName,
+                                  style: LeafiaTypography.headlineLgMobile,
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  entry.speciesName,
+                                  style: LeafiaTypography.speciesItalic
+                                      .copyWith(
                                         color: context.leafia.textMuted,
                                       ),
+                                ),
+                                const SizedBox(height: LeafiaSpacing.gutterMd),
+                                Wrap(
+                                  spacing: LeafiaSpacing.gutterSm,
+                                  runSpacing: LeafiaSpacing.gutterSm,
+                                  children: [
+                                    _TaxonomyPill(
+                                      label: 'Family: ${entry.family}',
+                                    ),
+                                    _TaxonomyPill(
+                                      label: 'Genus: ${entry.genus}',
+                                    ),
+                                    _TaxonomyPill(
+                                      label: 'Origin: ${entry.origin}',
+                                    ),
+                                    _TaxonomyPill(
+                                      label:
+                                          'Care: ${entry.difficulty.displayName}',
+                                    ),
+                                    _TaxonomyPill(
+                                      label:
+                                          'Growth: ${entry.growthRate.displayName}',
                                     ),
                                   ],
                                 ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: LeafiaSpacing.gutterMd),
-                          Wrap(
-                            spacing: LeafiaSpacing.gutterSm,
-                            runSpacing: LeafiaSpacing.gutterSm,
-                            children: [
-                              _TaxonomyPill(
-                                label: 'Family: ${entry.family}',
-                              ),
-                              _TaxonomyPill(
-                                label: 'Genus: ${entry.genus}',
-                              ),
-                              _TaxonomyPill(
-                                label: 'Origin: ${entry.origin}',
-                              ),
-                              _TaxonomyPill(
-                                label: 'Care: ${entry.difficulty.displayName}',
-                              ),
-                              _TaxonomyPill(
-                                label:
-                                    'Growth: ${entry.growthRate.displayName}',
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ],
                       ),

@@ -99,7 +99,28 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Configure release signing keystore (if secrets are set)
+        id: signing
+        env:
+          LEAFIA_KEYSTORE_BASE64: ${{ secrets.LEAFIA_KEYSTORE_BASE64 }}
+          LEAFIA_KEYSTORE_PASSWORD: ${{ secrets.LEAFIA_KEYSTORE_PASSWORD }}
+          LEAFIA_KEY_ALIAS: ${{ secrets.LEAFIA_KEY_ALIAS }}
+          LEAFIA_KEY_PASSWORD: ${{ secrets.LEAFIA_KEY_PASSWORD }}
+        run: |
+          if [ -n "$LEAFIA_KEYSTORE_BASE64" ] && [ -n "$LEAFIA_KEYSTORE_PASSWORD" ] && [ -n "$LEAFIA_KEY_ALIAS" ] && [ -n "$LEAFIA_KEY_PASSWORD" ]; then
+            KEYSTORE_FILE="${RUNNER_TEMP}/leafia-release.jks"
+            printf '%s' "$LEAFIA_KEYSTORE_BASE64" | tr -d '\n\r ' | base64 --decode > "$KEYSTORE_FILE"
+            echo "LEAFIA_KEYSTORE_PATH=${KEYSTORE_FILE}" >> "$GITHUB_ENV"
+            echo "Release keystore configured for data-preserving in-app updates."
+          else
+            echo "::warning::Release signing secrets (LEAFIA_KEYSTORE_BASE64, LEAFIA_KEYSTORE_PASSWORD, LEAFIA_KEY_ALIAS, LEAFIA_KEY_PASSWORD) are not set. Building with ephemeral debug signing; in-place updates require a persistent release keystore."
+          fi
+
       - name: Build Android release APK
+        env:
+          LEAFIA_KEYSTORE_PASSWORD: ${{ secrets.LEAFIA_KEYSTORE_PASSWORD }}
+          LEAFIA_KEY_ALIAS: ${{ secrets.LEAFIA_KEY_ALIAS }}
+          LEAFIA_KEY_PASSWORD: ${{ secrets.LEAFIA_KEY_PASSWORD }}
         run: |
           flutter build apk --release
           cp build/app/outputs/flutter-apk/app-release.apk \

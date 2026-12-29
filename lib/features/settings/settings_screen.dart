@@ -5,7 +5,9 @@ import 'package:leafia/app/theme.dart';
 import 'package:leafia/core/constants/app_version.dart';
 import 'package:leafia/core/widgets/leafia_circle_icon_button.dart';
 import 'package:leafia/features/settings/widgets/appearance_and_rhythm_section.dart';
+import 'package:leafia/features/settings/widgets/app_updates_section.dart';
 import 'package:leafia/features/settings/widgets/backup_section.dart';
+import 'package:leafia/features/settings/widgets/demo_data_section.dart';
 import 'package:leafia/features/settings/widgets/openrouter_settings_section.dart';
 import 'package:leafia/features/settings/widgets/reminders_section.dart';
 import 'package:leafia/features/settings/widgets/weather_location_section.dart';
@@ -90,7 +92,10 @@ class SettingsScreen extends ConsumerWidget {
                   SizedBox(height: LeafiaSpacing.gutterLg),
                   BackupSection(),
                   SizedBox(height: LeafiaSpacing.gutterLg),
+                  AppUpdatesSection(),
+                  SizedBox(height: LeafiaSpacing.gutterLg),
                   _AboutOfflinePrivacyCard(),
+                  DemoDataSection(),
                 ],
               ),
             ),

@@ -41,11 +41,13 @@ class _ResolvedPhotoCache {
 }
 
 /// Displays a stored plant/growth photo (supporting both absolute paths and
-/// app-relative `PhotoStorageService` paths) with a graceful botanical fallback.
+/// app-relative `PhotoStorageService` paths) with a bundled species reference
+/// asset fallback (`fallbackAssetPath`) and a graceful botanical icon fallback.
 class PlantPhotoBox extends ConsumerStatefulWidget {
   const PlantPhotoBox({
     super.key,
     required this.photoPath,
+    this.fallbackAssetPath,
     this.fit = BoxFit.cover,
     this.fallbackColor,
     this.fallbackIconColor,
@@ -55,6 +57,7 @@ class PlantPhotoBox extends ConsumerStatefulWidget {
   });
 
   final String? photoPath;
+  final String? fallbackAssetPath;
   final BoxFit fit;
   final Color? fallbackColor;
   final Color? fallbackIconColor;
@@ -183,6 +186,45 @@ class _PlantPhotoBoxState extends ConsumerState<PlantPhotoBox> {
   }
 
   Widget _buildFallback() {
+    final assetPath = widget.fallbackAssetPath?.trim();
+    if (assetPath != null && assetPath.isNotEmpty) {
+      return _buildAssetFallback(assetPath);
+    }
+    return _buildIconFallback();
+  }
+
+  Widget _buildAssetFallback(String assetPath) {
+    final explicitWidth = widget.cacheWidth;
+    if (explicitWidth != null) {
+      return Image.asset(
+        assetPath,
+        fit: widget.fit,
+        cacheWidth: explicitWidth,
+        gaplessPlayback: true,
+        errorBuilder: (_, _, _) => _buildIconFallback(),
+      );
+    }
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final dpr = MediaQuery.devicePixelRatioOf(context);
+        final computedWidth = constraints.hasBoundedWidth &&
+                constraints.maxWidth.isFinite &&
+                constraints.maxWidth > 0
+            ? (constraints.maxWidth * dpr).round().clamp(120, 1024)
+            : (420 * dpr).round().clamp(240, 1024);
+        return Image.asset(
+          assetPath,
+          fit: widget.fit,
+          cacheWidth: computedWidth,
+          gaplessPlayback: true,
+          errorBuilder: (_, _, _) => _buildIconFallback(),
+        );
+      },
+    );
+  }
+
+  Widget _buildIconFallback() {
     final palette = context.leafia;
     final bgColor = widget.fallbackColor ?? palette.sageTint;
     final iconColor = widget.fallbackIconColor ?? palette.forestGreen;
@@ -212,6 +254,80 @@ class _PlantPhotoBoxState extends ConsumerState<PlantPhotoBox> {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// Pure `StatelessWidget` displaying a bundled offline species reference photo
+/// (`assets/plants/<species_key>.webp`) with DPR-scaled decoding and a warm
+/// botanical icon fallback — requires no `ProviderScope`.
+class SpeciesReferencePhoto extends StatelessWidget {
+  const SpeciesReferencePhoto({
+    super.key,
+    required this.assetPath,
+    this.fit = BoxFit.cover,
+    this.cacheWidth,
+    this.fallbackColor,
+    this.fallbackIconColor,
+    this.fallbackIconSize = 24,
+  });
+
+  final String? assetPath;
+  final BoxFit fit;
+  final int? cacheWidth;
+  final Color? fallbackColor;
+  final Color? fallbackIconColor;
+  final double fallbackIconSize;
+
+  @override
+  Widget build(BuildContext context) {
+    final trimmed = assetPath?.trim();
+    if (trimmed == null || trimmed.isEmpty) {
+      return _buildFallback(context);
+    }
+
+    final explicitWidth = cacheWidth;
+    if (explicitWidth != null) {
+      return Image.asset(
+        trimmed,
+        fit: fit,
+        cacheWidth: explicitWidth,
+        gaplessPlayback: true,
+        errorBuilder: (_, _, _) => _buildFallback(context),
+      );
+    }
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final dpr = MediaQuery.devicePixelRatioOf(context);
+        final computedWidth = constraints.hasBoundedWidth &&
+                constraints.maxWidth.isFinite &&
+                constraints.maxWidth > 0
+            ? (constraints.maxWidth * dpr).round().clamp(120, 1024)
+            : (420 * dpr).round().clamp(240, 1024);
+        return Image.asset(
+          trimmed,
+          fit: fit,
+          cacheWidth: computedWidth,
+          gaplessPlayback: true,
+          errorBuilder: (_, _, _) => _buildFallback(context),
+        );
+      },
+    );
+  }
+
+  Widget _buildFallback(BuildContext context) {
+    final palette = context.leafia;
+    final bgColor = fallbackColor ?? palette.sageTint;
+    final iconColor = fallbackIconColor ?? palette.forestGreen;
+    return Container(
+      color: bgColor,
+      alignment: Alignment.center,
+      child: Icon(
+        Icons.local_florist_rounded,
+        size: fallbackIconSize,
+        color: iconColor.withValues(alpha: 0.72),
       ),
     );
   }

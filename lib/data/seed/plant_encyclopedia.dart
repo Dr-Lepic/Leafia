@@ -178,6 +178,9 @@ class PlantEncyclopediaEntry {
 
   bool get petSafe => toxicity.isPetSafe;
 
+  /// Bundled offline `512×512` WebP reference photo asset for this species.
+  String get referencePhotoAsset => 'assets/plants/$speciesKey.webp';
+
   /// Checks whether this species is well-suited to a given microclimate [space].
   ///
   /// Uses [Space.measuredLux] when recorded by the Light Meter, and always
@@ -2981,6 +2984,21 @@ abstract final class PlantEncyclopedia {
   static PlantEncyclopediaEntry? byKey(String? speciesKey) {
     if (speciesKey == null || speciesKey.isEmpty) return null;
     return _byKeyMap[speciesKey];
+  }
+
+  /// Resolves the bundled offline reference photo asset (`assets/plants/*.webp`)
+  /// for a plant or species match, or `null` when no catalog entry matches.
+  static String? referencePhotoFor({
+    String? speciesKey,
+    String? speciesName,
+    String? commonName,
+  }) {
+    final match = findMatch(
+      speciesKey: speciesKey,
+      speciesName: speciesName,
+      commonName: commonName,
+    );
+    return match?.referencePhotoAsset;
   }
 
   /// Resolves the best encyclopedia match for a user's plant by [speciesName]

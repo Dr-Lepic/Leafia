@@ -5,7 +5,7 @@ import 'package:leafia/core/widgets/tactile_button.dart';
 import 'package:leafia/data/db/app_database.dart';
 import 'package:leafia/data/db/enums.dart';
 import 'package:leafia/data/providers/database_providers.dart';
-import 'package:leafia/data/seed/demo_seed.dart';
+import 'package:leafia/data/providers/demo_data_providers.dart';
 import 'package:leafia/features/plants/widgets/add_edit_plant_sheet.dart';
 import 'package:leafia/features/propagate/widgets/add_edit_cutting_sheet.dart';
 import 'package:material_ui/material_ui.dart';
@@ -253,9 +253,7 @@ class _QuickActionSheetState extends ConsumerState<QuickActionSheet> {
                 title: 'Load Sample Garden',
                 subtitle: 'Add starter spaces, plants, and care tasks',
                 onTap: () async {
-                  final db = ref.read(appDatabaseProvider);
-                  final now = ref.read(todayClockProvider)();
-                  await DemoSeed.seedSampleData(db, now: now);
+                  await ref.read(demoDataProvider.notifier).seedSampleData();
                   if (context.mounted) {
                     Navigator.of(context).pop();
                   }

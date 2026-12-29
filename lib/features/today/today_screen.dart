@@ -9,6 +9,7 @@ import 'package:leafia/core/widgets/queue_complete_celebration.dart';
 import 'package:leafia/core/widgets/tactile_button.dart';
 import 'package:leafia/data/db/daos/care_dao.dart';
 import 'package:leafia/data/providers/database_providers.dart';
+import 'package:leafia/data/providers/demo_data_providers.dart';
 import 'package:leafia/data/providers/settings_providers.dart';
 import 'package:leafia/data/seed/demo_seed.dart';
 import 'package:leafia/features/plants/widgets/add_edit_plant_sheet.dart';
@@ -376,6 +377,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
         SeasonalRhythm.springFall;
     final tipDismissed =
         ref.watch(todayCareTipDismissedProvider).asData?.value ?? true;
+    final demoDataStatus =
+        ref.watch(demoDataProvider).asData?.value ?? DemoDataStatus.none;
     final selectedSpaceId = ref.watch(selectedSpaceFilterProvider);
     final spaces = ref.watch(spacesStreamProvider).asData?.value ?? const [];
     final plants = ref.watch(plantsStreamProvider).asData?.value ?? const [];
@@ -458,6 +461,12 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                               },
                             ),
                           ],
+                          if (demoDataStatus.hasDemoData) ...[
+                            const SizedBox(height: LeafiaSpacing.gutterMd),
+                            _DemoDataNoticeBanner(
+                              onOpenSettings: _openSettings,
+                            ),
+                          ],
                           if (_adaptivePrompt != null) ...[
                             const SizedBox(height: LeafiaSpacing.gutterMd),
                             _AdaptiveSuggestionBanner(
@@ -507,8 +516,9 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                             if (_isSeedingDemo) return;
                             _isSeedingDemo = true;
                             try {
-                              final db = ref.read(appDatabaseProvider);
-                              await DemoSeed.seedSampleData(db, now: now);
+                              await ref
+                                  .read(demoDataProvider.notifier)
+                                  .seedSampleData();
                             } finally {
                               _isSeedingDemo = false;
                             }
@@ -696,6 +706,113 @@ class _AdaptiveSuggestionBanner extends StatelessWidget {
                 onPressed: onUpdate,
               ),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DemoDataNoticeBanner extends StatelessWidget {
+  const _DemoDataNoticeBanner({required this.onOpenSettings});
+
+  final VoidCallback onOpenSettings;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.leafia;
+
+    return Container(
+      key: const ValueKey('today-demo-data-banner'),
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        LeafiaSpacing.gutterMd,
+        LeafiaSpacing.gutterSm,
+        LeafiaSpacing.gutterSm,
+        LeafiaSpacing.gutterSm,
+      ),
+      decoration: BoxDecoration(
+        color: palette.terracottaTint,
+        borderRadius: LeafiaRadii.borderMd,
+        border: Border.all(
+          color: palette.terracottaClay.withValues(alpha: 0.35),
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.auto_awesome_outlined,
+            size: 18,
+            color: palette.onTerracottaTint,
+          ),
+          const SizedBox(width: LeafiaSpacing.gutterSm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Sample demo data active',
+                  style: LeafiaTypography.labelSm.copyWith(
+                    color: palette.onTerracottaTint,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Clear only demo items at the bottom of Settings to start your own garden.',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: LeafiaTypography.bodySm.copyWith(
+                    color: palette.onTerracottaTint,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: LeafiaSpacing.gutterXs),
+          Semantics(
+            button: true,
+            label: 'Open Settings to clear demo data',
+            child: Material(
+              color: palette.surfaceCard.withValues(
+                alpha: palette.isDark ? 0.22 : 0.72,
+              ),
+              borderRadius: LeafiaRadii.borderFull,
+              child: InkWell(
+                key: const ValueKey('today-demo-banner-settings-button'),
+                borderRadius: LeafiaRadii.borderFull,
+                onTap: onOpenSettings,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minWidth: 48,
+                    minHeight: 48,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: LeafiaSpacing.gutterMd,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Settings',
+                          style: LeafiaTypography.labelSm.copyWith(
+                            color: palette.onTerracottaTint,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(width: 2),
+                        Icon(
+                          Icons.chevron_right_rounded,
+                          size: 16,
+                          color: palette.onTerracottaTint,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ),
         ],
       ),
