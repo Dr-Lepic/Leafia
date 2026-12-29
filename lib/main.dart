@@ -11,6 +11,8 @@ import 'package:leafia/data/db/daos/care_dao.dart';
 import 'package:leafia/data/db/daos/plants_dao.dart';
 import 'package:leafia/data/providers/database_providers.dart';
 import 'package:leafia/data/providers/settings_providers.dart';
+import 'package:leafia/data/providers/update_providers.dart';
+import 'package:leafia/features/updates/widgets/update_available_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -39,7 +41,27 @@ class _LeafiaAppState extends ConsumerState<LeafiaApp> {
       if (!mounted || _notificationsWired) return;
       _notificationsWired = true;
       unawaited(_wireNotificationDeepLinks());
+      unawaited(_checkForUpdatesOnStartup());
     });
+  }
+
+  Future<void> _checkForUpdatesOnStartup() async {
+    if (!ref.read(autoUpdateCheckEnabledProvider)) return;
+    try {
+      await ref.read(appUpdateProvider.notifier).checkOnStartup();
+    } catch (_) {
+      // Offline-first: startup update checks stay completely silent on errors.
+    }
+  }
+
+  void _presentStartupUpdateSheet() {
+    if (!mounted) return;
+    final release = ref.read(appUpdateProvider).availableRelease;
+    if (release == null) return;
+    final navigatorContext =
+        ref.read(routerProvider).routerDelegate.navigatorKey.currentContext;
+    if (navigatorContext == null || !navigatorContext.mounted) return;
+    unawaited(showUpdateAvailableSheet(navigatorContext, release: release));
   }
 
   void _handleNotificationPayload(String? payload) {
@@ -194,6 +216,17 @@ class _LeafiaAppState extends ConsumerState<LeafiaApp> {
         _syncHomeWidget(rhythm: rhythm);
       },
     );
+
+    ref.listen<int>(appUpdateProvider.select((state) => state.promptNonce), (
+      previous,
+      next,
+    ) {
+      if (next > (previous ?? 0)) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          _presentStartupUpdateSheet();
+        });
+      }
+    });
 
     return MaterialApp.router(
       title: 'Leafia',
