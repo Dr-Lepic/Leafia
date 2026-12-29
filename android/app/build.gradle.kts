@@ -1,3 +1,4 @@
+import java.io.File
 import java.io.FileInputStream
 import java.util.Properties
 
@@ -28,7 +29,7 @@ val releaseKeyPassword = System.getenv("LEAFIA_KEY_PASSWORD")
     ?: keystoreProperties.getProperty("keyPassword")?.takeIf { it.isNotBlank() }
 
 val resolvedKeystoreFile = releaseKeystorePath?.let { rawPath ->
-    val direct = java.io.File(rawPath)
+    val direct = File(rawPath)
     when {
         direct.isAbsolute -> direct
         rootProject.file(rawPath).exists() -> rootProject.file(rawPath)
